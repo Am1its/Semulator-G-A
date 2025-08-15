@@ -1,0 +1,30 @@
+package all.logic.instruction;
+
+import all.logic.execution.Execution;
+import all.logic.label.FixedLabel;
+import all.logic.label.Label;
+import all.logic.variable.Variable;
+
+public class JumpNotZero extends AbstractInstruction {
+    private final Label jnzLabel;
+
+    public JumpNotZero(Variable variable, Label jnzLabel) {
+        this(variable, jnzLabel, FixedLabel.EMPTY);
+    }
+
+    public JumpNotZero(Variable variable, Label jnzLabel, Label label) {
+        super(InstructionData.JUMP_NOT_ZERO, variable, label);
+        this.jnzLabel = jnzLabel;
+    }
+
+    @Override
+    public Label execute(Execution context) {
+        long variableValue = context.getVariableValue(getVariable());
+
+        if (variableValue != 0) {
+            return jnzLabel;
+        }
+        return FixedLabel.EMPTY;
+
+    }
+}
