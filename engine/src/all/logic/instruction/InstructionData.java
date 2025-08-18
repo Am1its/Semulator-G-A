@@ -5,9 +5,15 @@ public enum InstructionData {
     INCREASE("INCREASE", 1),
     DECREASE("DECREASE", 1),
     NO_OP("NO_OP", 0),
-    JUMP_NOT_ZERO("JNZ", 3)
+    JUMP_NOT_ZERO("JNZ", 3),
+    ZERO_VARIABLE("ZERO_VARIABLE",1),
+    GOTO_LABEL("GOTO_LABEL",1),
+    ASSIGNMENT("ASSIGMENT",2),
+    CONSTANT_ASSIGMENT("CONSTANT_ASSIGNMENT",2 ),
+    JUMP_ZERO("JUMP_ZERO", 2),
+    JUMP_EQUAL_CONSTANT("GEC", 2),
+    JUMP_EQUAL_VARIABLE("JEV", 2);
 
-    ;
 
     private final String name;
     private final int cycles;

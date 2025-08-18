@@ -7,8 +7,8 @@ import all.logic.variable.Variable;
 public abstract class AbstractInstruction implements Instruction {
 
     private final InstructionData instructionData;
-    private final Label label;
     private final Variable variable;
+    private final Label label;
 
     public AbstractInstruction(InstructionData instructionData, Variable variable) {
         this(instructionData, variable, FixedLabel.EMPTY);
