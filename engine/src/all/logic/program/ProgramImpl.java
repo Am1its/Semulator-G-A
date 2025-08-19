@@ -42,6 +42,9 @@ public class ProgramImpl implements Program{
 
     @Override
     public int calculateCycles() {
+        for (Instruction instruction : instructions) {
+
+        }
         // traverse all commands and calculate cycles
         return 0;
     }
