@@ -10,5 +10,9 @@ public interface Program {
     boolean validate();
     int calculateMaxDegree();
     int calculateCycles();
+    List<Instruction> getInstructions();
+    List<String> getInputVariables();
+    List<String> getLabels();
+
 
 }

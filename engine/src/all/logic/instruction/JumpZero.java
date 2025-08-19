@@ -13,6 +13,6 @@ public class JumpZero extends AbstractInstruction {
 
     @Override
     public Label execute(Execution context) {
-
+        return FixedLabel.EMPTY;
     }
 }

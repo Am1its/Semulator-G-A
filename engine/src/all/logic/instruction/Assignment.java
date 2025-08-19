@@ -8,11 +8,7 @@ import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
 import all.logic.variable.VariableType;
 
-ֿ
 public class Assignment extends AbstractInstruction {
-    private final Variable v;      // Destanation Var
-    private final Variable vPrime; // Source Var
-    private final Variable z1;     // Work Var
 
     private final Increase increase;
     private final Decrease decrease;
@@ -46,11 +42,12 @@ public class Assignment extends AbstractInstruction {
     }
 
     @Override
-    public Label execute(Execution context){
+    public Label execute(Execution context) {
         return FixedLabel.EMPTY;
     }
+}
 
-
+    /*
     public Label execute(Execution context, Execution assignedVariable) {
         LabelImpl L1 = new LabelImpl(1);
         LabelImpl L2 = new LabelImpl(2);

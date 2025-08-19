@@ -9,6 +9,7 @@ import all.logic.program.ProgramImpl;
 
 
 public class CreateInstruction {
+       /*
 
        static int numInstruction = 1;
        private static final String FMT = "#%d (%c) [%s] %s (%d)";
@@ -27,4 +28,6 @@ public class CreateInstruction {
 
 
        }
+
+        */
 }
