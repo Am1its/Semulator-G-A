@@ -11,12 +11,11 @@ public class GotoLabel extends AbstractInstruction {
     private final Increase increase;
     private final JumpNotZero jnz;
 
+
     public GotoLabel(Variable variable, Label label) {
         super(InstructionData.GOTO_LABEL,variable, label);
             this.increase = new Increase(variable, label);
             this.jnz = new JumpNotZero(variable, label);
-
-
     }
 
     @Override
