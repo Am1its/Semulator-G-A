@@ -16,7 +16,6 @@ import java.util.List;
 public class InstructionParser {
 
     public static void parse(File inputFile, ProgramImpl program) {
-        // List<Instruction> list = new ArrayList<>();
 
 
         try {
@@ -171,9 +170,7 @@ public class InstructionParser {
     private static Variable parseVariable(String text) {
         if (text == null || text.isEmpty()) return null;
 
-        // כאן אתה יכול לבחור איזה סוג VariableType אתה רוצה –
-        // לדוגמה GENERIC אם זה לא משתנה מיוחד
-        return new VariableImpl(VariableType.GENERIC, text);
+        return new VariableImpl(VariableType.INPUT, 1);
     }
 
 
@@ -181,7 +178,7 @@ public class InstructionParser {
 
     private static Label parseLabel(String text) {
         if (text == null || text.isEmpty()) return null;
-        int num = Integer.parseInt(text[1]);
+        int num = Integer.parseInt(text.substring(1));
         return new LabelImpl(num);
     }
 }
