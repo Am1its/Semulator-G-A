@@ -5,6 +5,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import all.logic.instruction.*;
 import all.logic.label.*;
+import all.logic.program.ProgramImpl;
 import all.logic.variable.*;
 import org.w3c.dom.*;
 
@@ -14,8 +15,9 @@ import java.util.List;
 
 public class InstructionParser {
 
-    public static List<Instruction> parse(File inputFile) {
-        List<Instruction> list = new ArrayList<>();
+    public static void parse(File inputFile, ProgramImpl program) {
+        // List<Instruction> list = new ArrayList<>();
+
 
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -24,7 +26,7 @@ public class InstructionParser {
             Document doc = builder.parse(inputFile);
 
             NodeList instrNodes = doc.getElementsByTagName("S-Instruction");
-    // for each S-instreuction
+            // for each S-instreuction
             for (int i = 0; i < instrNodes.getLength(); i++) {
                 Element instr = (Element) instrNodes.item(i);
 
@@ -39,7 +41,7 @@ public class InstructionParser {
                     variable = parseVariable(text);
                 }
 
-              // Take the label
+                // Take the label
                 Label label = null;
                 NodeList labelList = instr.getElementsByTagName("S-Label");
                 if (labelList.getLength() > 0) {
@@ -47,17 +49,39 @@ public class InstructionParser {
                     label = parseLabel(text);
                 }
 
-                // Arguments
-                Object argObject = null;
+                List<String> argValues = new ArrayList<>();
+
                 NodeList argsList = instr.getElementsByTagName("S-Instruction-Argument");
-                if (argsList.getLength() > 0) {
-                    Element argElem = (Element) argsList.item(0);
+                for (int j = 0; j < argsList.getLength(); j++) {
+                    Element argElem = (Element) argsList.item(j);
                     String value = argElem.getAttribute("value");
-
-                    argObject = parseArgument(value);
+                    if (value != null && !value.isEmpty()) {
+                        argValues.add(value.trim());
+                    }
                 }
+                Label labelTarget = null;
+                Variable vari = null;
+                int Knum = 0;
 
+                if (instrName.equals("JUMP_EQUAL_CONSTANT") && argValues.size() == 2) {
+                    // argValues[0] = variable name
+                    // argValues[1] = number
+                    labelTarget = parseLabel(argValues.get(0));
+                    Knum = Integer.parseInt(argValues.get(1));
+                } else if (instrName.equals("JUMP_EQUAL_VARIABLE") && argValues.size() == 2) {
+                    labelTarget = parseLabel(argValues.get(0));
+                    vari = parseVariable(argValues.get(1));
 
+                } else if (argValues.size() == 1) {
+                    String argValue = argValues.get(0);
+                    if (argValue.matches("\\d+")) {
+                        Knum = Integer.parseInt(argValue);
+                    } else if (argValue.startsWith("L")) {
+                        labelTarget = parseLabel(argValue);
+                    } else {
+                        vari = parseVariable(argValue);
+                    }
+                }
 
 
                 Instruction instruction = null;
@@ -77,53 +101,64 @@ public class InstructionParser {
 
                     case "NEUTRAL":
                         instruction = (label != null)
-                            ?    new Neutral(variable, label)
+                                ? new Neutral(variable, label)
                                 : new Neutral(variable);
                         break;
 
-                    case "JUMP_NOT_ZERO":
-                      instruction = (label!=null )
-                             ? new JumpNotZero(variable,label,argObject)
-                              : JumpNotZero(variable,argObject);
+                    case "JUMP_NO_ZERO":
+                        instruction = (label != null)
+                                ? new JumpNotZero(variable, label, labelTarget)
+                                : new JumpNotZero(variable, labelTarget);
+
                         break;
 
                     case "ZERO_VARIABLE":
                         instruction = (label != null)
-                                ? new ZeroVariable(variable,label)
+                                ? new ZeroVariable(variable, label)
                                 : new ZeroVariable(variable);
                         break;
 
                     case "GOTO_LABEL":
-
                         instruction = (label != null)
-                             ? new GotoLabel(variable, label, argObject)
-                             : new GotoLabel(variable, argObject);
+                                ? new GotoLabel(variable, label, labelTarget)
+                                : new GotoLabel(variable, labelTarget);
                         break;
 
                     case "ASSIGNMENT":
                         instruction = (label != null)
-                                ? new Assignment(variable, label,argObject)
-                                : new Assignment(variable,argObject);
+                                ? new Assignment(variable, label, vari)
+                                : new Assignment(variable, vari);
                         break;
 
                     case "CONSTANT_ASSIGNMENT":
                         instruction = (label != null)
-                                ? new ConstantAssignment(variable, label)
-                                : new ConstantAssignment(variable);
+                                ? new ConstantAssignment(variable, label, Knum)
+                                : new ConstantAssignment(variable, Knum);
+
                         break;
 
                     case "JUMP_ZERO":
                         instruction = (label != null)
-                            ? new JumpZero(variable, label, argObject)
-                            :new JumpZero(variable, argObject);
+                                ? new JumpZero(variable, label, labelTarget)
+                                : new JumpZero(variable, labelTarget);
+
+                        break;
+                    case "JUMP_EQUAL_CONSTANT":
+                        instruction = (label != null)
+                                ? new JumpEqualConstant(variable, label, labelTarget, Knum)
+                                : new JumpEqualConstant(variable, labelTarget, Knum);
+                        break;
+                    case "JUMP_EQUAL_VARIABLE":
+                        instruction = (label != null)
+                                ? new JumpEqualVariable(variable, label, labelTarget, vari)
+                                : new JumpEqualVariable(variable, labelTarget, vari);
                         break;
                     default:
-
                         break;
                 }
-
                 if (instruction != null) {
-                    list.add(instruction);
+                    // list.add(instruction);
+                    program.addInstruction(instruction);
                 }
             }
 
@@ -131,38 +166,23 @@ public class InstructionParser {
             e.printStackTrace();
         }
 
-        return list;
     }
-
-
 
     private static Variable parseVariable(String text) {
         if (text == null || text.isEmpty()) return null;
 
-        return new VariableImpl(VariableType.RESULT, 0);
+        // כאן אתה יכול לבחור איזה סוג VariableType אתה רוצה –
+        // לדוגמה GENERIC אם זה לא משתנה מיוחד
+        return new VariableImpl(VariableType.GENERIC, text);
     }
+
+
+
 
     private static Label parseLabel(String text) {
         if (text == null || text.isEmpty()) return null;
-        return new LabelImpl(text);
+        int num = Integer.parseInt(text[1]);
+        return new LabelImpl(num);
     }
-    private Object parseArgument(String value) {
-        if (value == null || value.isEmpty()) {
-            return null;
-        }
-
-        if (value.startsWith("L")) {
-            //label
-            int number = Integer.parseInt(value.substring(1));
-            return new LabelImpl(number);
-        } else if (value.matches("\\d+")) {
-            // K
-            return Integer.parseInt(value);
-        } else {
-            // variable
-            return new VariableImpl(VariableType.GENERIC, value);
-        }
-    }
-
 }
 
