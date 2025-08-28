@@ -13,6 +13,7 @@ public class Decrease extends AbstractInstruction {
     public Decrease(Variable variable, Label label) {
         super(InstructionData.DECREASE, variable, label);
     }
+
     @Override
     public Label execute(Execution context) {
         long variableValue = context.getVariableValue(getVariable());

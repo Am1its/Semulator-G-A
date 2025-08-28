@@ -3,181 +3,79 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
-import all.logic.label.LabelImpl;
+import all.logic.program.VariableFactory;
+import all.logic.program.LabelFactory;
 import all.logic.variable.Variable;
-import all.logic.variable.VariableImpl;
-import all.logic.variable.VariableType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 public class Assignment extends AbstractInstruction {
+    private final Variable assignedVariable;
 
-    private final Increase increase;
-    private final Decrease decrease;
-    private final Neutral neutral;
-    private final JumpNotZero jnz;
-    private final ZeroVariable zeroVal;
-    private final Variable val;
-    //private GotoLabel gotoLabel;
-
-    public Assignment(Variable variable) {
-        super(InstructionData.ASSIGNMENT, variable);
-        this.increase = new Increase(variable, FixedLabel.EMPTY);
-        this.decrease = new Decrease(variable, FixedLabel.EMPTY);
-        this.jnz = new JumpNotZero(variable, FixedLabel.EMPTY);
-        this.zeroVal = new ZeroVariable(variable, FixedLabel.EMPTY);
-        this.neutral = new Neutral(variable, FixedLabel.EMPTY);
-        this.val = new VariableImpl(VariableType.WORK, 1);
-        //this.gotoLabel = new GotoLabel(variable, FixedLabel.EMPTY);
-    }
-
-    public Assignment(Variable variable, Label label) {
+    public Assignment(Variable variable, Label label, Variable assignedVariable) {
         super(InstructionData.ASSIGNMENT, variable, label);
-        this.increase = new Increase(variable, label);
-        this.decrease = new Decrease(variable, label);
-        this.jnz = new JumpNotZero(variable, label);
-        this.zeroVal = new ZeroVariable(variable, label);
-        this.neutral = new Neutral(variable, label);
-        this.val = new VariableImpl(VariableType.WORK, 1);
-        //this.gotoLabel = new GotoLabel(variable,label);
-
+        this.assignedVariable = assignedVariable;
+    }
+    public Assignment(Variable variable, Variable assignedVariable) {
+        super(InstructionData.ASSIGNMENT, variable, FixedLabel.EMPTY);
+        this.assignedVariable = assignedVariable;
     }
 
     @Override
     public Label execute(Execution context) {
-        return FixedLabel.EMPTY;
-    }
-}
-
-    /*
-    public Label execute(Execution context, Execution assignedVariable) {
-        LabelImpl L1 = new LabelImpl(1);
-        LabelImpl L2 = new LabelImpl(2);
-        LabelImpl L3 = new LabelImpl(3);
-        L1 = jnz.execute(assignedVariable);
-
-
-        zeroVal.execute(context);   //V=0
-        if (jnz.execute(assignedVariable) != FixedLabel.EMPTY) { gt.execute(context); }
-        }
-
-        GotoLabel gotoLabel = new GotoLabel(val, L1);
-        gotoLabel.execute(context);
-
-
-        decrease.execute(assignedVariable);
-        increase.execute(context.getVariableValue(val));
-        jnz.execute(assignedVariable);
-        if (L != FixedLabel.EMPTY) {
-            ;
-        }
-
-        L = decrease.execute(context.getVariableValue(val));   //V2
-        increase.execute(context);
-        increase.execute(assignedVariable);
-        jnz.execute(context.getVariableValue(val));
-        if (L != FixedLabel.EMPTY) {
-            return L;
-        }
-
-    }
-}
-
-
-
-/*
-public class Assignment extends AbstractInstruction {
-    private final Variable v;      // Destanation Var
-    private final Variable vPrime; // Source Var
-    private final Variable z1;     // Work Var
-
-    private final Increase incV;
-    private final Increase incVPrime;
-    private final Increase incZ1;
-    private final Decrease decVPrime;
-    private final Decrease decZ1;
-    private final Neutral neutralV;
-
-    public Assignment(Variable v, Variable vPrime, WorkVariableManager workManager, Set<Variable> forbiddenVars) {
-        super(InstructionData.ASSIGNMENT, v);
-        this.v = v;
-        this.vPrime = vPrime;
-        this.z1 = workManager.nextFreeWorkVariable(forbiddenVars);
-
-        this.incV = new Increase(v, FixedLabel.EMPTY);
-        this.incVPrime = new Increase(vPrime, FixedLabel.EMPTY);
-        this.incZ1 = new Increase(z1, FixedLabel.EMPTY);
-
-        this.decVPrime = new Decrease(vPrime, FixedLabel.EMPTY);
-        this.decZ1 = new Decrease(z1, FixedLabel.EMPTY);
-
-        this.neutralV = new Neutral(v, FixedLabel.EMPTY);
-    }
-
-    public Label execute(Execution context) {
-        // V ← 0
-        context.setVariableValue(v, 0);
-        // IF V' ≠ 0 GOTO L1
-        if (context.getVariableValue(vPrime) != 0) {
-            return Label.L1;
-        }
-        return Label.L3;
-    }
-
-    public Label executeL1(Execution context) {
-        // V' ← V' - 1
-        decVPrime.execute(context);
-        // z1 ← z1 + 1
-        incZ1.execute(context);
-        // IF V' ≠ 0 GOTO L1
-        if (context.getVariableValue(vPrime) != 0) {
-            return Label.L1;
-        }
-        return Label.L2;
-    }
-
-    public Label executeL2(Execution context) {
-        // z1 ← z1 - 1
-        decZ1.execute(context);
-        // V ← V + 1
-        incV.execute(context);
-        // V' ← V' + 1
-        incVPrime.execute(context);
-        // IF z1 ≠ 0 GOTO L2
-        if (context.getVariableValue(z1) != 0) {
-            return Label.L2;
-        }
-        return Label.L3;
-    }
-
-    public Label executeL3(Execution context) {
-        // V ← V (Neutral)
-        neutralV.execute(context);
+        long valToAssign = context.getVariableValue(assignedVariable);
+        context.updateVariable(getVariable(), valToAssign);
         return FixedLabel.EMPTY;
     }
 
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
-    public void runFullAssignment(Execution context) {
-        Label label = execute(context);
-        while (label != FixedLabel.EMPTY) {
-            switch (label) {
-                case L1:
-                    label = executeL1(context);
-                    break;
-                case L2:
-                    label = executeL2(context);
-                    break;
-                case L3:
-                    label = executeL3(context);
-                    break;
-                default:
-                    throw new RuntimeException("Unknown label: " + label);
-            }
+        List<Instruction> instructions = new ArrayList<>();
+
+        instructions.add(new ZeroVariable(getVariable(), this.getLabel()));
+
+        Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
+        usedWorkVars.add(z1);
+
+        Label label1 = labelFactory.nextFreeLabel(usedLabels);
+        String label1Str = label1.getLabelRepresentation();
+        if (label1Str.startsWith("L")) {
+            usedLabels.add(Integer.parseInt(label1Str.substring(1)));
         }
-    }
 
-    public Variable getZ1() {
-        return z1;
+        Label label2 = labelFactory.nextFreeLabel(usedLabels);
+        String label2Str = label2.getLabelRepresentation();
+        if (label2Str.startsWith("L")) {
+            usedLabels.add(Integer.parseInt(label2Str.substring(1)));
+        }
+
+        Label label3 = labelFactory.nextFreeLabel(usedLabels);
+        String label3Str = label3.getLabelRepresentation();
+        if (label3Str.startsWith("L")) {
+            usedLabels.add(Integer.parseInt(label3Str.substring(1)));
+        }
+
+        // IF V' ≠ 0 GOTO L1
+        instructions.add(new JumpNotZero(assignedVariable, label1));
+        // GOTO L3
+        instructions.add(new GotoLabel(null, label3));
+
+        // L1: V' ← V' - 1 , z1 ← z1 + 1, IF V' ≠ 0 GOTO L1
+        instructions.add(new Decrease(assignedVariable, label1));
+        instructions.add(new Increase(z1));
+        instructions.add(new JumpNotZero(assignedVariable, label1));
+
+        // L2: z1 ← z1 - 1 (label2), V ← V+1, V' ← V'+1, IF z1 ≠ 0 GOTO L2
+        instructions.add(new Decrease(z1, label2));
+        instructions.add(new Increase(getVariable()));
+        instructions.add(new Increase(assignedVariable));
+        instructions.add(new JumpNotZero(z1, label2));
+
+        // L3: V ← V
+        instructions.add(new Neutral(getVariable(), label3));
+
+        return instructions;
     }
 }
-*/
-
-

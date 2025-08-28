@@ -1,18 +1,53 @@
 package all.logic.instruction;
 
-
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
+import all.logic.program.LabelFactory;
+import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 public class JumpZero extends AbstractInstruction {
-    public JumpZero(Variable variable, Label  jzLabel) {
-        super(InstructionData.JUMP_ZERO,variable ,jzLabel);
+
+    private final Label jumpLabel; // JZLabel
+
+    public JumpZero(Variable variable, Label label, Label jumpLabel) {
+        super(InstructionData.JUMP_ZERO, variable, label);
+        this.jumpLabel = jumpLabel;
+    }
+
+    public JumpZero(Variable variable, Label jumpLabel) {
+        super(InstructionData.JUMP_ZERO, variable, FixedLabel.EMPTY);
+        this.jumpLabel = jumpLabel;
     }
 
     @Override
     public Label execute(Execution context) {
-        return FixedLabel.EMPTY;
+        long val = context.getVariableValue(getVariable());
+        if (val == 0)
+            return jumpLabel;
+        else
+            return FixedLabel.EMPTY;
+    }
+
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, long instructionNumber, LabelFactory labelFactory, VariableFactory variableFactory) {
+
+        List<Instruction> instructions = new ArrayList<>();
+
+        Label label1 = labelFactory.nextFreeLabel(usedLabels);
+        String label1Str = label1.getLabelRepresentation();
+        if (label1Str.startsWith("L")) {
+            usedLabels.add(Integer.parseInt(label1Str.substring(1)));
+        }
+
+        instructions.add(new JumpNotZero(getVariable(), label1));
+        instructions.add(new GotoLabel(null, jumpLabel));
+        instructions.add(new Neutral(null, label1));
+
+        return instructions;
     }
 }

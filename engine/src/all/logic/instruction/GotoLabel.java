@@ -4,24 +4,36 @@ import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
 import all.logic.variable.Variable;
-import all.logic.instruction.Increase;
-import all.logic.instruction.JumpNotZero;
+import all.logic.program.VariableFactory;
+
+import java.util.List;
+import java.util.Set;
+import java.util.ArrayList;
 
 public class GotoLabel extends AbstractInstruction {
-    private final Increase increase;
-    private final JumpNotZero jnz;
 
+    private final Label goToLabelTarget;
 
-    public GotoLabel(Variable variable, Label label) {
+    public GotoLabel(Variable variable, Label goToLabelTarget) {
+        super(InstructionData.GOTO_LABEL,variable,FixedLabel.EMPTY);
+        this.goToLabelTarget = goToLabelTarget;
+    }
+
+    public GotoLabel(Variable variable, Label label, Label goToLabelTarget) {
         super(InstructionData.GOTO_LABEL,variable, label);
-            this.increase = new Increase(variable, label);
-            this.jnz = new JumpNotZero(variable, label);
+            this.goToLabelTarget = goToLabelTarget;
     }
 
     @Override
     public Label execute(Execution context) {
-        increase.execute(context);
-        return jnz.execute(context);
+        return goToLabelTarget;
     }
 
+    public List<Instruction> expand(Set<Variable> usedWorkVars, VariableFactory variableFactory) {
+        List<Instruction> instructions = new ArrayList<>();
+        Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
+        instructions.add(new Increase(z1));
+        instructions.add(new JumpNotZero(z1, goToLabelTarget));
+        return instructions;
+    }
 }
