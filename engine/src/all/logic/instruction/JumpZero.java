@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class JumpZero extends AbstractInstruction {
+public class JumpZero extends AbstractInstruction implements SyntheticInstruction{
 
     private final Label jumpLabel; // JZLabel
 
@@ -33,7 +33,7 @@ public class JumpZero extends AbstractInstruction {
         else
             return FixedLabel.EMPTY;
     }
-
+    @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, long instructionNumber, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();

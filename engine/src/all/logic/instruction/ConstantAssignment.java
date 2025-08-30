@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class ConstantAssignment extends AbstractInstruction {
+public class ConstantAssignment extends AbstractInstruction implements SyntheticInstruction{
 
     private final long constantValue;  //  K
 
@@ -32,6 +32,7 @@ public class ConstantAssignment extends AbstractInstruction {
         return FixedLabel.EMPTY;
     }
 
+    @Override
     public List<Instruction> expand(Set<Variable> usedVars, Set<Integer> usedLabels, long instructionNumber, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();

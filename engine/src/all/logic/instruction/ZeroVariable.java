@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class ZeroVariable extends AbstractInstruction{
+public class ZeroVariable extends AbstractInstruction implements SyntheticInstruction{
 
     public ZeroVariable(Variable variable) {
         super(InstructionData.ZERO_VARIABLE,variable);
@@ -25,6 +25,7 @@ public class ZeroVariable extends AbstractInstruction{
         return FixedLabel.EMPTY;
     }
 
+    @Override
     public List<Instruction> expand(Set<Integer> usedWorkVar, Set<Integer> usedLabels, long instructionNum, LabelFactory labelFactory) {
         List<Instruction> instructions = new ArrayList<>();
 

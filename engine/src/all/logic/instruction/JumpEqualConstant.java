@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class JumpEqualConstant extends AbstractInstruction {
+public class JumpEqualConstant extends AbstractInstruction  implements SyntheticInstruction{
 
     private final Label jumpLabel;       // JEConstantLabel
     private final long constantValue;    // K
@@ -36,7 +36,7 @@ public class JumpEqualConstant extends AbstractInstruction {
         else
             return FixedLabel.EMPTY;
     }
-
+    @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, long instructionNumber, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();

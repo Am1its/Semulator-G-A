@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class Assignment extends AbstractInstruction {
+public class Assignment extends AbstractInstruction implements SyntheticInstruction {
     private final Variable assignedVariable;
 
     public Assignment(Variable variable, Label label, Variable assignedVariable) {
@@ -29,7 +29,7 @@ public class Assignment extends AbstractInstruction {
         context.updateVariable(getVariable(), valToAssign);
         return FixedLabel.EMPTY;
     }
-
+    @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();

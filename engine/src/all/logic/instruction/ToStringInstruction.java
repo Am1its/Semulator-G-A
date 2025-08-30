@@ -3,8 +3,11 @@ package all.logic.instruction;
 import all.logic.instruction.Instruction;
 
 public class ToStringInstruction {
-
-    public String ToString(Instruction instruction) {
+    private Instruction instruction;
+    public ToStringInstruction(Instruction instruction) {
+        this.instruction = instruction;
+    }
+    public String ToString() {
         switch(instruction.getName())
         {
             case "Increase":

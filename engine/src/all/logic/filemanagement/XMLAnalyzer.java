@@ -7,14 +7,17 @@ import org.w3c.dom.Element;
 import java.io.File;
 
 public class XMLAnalyzer {
-
-    public static XMLResult analyze(File inputFile) {
+     private String filename;
+    public XMLAnalyzer(String filename) {
+        this.filename = filename;
+    }
+    public XMLResult analyze() {
         try {
             // 1. ניסיון לפתוח את הקובץ עם Parser → אם לא XML תקין תיזרק חריגה
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputFile);
+            Document doc = builder.parse(filename);
 
             // 2. קבלת האלמנט הראשי <S-Program>
             Element root = doc.getDocumentElement();

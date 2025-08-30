@@ -30,8 +30,6 @@ public class ProgramExecutorImpl implements ProgramExecutor {
 
         while (true) {
             Instruction currentInstruction = program.getInstructions().get(currentIndex);
-            System.out.println("Executing instruction #" + (currentIndex + 1) + ": " + currentInstruction.getName() +
-                    " [Label: " + currentInstruction.getLabel().getLabelRepresentation() + "]");
 
             nextLabel = currentInstruction.execute(context);
 

@@ -15,7 +15,7 @@ import java.util.List;
 
 public class InstructionParser {
 
-    public static void parse(File inputFile, ProgramImpl program) {
+    public static void parse(String inputFile, ProgramImpl program) {
 
 
         try {

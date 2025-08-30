@@ -6,17 +6,10 @@ import java.io.File;
 public class ProgramLoader {
 
 
-    public static ProgramImpl load(File xmlFile) {
-        XMLResult result = XMLAnalyzer.analyze(xmlFile);
-        if (!result.isValidXml()) {
-            System.out.println("❌ הקובץ אינו XML תקין");
-            return null;
-        }
+    public ProgramLoader(){}
+    public static ProgramImpl load(String filename, String programName) {
 
-        ProgramImpl program = new ProgramImpl(result.getProgramName());
-
-
-        InstructionParser.parse(xmlFile, program);
-
+        ProgramImpl program = new ProgramImpl(programName);
+        InstructionParser.parse(filename, program);
         return program;
     }}

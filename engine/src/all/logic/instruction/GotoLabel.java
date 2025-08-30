@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.ArrayList;
 
-public class GotoLabel extends AbstractInstruction {
+public class GotoLabel extends AbstractInstruction implements SyntheticInstruction {
 
     private final Label goToLabelTarget;
 
@@ -29,6 +29,7 @@ public class GotoLabel extends AbstractInstruction {
         return goToLabelTarget;
     }
 
+    @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);

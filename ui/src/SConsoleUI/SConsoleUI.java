@@ -1,14 +1,13 @@
-package ui;
+package SConsoleUI;
 
+import java.util.List;
 import java.util.Scanner;
-import engine.Engine;
-import engine.Program;
-import engine.ExecutionResult;
-import engine.Statistics;
 
-/**
- * ממשק קונסול עבור S-Emulator לפי דרישות המטלה
- */
+import all.logic.execution.HistoryDTO;
+import all.logic.*;
+import all.logic.instruction.InstructionDTO;
+import all.logic.program.ProgramDTO;
+
 public class SConsoleUI {
     private final Scanner scanner;
     private final Engine engine;
@@ -31,7 +30,7 @@ public class SConsoleUI {
                 case 2: showProgram(); break;
                 case 3: expandProgram(); break;
                 case 4: runProgram(); break;
-                case 5: showStatistics(); break;
+                case 5: showHistory(); break;
                 case 6: exit(); return;
                 default: System.out.println("Invalid choice.");
             }
@@ -44,7 +43,7 @@ public class SConsoleUI {
         System.out.println("2. Show current program");
         System.out.println("3. Expand program");
         System.out.println("4. Run program");
-        System.out.println("5. View statistics");
+        System.out.println("5. View history");
         System.out.println("6. Exit");
     }
 
@@ -62,8 +61,9 @@ public class SConsoleUI {
         System.out.print("Enter path to XML file: ");
         scanner.nextLine(); // Consume newline left-over
         String path = scanner.nextLine();
+        engine.ProgramLoad(path);
         try {
-            boolean success = engine.loadProgram(path.trim());
+            boolean success = engine.HasProgramLoaded();
             if (success) {
                 System.out.println("Program loaded successfully.");
             } else {
@@ -76,50 +76,51 @@ public class SConsoleUI {
 
     // 2. Show current program info
     private void showProgram() {
-        if (!engine.hasProgramLoaded()) {
+        if (!engine.HasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
-        Program prog = engine.getProgram();
-        System.out.println("Program Name: " + prog.getName());
-        System.out.println("Inputs: " + prog.getInputVariablesStr());
-        System.out.println("Labels: " + prog.getLabelsStr());
-        prog.printInstructions();
+        ProgramDTO prog = engine.getProgram();
+        System.out.println("Program Name: " + prog.getProgramName());
+        System.out.println("Inputs: " + prog.getInputVariables());
+        System.out.println("Labels: " + prog.getLabels());
+        printInstructions(prog.getInstructionsDTO());
     }
 
     // 3. Expand program
     private void expandProgram() {
-        if (!engine.hasProgramLoaded()) {
+        if (!engine.HasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
-        int maxDegree = engine.getMaxExpansionDegree();
+        int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for expansion: ");
-        int degree = getIntInput("");
+        int degree = scanner.nextInt();
+        //int degree = getIntInput("");
         if (degree < 0 || degree > maxDegree) {
             System.out.println("Invalid degree. Try again.");
             return;
         }
-        Program expanded = engine.getExpandedProgram(degree);
-        expanded.printInstructionsWithOriginChain();
+        ProgramDTO expanded = engine.getExpandedProgram(degree);
+        printInstructions(expanded.getInstructionsDTO());
     }
 
     // 4. Run program
     private void runProgram() {
-        if (!engine.hasProgramLoaded()) {
+        if (!engine.HasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
-        int maxDegree = engine.getMaxExpansionDegree();
+        int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for execution: ");
-        int degree = getIntInput("");
+        int degree = scanner.nextInt();
         System.out.print("Enter input values (comma-separated): ");
         scanner.nextLine(); // Consume newline
         String inputLine = scanner.nextLine();
-        int[] inputs = parseInputValues(inputLine);
-        ExecutionResult result = engine.execute(degree, inputs);
+     //   int[] inputs = parseInputValues(inputLine);
+    /*   ExecutionResult result = engine.execute(degree, inputs);
 
         System.out.println("\nExpanded Program:");
         result.getProgram().printInstructions();
@@ -130,25 +131,26 @@ public class SConsoleUI {
         System.out.println("Total cycles: " + result.getCycles());
 
         engine.saveExecution(result); // לשמירת היסטוריית הרצות
+        */
     }
 
-    // 5. Show statistics
-    private void showStatistics() {
-        if (!engine.hasProgramLoaded()) {
+    // 5. Show History
+    private void showHistory() {
+        if (!engine.HasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
-        Statistics stats = engine.getStatistics();
-        stats.printAllExecutions();
+        printHistory(engine.getHistory());
     }
 
     // 6. Exit
+
     private void exit() {
         System.out.println("Exiting...");
     }
 
     // Utility for parsing comma-separated integer input
-    private int[] parseInputValues(String line) {
+  /*  private int[] parseInputValues(String line) {
         if (line.trim().isEmpty()) return new int;
         String[] tokens = line.split(",");
         int[] values = new int[tokens.length];
@@ -160,5 +162,21 @@ public class SConsoleUI {
             }
         }
         return values;
+    }
+*/
+    private void printInstructions(List<InstructionDTO> instructions) {
+        for (InstructionDTO instructionDTO : instructions) {
+            String.format("#%d (%c) [%s.5] %s (%d)",instructionDTO.getNumber() ,instructionDTO.getType(),instructionDTO.getLabel(),
+                    instructionDTO.getCommand(), instructionDTO.getCycles());
+        }
+    }
+    private void printHistory(List<HistoryDTO> history) {
+        for (HistoryDTO historyDTO : history) {
+            System.out.println("Run Number: " + historyDTO.getRunNum());
+            System.out.println("Degree: " + historyDTO.getDegree());
+            System.out.println("Input Variables:\n"+ historyDTO.getInputs());
+            System.out.println("Y value: " + historyDTO.getResultY());
+            System.out.println("Total Cycles: "+historyDTO.getTotalCycles());
+        }
     }
 }

@@ -1,35 +1,61 @@
 package all.logic.program;
 
 import all.logic.instruction.Instruction;
+import all.logic.instruction.InstructionDTO;
+import all.logic.instruction.ToStringInstruction;
 import all.logic.label.Label;
-import all.logic.variable.VariableImpl;
+import all.logic.variable.Variable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProgramDTO {
     private String programName;
-    private List<VariableImpl> variables;
-    private List<Label> labels;
-    private List<Instruction> instructions;
+    private List<String> variables;
+    private List<String> labels;
+    private List<Instruction> instructions;// need to check if need new
+    private int MaxDegree;
 
 
-    public ProgramDTO(String programName, List<VariableImpl> variables, List<Label> labels, List<Instruction> instructions) {
+    public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int MaxDegree) {
         this.programName = programName;
         this.variables = variables;
         this.labels = labels;
         this.instructions = instructions;
+        this.MaxDegree = MaxDegree;
 
     }
     public String getProgramName() {
         return programName;
     }
-    public List<VariableImpl> getVariables() {
+    public List<String> getInputVariables() {
         return variables;
     }
     public List<Label> getLabels() {
         return labels;
     }
-    public List<Instruction> getInstructions() {
-        return instructions;
+
+    public List<InstructionDTO> getInstructionsDTO() {
+        int instructionNumber = 1;
+        List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
+        for (Instruction instruction : instructions) {
+            char type = getType(instruction);
+            ToStringInstruction command = new ToStringInstruction(instruction);
+           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), command.ToString(),instruction.cycles() );
+           instructionNumber++;
+           instructionDTOs.add(instructionDTO);
+        }
+        return instructionDTOs;
+    }
+
+    public char getType(Instruction inst) {
+        if(inst.getName().equals("INCREASE")||inst.getName().equals("DECREASE")|| inst.getName().equals("JUMP_NOT_ZERO")|| inst.getName().equals("NETUREAL") )
+            return 'B';
+        else
+            return 'S';
+    }
+
+    public int getMaxDegree() {
+        return MaxDegree;
     }
 }
