@@ -116,11 +116,27 @@ public class SConsoleUI {
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for execution: ");
         int degree = scanner.nextInt();
-        System.out.print("Enter input values (comma-separated): ");
-        scanner.nextLine(); // Consume newline
-        String inputLine = scanner.nextLine();
-     //   int[] inputs = parseInputValues(inputLine);
-    /*   ExecutionResult result = engine.execute(degree, inputs);
+        System.out.print("Enter input values");
+        long inputVariable;
+        for(String input : engine.getInputVariables()) {
+           System.out.print(" " + input + " ");
+           if(scanner.hasNextLong())
+               inputVariable = scanner.nextLong();
+           else
+               inputVariable = 0;
+
+           engine.setInputVariable(inputVariable);
+        }
+        while(scanner.hasNextLong()) {
+            long stam = scanner.nextLong();  //stam
+        }
+        ProgramDTO prog = engine.getProgram();
+       engine.Run(degree);
+        System.out.println("Result y = " + );
+        System.out.println("Variables:");
+        System.out.println(result.getAllVariablesStr());
+        System.out.println("Total cycles: " + result.getCycles());
+    /* ExecutionResult result = engine.execute(degree, inputs);
 
         System.out.println("\nExpanded Program:");
         result.getProgram().printInstructions();
@@ -129,8 +145,6 @@ public class SConsoleUI {
         System.out.println("Variables:");
         System.out.println(result.getAllVariablesStr());
         System.out.println("Total cycles: " + result.getCycles());
-
-        engine.saveExecution(result); // לשמירת היסטוריית הרצות
         */
     }
 

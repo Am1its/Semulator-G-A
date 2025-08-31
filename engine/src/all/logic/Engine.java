@@ -12,6 +12,7 @@ import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.program.ProgramDTO;
 import all.logic.program.ProgramImpl;
+import all.logic.variable.VariableImpl;
 
 public class Engine {
     private boolean ProgramLoaded = false;
@@ -20,6 +21,7 @@ public class Engine {
   private ProgramImpl program;
   private ProgramDTO programDTO;
   private List<HistoryDTO> history;
+  private List<Long> inputs;
   public Engine(){}
 
     public boolean HasProgramLoaded() {
@@ -56,7 +58,6 @@ public class Engine {
               if (instruction instanceof SyntheticInstruction)
                   expandInstruction(Program1,((SyntheticInstruction) instruction).expand());
                  else {
-
                     Program1.addInstruction(instruction);
                   }
 
@@ -68,9 +69,11 @@ public class Engine {
         }
        return programDTO;
     }
-      public void Run(int degree, long inputs ){
-        Programexe runner = new Programexe(program);
+      public void Run(int degree){
+        getExpandedProgram(degree);
+        Programexe runner = new (program);
         long Yresult = runner.run(inputs);
+
 
         history.add(new HistoryDTO(RunNum, programDTO.getMaxDegree(), programDTO.getInputVariables(),Yresult, program.calculateCycles()));
         RunNum += 1;
@@ -86,7 +89,12 @@ public class Engine {
           }
         }
 
+       public List<String> getInputVariables(){
+       return programDTO.getInputVariables();
+       }
 
-
+       public void setInputVariable(long inputVariable) {
+          inputs.add(inputVariable);
+       }
 
 }

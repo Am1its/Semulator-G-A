@@ -7,11 +7,11 @@ import all.logic.variable.Variable;
 
 public class Neutral extends AbstractInstruction {
     public Neutral(Variable variable) {
-        super(InstructionData.NO_OP, variable);
+        super(InstructionData.NEUTRAL, variable);
     }
 
     public Neutral(Variable variable, Label label) {
-        super(InstructionData.NO_OP, variable, label);
+        super(InstructionData.NEUTRAL, variable, label);
     }
 
     @Override

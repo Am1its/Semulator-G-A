@@ -7,6 +7,8 @@ import all.logic.label.Label;
 import all.logic.program.Program;
 import all.logic.program.ProgramImpl;
 import all.logic.variable.Variable;
+import all.logic.variable.VariableImpl;
+import all.logic.variable.VariableType;
 
 import java.util.Collections;
 import java.util.*;
@@ -23,8 +25,18 @@ public class Programexe implements ProgramExecutor{
 
         ExecutionContext context = null; // create the context with inputs.
 
-        Instruction currentInstruction = program.getInstructions().get(0);
-        Label nextLabel;
+       List<Long> inputs = new ArrayList<>();
+       int index = 0;
+        for(long inp : input) {
+
+            Variable inputVar = new VariableImpl(VariableType.INPUT, Integer.parseInt(program.getInputVariables().get(index++).substring(1)));
+            context.addInputVariable(inputVar);
+            context.updateVariable(inputVar,inp);
+        }
+
+            Instruction currentInstruction = program.getInstructions().get(0);
+            Label nextLabel;
+
         do {
             nextLabel = currentInstruction.execute(context);
 

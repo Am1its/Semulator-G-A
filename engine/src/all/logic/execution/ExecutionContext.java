@@ -5,18 +5,23 @@ import all.logic.variable.VariableImpl;
 import all.logic.variable.VariableType;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class ExecutionContext implements Execution {
 
     private final Map<Variable, Long> variableValues = new HashMap<>();
 
-    public void initializeInputs(Long... inputs) {
-        for (int i = 0; i < inputs.length; i++) {
-            Variable inputVar = new VariableImpl(VariableType.INPUT, i + 1);
-            variableValues.put(inputVar, inputs[i]);
+    public ExecutionContext() {}
+   /* public void initializeInputs(List<Long> inputs, List<String> variables ) {
+       int index=0;
+        for (String variableName : variables) {
+
+            String variableNumberString = variableName.substring(1);
+            int variableNumber = Integer.parseInt(variableNumberString);
+            Variable inputVar = new VariableImpl(VariableType.INPUT, variableNumber);
+            variableValues.put(inputVar, inputs.get(index++));
         }
-    }
+    }*/
 
     @Override
     public long getVariableValue(Variable v) {
@@ -28,6 +33,9 @@ public class ExecutionContext implements Execution {
         variableValues.put(v, value);
     }
 
+    public void addInputVariable(Variable v) {
+        variableValues.put(v, 0L);
+    }
     public Map<Variable, Long> variableState() {
         return Collections.unmodifiableMap(variableValues);
     }
