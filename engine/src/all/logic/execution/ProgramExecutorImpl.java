@@ -23,7 +23,6 @@ public class ProgramExecutorImpl implements ProgramExecutor {
     @Override
     public long run(Long... input) {
         context = new ExecutionContext();
-        context.initializeInputs(input);
 
         int currentIndex = 0;
         Label nextLabel = FixedLabel.EMPTY;

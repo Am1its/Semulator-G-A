@@ -29,11 +29,24 @@ public class Engine {
   private Set<Integer> usedLabels = new HashSet<>();
   private List<HistoryDTO> history = new ArrayList<>();
   private List<Long> inputs = new ArrayList<>();
-  public Engine(){}
+  public Engine() {
+      inputs = new ArrayList<>();
+      history = new ArrayList<>();
+      RunNum = 1;
+      usedWorkVars = new HashSet<>();
+      usedLabels = new HashSet<>();
+  }
+
 
     public boolean HasProgramLoaded() {
       return ProgramLoaded;
     }
+
+    public void clearProgram(){
+        ProgramLoaded = false;
+        program = null;
+    }
+
     public void ProgramLoad(String filename) {
         XMLAnalyzer ana =  new XMLAnalyzer(filename);
         res = ana.analyze();
@@ -55,38 +68,31 @@ public class Engine {
     }
 
     public ProgramDTO getExpandedProgram(int degree) {
-        List<List<Instruction>> expandedInstruction = List.of();
         if (degree == 0) {
-            return programDTO;
+            return new ProgramDTO(program.getName(), program.getInputVariables(), program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
         }
-        if (degree > 0) {
-            ProgramImpl Program1 = new ProgramImpl(programDTO.getProgramName());
-            for (Instruction instruction : program.getInstructions()) {
-              if (instruction instanceof SyntheticInstruction)
-                  expandInstruction(Program1,((SyntheticInstruction) instruction).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
-                 else {
-                    Program1.addInstruction(instruction);
-                  }
-
+        ProgramImpl expanded = new ProgramImpl(program.getName());
+        for (Instruction instr : program.getInstructions()) {
+            if (instr instanceof SyntheticInstruction) {
+                expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
+            } else {
+                expanded.addInstruction(instr);
             }
-            degree--;
-            programDTO = new ProgramDTO(Program1.getName(),Program1.getInputVariables(),Program1.getLabels(), Program1.getInstructions(), Program1.calculateMaxDegree());
-            programDTO = getExpandedProgram(degree);
-
         }
-       return programDTO;
+        return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
     }
-      public void Run(int degree){
-        getExpandedProgram(degree);
-        Programexe runner = new Programexe(program);
-        long Yresult = runner.run(inputs);
+
+    public void run(int degree, List<Long> inputs) {
+        ProgramDTO expandedProg = getExpandedProgram(degree);
+        Programexe runner = new Programexe(program); // שים לב, השתמש ב־program או ב־expandedProg לפי הפתרון
+        long yResult = runner.run(runner.run(inputs.toArray(new Long[0])));
+        HistoryDTO hist = new HistoryDTO(RunNum, expandedProg.getMaxDegree(), expandedProg.getInputVariables(), yResult, expandedProg.calculateCycles());
+        history.add(hist);
+        RunNum++;
+    }
 
 
-        history.add(new HistoryDTO(RunNum, programDTO.getMaxDegree(), programDTO.getInputVariables(),Yresult, program.calculateCycles()));
-        RunNum += 1;
-        }
-
-       public List<HistoryDTO> getHistory(){
+    public List<HistoryDTO> getHistory(){
             return history;
         }
 

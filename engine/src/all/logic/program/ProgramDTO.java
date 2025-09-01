@@ -31,7 +31,7 @@ public class ProgramDTO {
     public List<String> getInputVariables() {
         return variables;
     }
-    public List<Label> getLabels() {
+    public List<String> getLabels() {
         return labels;
     }
 
@@ -58,4 +58,15 @@ public class ProgramDTO {
     public int getMaxDegree() {
         return MaxDegree;
     }
+
+
+    public int calculateCycles() {
+        int sum = 0;
+        for (Instruction instr : instructions) {
+            sum += instr.cycles();
+        }
+        return sum;
+    }
+
+
 }

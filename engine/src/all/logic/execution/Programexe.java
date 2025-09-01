@@ -44,8 +44,9 @@ public class Programexe implements ProgramExecutor{
                 currIndex += 1;
                currentInstruction = program.getInstructions().get(currIndex);
             } else if (nextLabel != FixedLabel.EXIT) {
+                Label currentNextLabel = nextLabel;
                 currentInstruction =  program.getInstructions().stream()
-                        .filter(instr -> instr.getLabel().equals(nextLabel))
+                        .filter(instr -> instr.getLabel().equals(currentNextLabel))
                         .findFirst()
                         .orElse(null);
 
