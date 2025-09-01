@@ -34,7 +34,7 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
             return FixedLabel.EMPTY;
     }
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, long instructionNumber, LabelFactory labelFactory, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
 
         List<Instruction> instructions = new ArrayList<>();
 

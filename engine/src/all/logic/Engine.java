@@ -10,8 +10,11 @@ import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
 import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
+import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
 import all.logic.program.ProgramImpl;
+import all.logic.program.VariableFactory;
+import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
 
 public class Engine {
@@ -20,8 +23,12 @@ public class Engine {
   private XMLResult res;
   private ProgramImpl program;
   private ProgramDTO programDTO;
-  private List<HistoryDTO> history;
-  private List<Long> inputs;
+  private LabelFactory labelFactory = new LabelFactory();
+  private VariableFactory variableFactory = new VariableFactory();
+  private Set<Variable> usedWorkVars = new HashSet<>();
+  private Set<Integer> usedLabels = new HashSet<>();
+  private List<HistoryDTO> history = new ArrayList<>();
+  private List<Long> inputs = new ArrayList<>();
   public Engine(){}
 
     public boolean HasProgramLoaded() {
@@ -56,7 +63,7 @@ public class Engine {
             ProgramImpl Program1 = new ProgramImpl(programDTO.getProgramName());
             for (Instruction instruction : program.getInstructions()) {
               if (instruction instanceof SyntheticInstruction)
-                  expandInstruction(Program1,((SyntheticInstruction) instruction).expand());
+                  expandInstruction(Program1,((SyntheticInstruction) instruction).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
                  else {
                     Program1.addInstruction(instruction);
                   }
@@ -71,7 +78,7 @@ public class Engine {
     }
       public void Run(int degree){
         getExpandedProgram(degree);
-        Programexe runner = new (program);
+        Programexe runner = new Programexe(program);
         long Yresult = runner.run(inputs);
 
 

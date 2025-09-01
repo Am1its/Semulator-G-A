@@ -39,7 +39,7 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
         }
     }
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
 
         List<Instruction> instructions = new ArrayList<>();
 

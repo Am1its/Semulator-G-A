@@ -3,6 +3,7 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
+import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
 import all.logic.program.LabelFactory;
 
@@ -26,7 +27,7 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
     }
 
     @Override
-    public List<Instruction> expand(Set<Integer> usedWorkVar, Set<Integer> usedLabels, long instructionNum, LabelFactory labelFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
 
         Label mainLabel = getLabel();

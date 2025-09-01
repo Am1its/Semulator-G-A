@@ -3,6 +3,7 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
+import all.logic.program.LabelFactory;
 import all.logic.variable.Variable;
 import all.logic.program.VariableFactory;
 
@@ -30,7 +31,7 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     }
 
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         instructions.add(new Increase(z1));
