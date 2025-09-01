@@ -7,7 +7,6 @@ public class InstructionDTO {
     private char type;
     private Label label;
     private String command;
-    private ToStringInstruction toStringInstruction;
     private int cycles;
 
     public InstructionDTO( int number,char type, Label label,  String command , int cycles) {

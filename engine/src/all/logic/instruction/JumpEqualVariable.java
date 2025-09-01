@@ -84,4 +84,16 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
 
         return instructions;
     }
+
+    @Override
+    public int getDegree()
+    {
+        return 2;
+    }
+
+    @Override
+    public String toString(){
+        return String.format("IF %s = %s GOTO %s", getVariable().getRepresentation(), compareVariable.getRepresentation(), jumpLabel.getLabelRepresentation());
+
+    }
 }

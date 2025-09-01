@@ -68,4 +68,16 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
 
         return instructions;
     }
+
+    @Override
+    public int getDegree()
+    {
+        return 2;
+    }
+
+    @Override
+    public String toString(){
+        return String.format("IF %s = %d GOTO %s", getVariable().getRepresentation(), constantValue , jumpLabel.getLabelRepresentation());
+
+    }
 }

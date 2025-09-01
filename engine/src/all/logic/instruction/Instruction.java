@@ -9,4 +9,5 @@ public interface Instruction {
     int cycles();
     Label getLabel();
     Variable getVariable();
+    int getDegree();
 }

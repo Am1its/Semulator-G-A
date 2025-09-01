@@ -17,7 +17,11 @@ public class XMLAnalyzer {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(filename);
+            File file = new File(filename);
+            System.out.println("Trying to open: " + file.getAbsolutePath());
+            Document doc = builder.parse(file);
+
+
 
             // 2. קבלת האלמנט הראשי <S-Program>
             Element root = doc.getDocumentElement();
@@ -39,7 +43,7 @@ public class XMLAnalyzer {
                     schemaFileName = schemaPath;
                 }
 
-                schemaEndsWithXml = schemaFileName.toLowerCase().endsWith(".xml");
+                schemaEndsWithXml = schemaFileName.toLowerCase().endsWith(".xsd");
             }
 
             // מחזירים את התוצאה

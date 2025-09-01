@@ -19,4 +19,17 @@ public class Neutral extends AbstractInstruction {
         return FixedLabel.EMPTY;
 
     }
+
+    @Override
+    public int getDegree()
+    {
+        return 0;
+    }
+
+    @Override
+    public String toString()
+    {
+        return String.format ("%s <- %s",getVariable().getRepresentation(),getVariable().getRepresentation());
+
+    }
 }

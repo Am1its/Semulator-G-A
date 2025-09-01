@@ -25,7 +25,9 @@ public class SConsoleUI {
     public void run() {
         while (true) {
             printMenu();
-            int choice = getIntInput("Select option:");
+            System.out.println("Select option:");
+            int choice = scanner.nextInt();
+            scanner.nextLine();
             switch (choice) {
                 case 1:
                     loadData();
@@ -73,8 +75,10 @@ public class SConsoleUI {
     // 1. Load program from XML
     private void loadData() {
         System.out.print("Enter path to XML file: ");
-        scanner.nextLine(); // Consume newline left-over
-        String path = scanner.nextLine();
+        //scanner.nextLine(); // Consume newline left-over
+
+        String path = scanner.nextLine().trim();
+
         engine.ProgramLoad(path);
         try {
             boolean success = engine.HasProgramLoaded();
@@ -215,7 +219,7 @@ public class SConsoleUI {
             String line = String.format("#%d (%c) [%5s] %s (%d)",
                     instructionDTO.getNumber(),
                     instructionDTO.getType(),
-                    instructionDTO.getLabel(),
+                    instructionDTO.getLabel().getLabelRepresentation(),
                     instructionDTO.getCommand(),
                     instructionDTO.getCycles());
             System.out.println(line);

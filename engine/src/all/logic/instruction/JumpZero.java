@@ -50,4 +50,17 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
 
         return instructions;
     }
+
+    @Override
+    public int getDegree()
+    {
+        return 1;
+    }
+
+    @Override
+    public String toString()
+    {
+        return String.format("IF %s = 0 GOTO %s", getVariable().getRepresentation(), jumpLabel.getLabelRepresentation());
+
+    }
 }

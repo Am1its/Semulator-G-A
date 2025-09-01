@@ -69,14 +69,13 @@ public class ProgramImpl implements Program{
     @Override
     public int calculateMaxDegree() {
         int maxDegree = 0;
-        /*
+
         for (Instruction instr : instructions) {
-            int degree = instr.getExpandDegree(); // יש להוסיף בממשק Instruction ובמחלקות מימוש
-            if (degree > maxDegree) {
-                maxDegree = degree;
+            if (instr.getDegree() > maxDegree) {
+                maxDegree = instr.getDegree();
             }
         }
-         */
+
         return maxDegree;
     }
 

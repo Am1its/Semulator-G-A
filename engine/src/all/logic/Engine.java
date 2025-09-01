@@ -49,6 +49,8 @@ public class Engine {
 
     public void ProgramLoad(String filename) {
         XMLAnalyzer ana =  new XMLAnalyzer(filename);
+        System.out.println("Loading program...");
+        System.out.println(filename);
         res = ana.analyze();
          if (res.isValidXml() && res.isSchemaEndsWithXml()){
              ProgramLoaded = true;

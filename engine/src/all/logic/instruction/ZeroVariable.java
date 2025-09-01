@@ -51,4 +51,17 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
         return instructions;
     }
 
+
+    @Override
+    public int getDegree()
+    {
+        return 1;
+    }
+
+    @Override
+    public String toString()
+    {
+        return String.format ("%s <- 0",getVariable().getRepresentation());
+
+    }
 }

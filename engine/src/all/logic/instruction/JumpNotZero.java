@@ -27,4 +27,17 @@ public class JumpNotZero extends AbstractInstruction {
         return FixedLabel.EMPTY;
 
     }
+
+    @Override
+    public int getDegree()
+    {
+        return 0;
+    }
+
+    @Override
+    public String toString()
+    {
+        return String.format("IF %s != 0 GOTO %s", getVariable().getRepresentation(), jnzLabel.getLabelRepresentation());
+
+    }
 }

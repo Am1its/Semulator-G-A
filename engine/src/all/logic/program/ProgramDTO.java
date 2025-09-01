@@ -2,9 +2,6 @@ package all.logic.program;
 
 import all.logic.instruction.Instruction;
 import all.logic.instruction.InstructionDTO;
-import all.logic.instruction.ToStringInstruction;
-import all.logic.label.Label;
-import all.logic.variable.Variable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,8 +37,8 @@ public class ProgramDTO {
         List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
         for (Instruction instruction : instructions) {
             char type = getType(instruction);
-            ToStringInstruction command = new ToStringInstruction(instruction);
-           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), command.ToString(),instruction.cycles() );
+            //ToStringInstruction command = new ToStringInstruction(instruction);
+           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), instruction.toString(),instruction.cycles() );
            instructionNumber++;
            instructionDTOs.add(instructionDTO);
         }

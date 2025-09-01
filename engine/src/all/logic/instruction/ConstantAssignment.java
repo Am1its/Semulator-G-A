@@ -42,4 +42,15 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
         }
         return instructions;
     }
+    @Override
+    public int getDegree()
+    {
+        return 2;
+    }
+
+    @Override
+    public String toString(){
+        return String.format ("%s <- %d",getVariable().getRepresentation(),constantValue);
+
+    }
 }

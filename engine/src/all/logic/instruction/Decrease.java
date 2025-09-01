@@ -22,4 +22,16 @@ public class Decrease extends AbstractInstruction {
 
         return FixedLabel.EMPTY;
     }
+    @Override
+    public int getDegree()
+    {
+        return 0;
+    }
+    @Override
+    public String toString()
+    {
+        return String.format ("%s <- %s - 1",getVariable().getRepresentation(),getVariable().getRepresentation());
+
+    }
+
 }

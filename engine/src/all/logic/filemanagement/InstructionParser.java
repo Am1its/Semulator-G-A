@@ -104,7 +104,7 @@ public class InstructionParser {
                                 : new Neutral(variable);
                         break;
 
-                    case "JUMP_NO_ZERO":
+                    case "JUMP_NOT_ZERO":
                         instruction = (label != null)
                                 ? new JumpNotZero(variable, label, labelTarget)
                                 : new JumpNotZero(variable, labelTarget);
@@ -169,8 +169,14 @@ public class InstructionParser {
 
     private static Variable parseVariable(String text) {
         if (text == null || text.isEmpty()) return null;
-
-        return new VariableImpl(VariableType.INPUT, 1);
+        if (text.startsWith("x")) {
+            int idx = Integer.parseInt(text.substring(1));
+            return new VariableImpl(VariableType.INPUT, idx);
+        } else if (text.startsWith("z")) {
+            int idx = Integer.parseInt(text.substring(1));
+            return new VariableImpl(VariableType.WORK, idx);
+        }
+        return null;
     }
 
 

@@ -38,4 +38,19 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
         instructions.add(new JumpNotZero(z1, goToLabelTarget));
         return instructions;
     }
+
+
+    @Override
+    public int getDegree()
+    {
+        return 1;
+    }
+
+    @Override
+    public String toString()
+    {
+
+       return String.format ("GOTO %s", goToLabelTarget.getLabelRepresentation());
+
+    }
 }

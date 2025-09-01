@@ -78,4 +78,17 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
 
         return instructions;
     }
+    @Override
+    public int getDegree()
+    {
+        return 2;
+    }
+
+    @Override
+    public String toString()
+    {
+        return " ";
+        //return String.format ("%s <- %s",getVariable().getRepresentation(),assignedVariable.getRepresentation());
+
+    }
 }
