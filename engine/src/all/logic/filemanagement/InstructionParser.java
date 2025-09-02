@@ -22,7 +22,7 @@ public class InstructionParser {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputFile);
+            Document doc = builder.parse(new File(inputFile));
 
             NodeList instrNodes = doc.getElementsByTagName("S-Instruction");
             // for each S-instreuction
@@ -61,6 +61,17 @@ public class InstructionParser {
                         argValues.add(value.trim());
                     }
                 }
+
+                for (String argVal : argValues) {
+                    if (argVal.startsWith("x")) {
+                        Variable inputVar = parseVariable(argVal);
+                        if (inputVar != null) {
+                            program.addInputVariable(inputVar);
+                        }
+                    }
+                }
+
+
                 Label labelTarget = null;
                 Variable vari = null;
                 int Knum = 0;

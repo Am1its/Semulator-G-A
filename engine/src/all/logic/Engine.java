@@ -8,50 +8,44 @@ import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
-import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
 import all.logic.program.ProgramImpl;
 import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
-import all.logic.variable.VariableImpl;
 
 public class Engine {
-    private boolean ProgramLoaded = false;
-  private static int RunNum=1;
+  private boolean programLoaded = false;
+  private static int runNum=1;
   private XMLResult res;
   private ProgramImpl program;
   private ProgramDTO programDTO;
   private LabelFactory labelFactory = new LabelFactory();
   private VariableFactory variableFactory = new VariableFactory();
-  private Set<Variable> usedWorkVars = new HashSet<>();
-  private Set<Integer> usedLabels = new HashSet<>();
-  private List<HistoryDTO> history = new ArrayList<>();
-  private List<Long> inputs = new ArrayList<>();
+  private Set<Variable> usedWorkVars ;
+  private Set<Integer> usedLabels ;
+  private List<HistoryDTO> history ;
+  private List<Long> inputs ;
   public Engine() {
       inputs = new ArrayList<>();
       history = new ArrayList<>();
-      RunNum = 1;
+      runNum = 1;
       usedWorkVars = new HashSet<>();
       usedLabels = new HashSet<>();
   }
 
 
     public boolean HasProgramLoaded() {
-      return ProgramLoaded;
+      return programLoaded;
     }
 
-    public void clearProgram(){
-        ProgramLoaded = false;
-        program = null;
-    }
 
     public void ProgramLoad(String filename) {
         XMLAnalyzer ana =  new XMLAnalyzer(filename);
         res = ana.analyze();
          if (res.isValidXml() && res.isSchemaEndsWithXml()){
-             ProgramLoaded = true;
+             programLoaded = true;
              ProgramLoader loader = new ProgramLoader();
             program = loader.load(filename, res.getProgramName());
     }
@@ -66,6 +60,7 @@ public class Engine {
     public int getMaxDegree(){
         return programDTO.getMaxDegree();
     }
+
 
     public ProgramDTO getExpandedProgram(int degree) {
         if (degree == 0) {
@@ -84,11 +79,11 @@ public class Engine {
 
     public void run(int degree, List<Long> inputs) {
         ProgramDTO expandedProg = getExpandedProgram(degree);
-        Programexe runner = new Programexe(program); // שים לב, השתמש ב־program או ב־expandedProg לפי הפתרון
-        long yResult = runner.run(runner.run(inputs.toArray(new Long[0])));
-        HistoryDTO hist = new HistoryDTO(RunNum, expandedProg.getMaxDegree(), expandedProg.getInputVariables(), yResult, expandedProg.calculateCycles());
+        Programexe runner = new Programexe(program);
+        long yResult = runner.run(inputs.toArray(new Long[0]));
+        HistoryDTO hist = new HistoryDTO(runNum, expandedProg.getMaxDegree(), expandedProg.getInputVariables(), yResult, expandedProg.calculateCycles());
         history.add(hist);
-        RunNum++;
+        runNum++;
     }
 
 
@@ -104,10 +99,6 @@ public class Engine {
 
        public List<String> getInputVariables(){
        return programDTO.getInputVariables();
-       }
-
-       public void setInputVariable(long inputVariable) {
-          inputs.add(inputVariable);
        }
 
 }

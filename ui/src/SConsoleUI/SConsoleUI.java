@@ -8,7 +8,6 @@ import all.logic.execution.HistoryDTO;
 import all.logic.*;
 import all.logic.instruction.InstructionDTO;
 import all.logic.program.ProgramDTO;
-import all.logic.variable.Variable;
 
 public class SConsoleUI {
     private final Scanner scanner;
@@ -64,20 +63,10 @@ public class SConsoleUI {
         System.out.println("6. Exit");
     }
 
-    private int getIntInput(String prompt) {
-        System.out.print(prompt + " ");
-        while (!scanner.hasNextInt()) {
-            System.out.println("Please enter a valid integer:");
-            scanner.next();
-        }
-        return scanner.nextInt();
-    }
 
     // 1. Load program from XML
     private void loadData() {
         System.out.print("Enter path to XML file: ");
-        //scanner.nextLine(); // Consume newline left-over
-
         String path = scanner.nextLine().trim();
 
         engine.ProgramLoad(path);
@@ -116,7 +105,6 @@ public class SConsoleUI {
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for expansion: ");
         int degree = scanner.nextInt();
-        //int degree = getIntInput("");
         if (degree < 0 || degree > maxDegree) {
             System.out.println("Invalid degree. Try again.");
             return;
@@ -135,6 +123,8 @@ public class SConsoleUI {
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for execution: ");
         int degree = scanner.nextInt();
+        scanner.nextLine(); // consume newline
+
         if (degree < 0 || degree > maxDegree) {
             System.out.println("Invalid degree. Try again.");
             return;
@@ -146,14 +136,7 @@ public class SConsoleUI {
             String input = scanner.nextLine(); // consume newline
             inputList.add(Long.parseLong(input));
         }
-        /*for (String input : scanner.nextLine().split("\\s+")) {
-            try {
-                long val = Long.parseLong(input);
-                inputList.add(val);
-            } catch (NumberFormatException e) {
-                inputList.add(0L);
-            }
-        }*/
+
         engine.run(degree, inputList);
         List<HistoryDTO> history = engine.getHistory();
         if (!history.isEmpty()) {
@@ -181,31 +164,6 @@ public class SConsoleUI {
     private void exit() {
         System.out.println("Exiting...");
     }
-
-    // Utility for parsing comma-separated integer input
-  /*  private int[] parseInputValues(String line) {
-        if (line.trim().isEmpty()) return new int;
-        String[] tokens = line.split(",");
-        int[] values = new int[tokens.length];
-        for (int i = 0; i < tokens.length; i++) {
-            try {
-                values[i] = Integer.parseInt(tokens[i].trim());
-            } catch (NumberFormatException e) {
-                values[i] = 0;
-            }
-        }
-        return values;
-    }
-
-
-    private void printInstructions(List<InstructionDTO> instructions) {
-        for (InstructionDTO instructionDTO : instructions) {
-            String.format("#%d (%c) [%s.5] %s (%d)",instructionDTO.getNumber() ,instructionDTO.getType(),instructionDTO.getLabel(),
-                    instructionDTO.getCommand(), instructionDTO.getCycles());
-        }
-    }
-
-   */
 
 
 

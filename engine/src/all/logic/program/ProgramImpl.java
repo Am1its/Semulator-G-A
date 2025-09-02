@@ -30,9 +30,9 @@ public class ProgramImpl implements Program{
     public void addInstruction(Instruction instruction) {
         instructions.add(instruction);
 
-        Variable var = instruction.getVariable();
-        if (var != null && var.getType() == VariableType.INPUT) {
-            inputVariables.add(var.getRepresentation());
+        Variable varIn = instruction.getVariable();
+        if (varIn != null && varIn.getType() == VariableType.INPUT) {
+            inputVariables.add(varIn.getRepresentation());
         }
 
         Label label = instruction.getLabel();
@@ -87,6 +87,12 @@ public class ProgramImpl implements Program{
             sum += instr.cycles();
         }
         return sum;
+    }
+
+    public void addInputVariable(Variable v) {
+        if (v != null && v.getType() == VariableType.INPUT) {
+            inputVariables.add(v.getRepresentation());
+        }
     }
 
 }
