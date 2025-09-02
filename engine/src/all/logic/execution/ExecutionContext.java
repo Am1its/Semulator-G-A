@@ -12,16 +12,6 @@ public class ExecutionContext implements Execution {
     private final Map<Variable, Long> variableValues = new HashMap<>();
 
     public ExecutionContext() {}
-   /* public void initializeInputs(List<Long> inputs, List<String> variables ) {
-       int index=0;
-        for (String variableName : variables) {
-
-            String variableNumberString = variableName.substring(1);
-            int variableNumber = Integer.parseInt(variableNumberString);
-            Variable inputVar = new VariableImpl(VariableType.INPUT, variableNumber);
-            variableValues.put(inputVar, inputs.get(index++));
-        }
-    }*/
 
     @Override
     public long getVariableValue(Variable v) {

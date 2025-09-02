@@ -1,55 +1,65 @@
 package all.logic.execution;
 
 import all.logic.instruction.Instruction;
-
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
-import all.logic.program.Program;
 import all.logic.program.ProgramImpl;
 import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
 import all.logic.variable.VariableType;
-
-import java.util.Collections;
 import java.util.*;
+
 public class Programexe implements ProgramExecutor{
 
     private final ProgramImpl program;
-    private int currIndex=0;
+    private int currIndex;
+
     public Programexe(ProgramImpl program) {
         this.program = program;
+        currIndex = 0;
+
     }
 
     @Override
     public long run(Long... input) {
+        ExecutionContext context = new ExecutionContext();
 
-        ExecutionContext context = null; // create the context with inputs.
-
-       List<Long> inputs = new ArrayList<>();
-       int index = 0;
-        for(long inp : input) {
-
-            Variable inputVar = new VariableImpl(VariableType.INPUT, Integer.parseInt(program.getInputVariables().get(index++).substring(1)));
+        int index = 0;
+        for (long inp : input) {
+            if (index >= program.getInputVariables().size()) break;
+            String varName = program.getInputVariables().get(index++);
+            int varId = 0;
+            try {
+                varId = Integer.parseInt(varName.substring(1));
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+                // Handle invalid variable name format
+            }
+            Variable inputVar = new VariableImpl(VariableType.INPUT, varId);
             context.addInputVariable(inputVar);
-            context.updateVariable(inputVar,inp);
+            context.updateVariable(inputVar, inp);
         }
 
-            Instruction currentInstruction = program.getInstructions().get(0);
-            Label nextLabel;
+        List<Instruction> instructions = program.getInstructions();
+        if (instructions.isEmpty()) return 0L;
+
+        currIndex = 0;
+        Instruction currentInstruction = instructions.get(currIndex);
+        Label nextLabel;
 
         do {
             nextLabel = currentInstruction.execute(context);
 
             if (nextLabel == FixedLabel.EMPTY) {
                 currIndex += 1;
-               currentInstruction = program.getInstructions().get(currIndex);
+                if (currIndex >= instructions.size()) break;
+                currentInstruction = instructions.get(currIndex);
             } else if (nextLabel != FixedLabel.EXIT) {
-                Label currentNextLabel = nextLabel;
-                currentInstruction =  program.getInstructions().stream()
-                        .filter(instr -> instr.getLabel().equals(currentNextLabel))
+                Label labelToFind = nextLabel;
+                currentInstruction = instructions.stream()
+                        .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
                         .findFirst()
                         .orElse(null);
-
+                if (currentInstruction == null) break;
             }
         } while (nextLabel != FixedLabel.EXIT);
 

@@ -25,7 +25,7 @@ public class Engine {
   private VariableFactory variableFactory = new VariableFactory();
   private Set<Variable> usedWorkVars ;
   private Set<Integer> usedLabels ;
-  private List<HistoryDTO> history ;
+    private List<HistoryDTO> history;
   private List<Long> inputs ;
   public Engine() {
       inputs = new ArrayList<>();
@@ -87,18 +87,13 @@ public class Engine {
     }
 
 
-    public List<HistoryDTO> getHistory(){
-            return history;
-        }
+    public List<HistoryDTO> getHistory() {
+        return history;
+    }
 
-        public void expandInstruction(ProgramImpl p,List<Instruction> instructions){
-          for(Instruction instruction : instructions){
-              p.addInstruction(instruction);
-          }
-        }
-
-       public List<String> getInputVariables(){
-       return programDTO.getInputVariables();
-       }
-
+    public void expandInstruction(ProgramImpl p,List<Instruction> instructions){
+      for(Instruction instruction : instructions){
+          p.addInstruction(instruction);
+      }
+    }
 }

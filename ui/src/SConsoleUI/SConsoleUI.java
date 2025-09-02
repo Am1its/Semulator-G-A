@@ -119,6 +119,7 @@ public class SConsoleUI {
             System.out.println("No program loaded.");
             return;
         }
+
         int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for execution: ");
@@ -129,16 +130,26 @@ public class SConsoleUI {
             System.out.println("Invalid degree. Try again.");
             return;
         }
+
         System.out.println("Enter input values separated by space:");
+
+        String line = scanner.nextLine().trim();
+
+        String[] tokens = line.split("\\s+");
         List<Long> inputList = new ArrayList<>();
-        for(String var : engine.getInputVariables()) {
-            System.out.print(var +":");
-            String input = scanner.nextLine(); // consume newline
-            inputList.add(Long.parseLong(input));
+
+        for (String token : tokens) {
+            try {
+                inputList.add(Long.parseLong(token));
+            } catch (NumberFormatException e) {
+                inputList.add(0L);  // or handle error
+            }
         }
 
         engine.run(degree, inputList);
+
         List<HistoryDTO> history = engine.getHistory();
+
         if (!history.isEmpty()) {
             HistoryDTO lastRun = history.get(history.size() - 1);
             System.out.println("Result y = " + lastRun.getResultY());
@@ -148,6 +159,7 @@ public class SConsoleUI {
             System.out.println("Execution failed or no runs recorded.");
         }
     }
+
 
 
     // 5. Show History
