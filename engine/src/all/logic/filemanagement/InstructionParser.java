@@ -38,6 +38,7 @@ public class InstructionParser {
                 if (varList.getLength() > 0) {
                     String text = varList.item(0).getTextContent().trim();
                     variable = parseVariable(text);
+
                 }
 
                 // Take the label
@@ -54,7 +55,9 @@ public class InstructionParser {
                 for (int j = 0; j < argsList.getLength(); j++) {
                     Element argElem = (Element) argsList.item(j);
                     String value = argElem.getAttribute("value");
-                    if (value != null && !value.isEmpty()) {
+
+
+                     if (value != null && !value.isEmpty()) {
                         argValues.add(value.trim());
                     }
                 }
@@ -63,9 +66,8 @@ public class InstructionParser {
                 int Knum = 0;
 
                 if (instrName.equals("JUMP_EQUAL_CONSTANT") && argValues.size() == 2) {
-                    // argValues[0] = variable name
-                    // argValues[1] = number
                     labelTarget = parseLabel(argValues.get(0));
+
                     Knum = Integer.parseInt(argValues.get(1));
                 } else if (instrName.equals("JUMP_EQUAL_VARIABLE") && argValues.size() == 2) {
                     labelTarget = parseLabel(argValues.get(0));
@@ -77,9 +79,13 @@ public class InstructionParser {
                         Knum = Integer.parseInt(argValue);
                     } else if (argValue.startsWith("L")) {
                         labelTarget = parseLabel(argValue);
-                    } else {
+                    } else if (argValue.equals("EXIT")) {
+                        labelTarget = FixedLabel.EXIT;
+                    }
+                    else {
                         vari = parseVariable(argValue);
                     }
+
                 }
 
 
@@ -106,7 +112,7 @@ public class InstructionParser {
 
                     case "JUMP_NOT_ZERO":
                         instruction = (label != null)
-                                ? new JumpNotZero(variable, label, labelTarget)
+                                ? new JumpNotZero(variable, labelTarget, label)
                                 : new JumpNotZero(variable, labelTarget);
 
                         break;
@@ -156,7 +162,6 @@ public class InstructionParser {
                         break;
                 }
                 if (instruction != null) {
-                    // list.add(instruction);
                     program.addInstruction(instruction);
                 }
             }
@@ -175,6 +180,8 @@ public class InstructionParser {
         } else if (text.startsWith("z")) {
             int idx = Integer.parseInt(text.substring(1));
             return new VariableImpl(VariableType.WORK, idx);
+        } else if (text.startsWith("y")) {
+            return new VariableImpl(VariableType.RESULT, 0);
         }
         return null;
     }

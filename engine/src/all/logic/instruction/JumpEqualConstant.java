@@ -72,7 +72,7 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     @Override
     public int getDegree()
     {
-        return 2;
+        return 3;
     }
 
     @Override

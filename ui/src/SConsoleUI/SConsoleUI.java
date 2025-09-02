@@ -8,6 +8,7 @@ import all.logic.execution.HistoryDTO;
 import all.logic.*;
 import all.logic.instruction.InstructionDTO;
 import all.logic.program.ProgramDTO;
+import all.logic.variable.Variable;
 
 public class SConsoleUI {
     private final Scanner scanner;
@@ -139,16 +140,20 @@ public class SConsoleUI {
             return;
         }
         System.out.println("Enter input values separated by space:");
-        scanner.nextLine(); // consume newline
         List<Long> inputList = new ArrayList<>();
-        for (String input : scanner.nextLine().split("\\s+")) {
+        for(String var : engine.getInputVariables()) {
+            System.out.print(var +":");
+            String input = scanner.nextLine(); // consume newline
+            inputList.add(Long.parseLong(input));
+        }
+        /*for (String input : scanner.nextLine().split("\\s+")) {
             try {
                 long val = Long.parseLong(input);
                 inputList.add(val);
             } catch (NumberFormatException e) {
                 inputList.add(0L);
             }
-        }
+        }*/
         engine.run(degree, inputList);
         List<HistoryDTO> history = engine.getHistory();
         if (!history.isEmpty()) {
@@ -216,7 +221,7 @@ public class SConsoleUI {
 
     private void printInstructions(List<InstructionDTO> instructions) {
         for (InstructionDTO instructionDTO : instructions) {
-            String line = String.format("#%d (%c) [%5s] %s (%d)",
+            String line = String.format("#%d (%c) [%3s  ] %s (%d)",
                     instructionDTO.getNumber(),
                     instructionDTO.getType(),
                     instructionDTO.getLabel().getLabelRepresentation(),

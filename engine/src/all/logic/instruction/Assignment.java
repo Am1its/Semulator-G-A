@@ -87,8 +87,8 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
     @Override
     public String toString()
     {
-        return " ";
-        //return String.format ("%s <- %s",getVariable().getRepresentation(),assignedVariable.getRepresentation());
+
+        return String.format ("%s <- %s",getVariable().getRepresentation(),assignedVariable.getRepresentation());
 
     }
 }

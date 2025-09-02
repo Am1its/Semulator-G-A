@@ -88,7 +88,7 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
     @Override
     public int getDegree()
     {
-        return 2;
+        return 3;
     }
 
     @Override

@@ -54,7 +54,7 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
     @Override
     public int getDegree()
     {
-        return 1;
+        return 2;
     }
 
     @Override

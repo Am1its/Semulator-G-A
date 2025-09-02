@@ -37,7 +37,7 @@ public class JumpNotZero extends AbstractInstruction {
     @Override
     public String toString()
     {
-        return String.format("IF %s != 0 GOTO %s", getVariable().getRepresentation(), jnzLabel.getLabelRepresentation());
+        return String.format("IF %s != 0 GOTO %s", this.getVariable().getRepresentation(), jnzLabel.getLabelRepresentation());
 
     }
 }

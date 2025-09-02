@@ -50,7 +50,7 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     public String toString()
     {
 
-       return String.format ("GOTO %s", goToLabelTarget.getLabelRepresentation());
+      return String.format ("GOTO %s", goToLabelTarget.getLabelRepresentation());
 
     }
 }
