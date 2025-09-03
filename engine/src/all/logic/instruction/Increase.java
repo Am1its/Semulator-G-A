@@ -7,12 +7,12 @@ import all.logic.variable.Variable;
 
 public class Increase extends AbstractInstruction {
 
-    public Increase(Variable variable, Instruction parent) {
-        super(InstructionData.INCREASE, variable,parent);
+    public Increase(Variable variable, Instruction parent,int instructionNumber) {
+        super(InstructionData.INCREASE, variable,parent,instructionNumber);
     }
 
-    public Increase(Variable variable, Label label, Instruction parent) {
-        super(InstructionData.INCREASE, variable, label,parent);
+    public Increase(Variable variable, Label label, Instruction parent, int instructionNumber ) {
+        super(InstructionData.INCREASE, variable, label,parent, instructionNumber);
     }
 
     @Override

@@ -23,7 +23,7 @@ public class InstructionParser {
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(new File(inputFile));
-
+            int instructionNumber = 1;
             NodeList instrNodes = doc.getElementsByTagName("S-Instruction");
             // for each S-instreuction
             for (int i = 0; i < instrNodes.getLength(); i++) {
@@ -105,73 +105,74 @@ public class InstructionParser {
                 switch (instrName) {
                     case "INCREASE":
                         instruction = (label != null)
-                                ? new Increase(variable, label ,null)
-                                : new Increase(variable , null);
+                                ? new Increase(variable, label ,null,instructionNumber)
+                                : new Increase(variable , null,instructionNumber);
                         break;
 
                     case "DECREASE":
                         instruction = (label != null)
-                                ? new Decrease(variable, label, null)
-                                : new Decrease(variable, null);
+                                ? new Decrease(variable, label, null,instructionNumber)
+                                : new Decrease(variable, null,instructionNumber);
                         break;
 
                     case "NEUTRAL":
                         instruction = (label != null)
-                                ? new Neutral(variable, label, null)
-                                : new Neutral(variable, null);
+                                ? new Neutral(variable, label, null,instructionNumber)
+                                : new Neutral(variable, null,instructionNumber);
                         break;
 
                     case "JUMP_NOT_ZERO":
                         instruction = (label != null)
-                                ? new JumpNotZero(variable, labelTarget, label, null)
-                                : new JumpNotZero(variable, labelTarget, null);
+                                ? new JumpNotZero(variable, labelTarget, label, null,instructionNumber)
+                                : new JumpNotZero(variable, labelTarget, null,instructionNumber);
 
                         break;
 
                     case "ZERO_VARIABLE":
                         instruction = (label != null)
-                                ? new ZeroVariable(variable, label, null)
-                                : new ZeroVariable(variable, null);
+                                ? new ZeroVariable(variable, label, null,instructionNumber)
+                                : new ZeroVariable(variable, null,instructionNumber);
                         break;
 
                     case "GOTO_LABEL":
                         instruction = (label != null)
-                                ? new GotoLabel(variable, label, labelTarget, null)
-                                : new GotoLabel(variable, labelTarget, null);
+                                ? new GotoLabel(variable, label, labelTarget, null,instructionNumber)
+                                : new GotoLabel(variable, labelTarget, null,instructionNumber);
                         break;
 
                     case "ASSIGNMENT":
                         instruction = (label != null)
-                                ? new Assignment(variable, label, vari, null)
-                                : new Assignment(variable, vari, null);
+                                ? new Assignment(variable, label, vari, null,instructionNumber)
+                                : new Assignment(variable, vari, null,instructionNumber);
                         break;
 
                     case "CONSTANT_ASSIGNMENT":
                         instruction = (label != null)
-                                ? new ConstantAssignment(variable, label, Knum, null)
-                                : new ConstantAssignment(variable, Knum, null);
+                                ? new ConstantAssignment(variable, label, Knum, null,instructionNumber)
+                                : new ConstantAssignment(variable, Knum, null,instructionNumber);
 
                         break;
 
                     case "JUMP_ZERO":
                         instruction = (label != null)
-                                ? new JumpZero(variable, label, labelTarget, null)
-                                : new JumpZero(variable, labelTarget,null);
+                                ? new JumpZero(variable, label, labelTarget, null,instructionNumber)
+                                : new JumpZero(variable, labelTarget,null,instructionNumber);
 
                         break;
                     case "JUMP_EQUAL_CONSTANT":
                         instruction = (label != null)
-                                ? new JumpEqualConstant(variable, label, labelTarget, Knum, null)
-                                : new JumpEqualConstant(variable, labelTarget, Knum, null);
+                                ? new JumpEqualConstant(variable, label, labelTarget, Knum, null,instructionNumber)
+                                : new JumpEqualConstant(variable, labelTarget, Knum, null,instructionNumber);
                         break;
                     case "JUMP_EQUAL_VARIABLE":
                         instruction = (label != null)
-                                ? new JumpEqualVariable(variable, label, labelTarget, vari,null)
-                                : new JumpEqualVariable(variable, labelTarget, vari, null);
+                                ? new JumpEqualVariable(variable, label, labelTarget, vari,null,instructionNumber)
+                                : new JumpEqualVariable(variable, labelTarget, vari, null,instructionNumber);
                         break;
                     default:
                         break;
                 }
+                instructionNumber++;
                 if (instruction != null) {
                     program.addInstruction(instruction);
                 }

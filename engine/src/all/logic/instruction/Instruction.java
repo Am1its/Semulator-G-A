@@ -11,6 +11,8 @@ public interface Instruction {
     Variable getVariable();
     int getDegree();
     Instruction getParent();
+    int getInstructionNumber();
+    void setInstructionNumber(int number);
     //void setInstructionNumber(int instructionNumber);
     //void setParent(InstructionDTO parent);
 

@@ -76,13 +76,18 @@ public class Engine {
             return x;
         }
         if(degree>0){
+            int num = 1;
         for (Instruction instr : expandprogram.getInstructions()) {
             if (instr instanceof SyntheticInstruction) {
 
-                expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
+                num = expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory),num);
+
             } else {
+                instr.setInstructionNumber(num);
+                num++;
                 expanded.addInstruction(instr);
             }
+
         }
         expandprogram = expanded;
         return getExpandedProgram(degree-1);
@@ -109,10 +114,14 @@ public class Engine {
         return history;
     }
 
-    public void expandInstruction(ProgramImpl p, List<Instruction> instructions) {
+    public int expandInstruction(ProgramImpl p, List<Instruction> instructions, int num) {
       for(Instruction instruction : instructions){
+          instruction.setInstructionNumber(num);
+          num++;
           p.addInstruction(instruction);
       }
+
+      return num;
     }
 
     public List<String> getInputVariables() {

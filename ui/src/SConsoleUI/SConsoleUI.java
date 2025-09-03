@@ -275,9 +275,8 @@ public class SConsoleUI {
             InstructionDTO parent = instructionDTO.getParent();
            // System.out.print("parent" + parent.getLabel().getLabelRepresentation());
             while(parent != null ) {
-                String lineParent = String.format("(%c) [%3s  ] %s (%d)",
-
-                        //parent.getNumber(),
+                String lineParent = String.format("#%d (%c) [%3s  ] %s (%d)",
+                        parent.getNumber(),
                         parent.getType(),
                         parent.getLabel().getLabelRepresentation(),
                         parent.getCommand(),

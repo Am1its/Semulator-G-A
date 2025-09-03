@@ -16,14 +16,14 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
     private final Label jumpLabel;       // JEVariableLabel
     private final Variable compareVariable;  // variableName
 
-    public JumpEqualVariable(Variable variable, Label label, Label jumpLabel, Variable compareVariable,Instruction parent) {
-        super(InstructionData.JUMP_EQUAL_VARIABLE, variable, label, parent);
+    public JumpEqualVariable(Variable variable, Label label, Label jumpLabel, Variable compareVariable,Instruction parent,int instructionNumber) {
+        super(InstructionData.JUMP_EQUAL_VARIABLE, variable, label, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
         this.compareVariable = compareVariable;
     }
 
-    public JumpEqualVariable(Variable variable, Label jumpLabel, Variable compareVariable, Instruction parent) {
-        super(InstructionData.JUMP_EQUAL_VARIABLE, variable, FixedLabel.EMPTY, parent);
+    public JumpEqualVariable(Variable variable, Label jumpLabel, Variable compareVariable, Instruction parent, int instructionNumber) {
+        super(InstructionData.JUMP_EQUAL_VARIABLE, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
         this.compareVariable = compareVariable;
     }
@@ -66,21 +66,21 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
 
 
         // L1: z1 ← V
-        instructions.add(new Assignment(z1,label1,getVariable(), this));
+        instructions.add(new Assignment(z1,label1,getVariable(), this,0));
         // z2 ← compareVariable
-        instructions.add(new Assignment(z2, compareVariable, this));
+        instructions.add(new Assignment(z2, compareVariable, this,0));
 
-        instructions.add(new JumpZero(z1, label2, this)); //L3
+        instructions.add(new JumpZero(z1, label2, this,0)); //L3
 
-        instructions.add(new JumpZero(z2, label1, this));// L1
+        instructions.add(new JumpZero(z2, label1, this,0));// L1
 
-        instructions.add(new Decrease(z1,this));
-        instructions.add(new Decrease(z2,this));
-        instructions.add(new GotoLabel(getVariable(), label2,this)); //L2 // change from null to getVariable
+        instructions.add(new Decrease(z1,this,0));
+        instructions.add(new Decrease(z2,this,0));
+        instructions.add(new GotoLabel(getVariable(), label2,this,0)); //L2 // change from null to getVariable
 
-        instructions.add(new JumpZero(z2, label2,jumpLabel,this));
+        instructions.add(new JumpZero(z2, label2,jumpLabel,this,0));
         //instructions.add(new JumpNotZero(z2, label3));
-        instructions.add(new Neutral(Variable.RESULT, label1,this));
+        instructions.add(new Neutral(Variable.RESULT, label1,this,0));
        // instructions.add(new GotoLabel(null, jumpLabel));
 
         return instructions;

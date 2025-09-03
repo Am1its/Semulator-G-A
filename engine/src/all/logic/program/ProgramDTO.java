@@ -37,8 +37,10 @@ public class ProgramDTO {
         int instructionNumber = 1;
         List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
         for (Instruction instruction : instructions) {
+
             char type = getType(instruction);
-           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangetoDTO(instruction.getParent()));
+            instruction.setInstructionNumber(instructionNumber);
+           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangetoDTO(instruction.getParent()));
            instructionNumber++;
            instructionDTOs.add(instructionDTO);
         }
@@ -66,10 +68,9 @@ public class ProgramDTO {
     }
 
     public InstructionDTO ChangetoDTO(Instruction instruction) {
-        int number = 1;
         if (instruction != null ) {
             char type = getType(instruction);
-            InstructionDTO dto = new InstructionDTO(number, type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangetoDTO(instruction.getParent()));
+            InstructionDTO dto = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangetoDTO(instruction.getParent()));
             return dto;
         }
         return null;

@@ -15,13 +15,13 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
 
     private final Label jumpLabel; // JZLabel
 
-    public JumpZero(Variable variable, Label label, Label jumpLabel, Instruction parent) {
-        super(InstructionData.JUMP_ZERO, variable, label, parent);
+    public JumpZero(Variable variable, Label label, Label jumpLabel, Instruction parent, int instructionNumber) {
+        super(InstructionData.JUMP_ZERO, variable, label, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
     }
 
-    public JumpZero(Variable variable, Label jumpLabel, Instruction parent) {
-        super(InstructionData.JUMP_ZERO, variable, FixedLabel.EMPTY, parent);
+    public JumpZero(Variable variable, Label jumpLabel, Instruction parent, int instructionNumber) {
+        super(InstructionData.JUMP_ZERO, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
     }
 
@@ -44,9 +44,9 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
             usedLabels.add(Integer.parseInt(label1Str.substring(1)));
         }
 
-        instructions.add(new JumpNotZero(getVariable(), label1,this));
-        instructions.add(new GotoLabel(getVariable(), jumpLabel,this)); // change
-        instructions.add(new Neutral(Variable.RESULT, label1,this));
+        instructions.add(new JumpNotZero(getVariable(), label1,this,0));
+        instructions.add(new GotoLabel(getVariable(), jumpLabel,this,0)); // change
+        instructions.add(new Neutral(Variable.RESULT, label1,this,0));
 
         return instructions;
     }
