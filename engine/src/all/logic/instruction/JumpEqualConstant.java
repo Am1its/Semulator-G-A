@@ -16,14 +16,14 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     private final Label jumpLabel;       // JEConstantLabel
     private final long constantValue;    // K
 
-    public JumpEqualConstant(Variable variable, Label label, Label jumpLabel, long constantValue) {
-        super(InstructionData.JUMP_EQUAL_CONSTANT, variable, label);
+    public JumpEqualConstant(Variable variable, Label label, Label jumpLabel, long constantValue,Instruction parent) {
+        super(InstructionData.JUMP_EQUAL_CONSTANT, variable, label, parent);
         this.jumpLabel = jumpLabel;
         this.constantValue = constantValue;
     }
 
-    public JumpEqualConstant(Variable variable, Label jumpLabel, long constantValue) {
-        super(InstructionData.JUMP_EQUAL_CONSTANT, variable, FixedLabel.EMPTY);
+    public JumpEqualConstant(Variable variable, Label jumpLabel, long constantValue, Instruction parent) {
+        super(InstructionData.JUMP_EQUAL_CONSTANT, variable, FixedLabel.EMPTY,parent);
         this.jumpLabel = jumpLabel;
         this.constantValue = constantValue;
     }
@@ -51,20 +51,20 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
         }
 
         // z1 ← V
-        instructions.add(new Assignment(z1, getVariable()));
+        instructions.add(new Assignment(z1, getVariable(), this));
 
 
         for (int i = 0; i < constantValue; i++) {
             // IF z1 = 0 GOTO L1
-            instructions.add(new JumpZero(z1, label1));
+            instructions.add(new JumpZero(z1, label1, this));
             // z1 ← z1 - 1
-            instructions.add(new Decrease(z1));
+            instructions.add(new Decrease(z1, this));
 
         }
         // IF z1 ≠ 0 GOTO
-        instructions.add(new JumpNotZero(z1, label1));
-        instructions.add(new GotoLabel(getVariable(), jumpLabel));
-        instructions.add(new Neutral(Variable.RESULT, label1));
+        instructions.add(new JumpNotZero(z1, label1, this));
+        instructions.add(new GotoLabel(getVariable(), jumpLabel, this));
+        instructions.add(new Neutral(Variable.RESULT, label1, this));
 
         return instructions;
     }

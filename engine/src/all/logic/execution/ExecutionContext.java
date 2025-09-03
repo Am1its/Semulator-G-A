@@ -26,6 +26,7 @@ public class ExecutionContext implements Execution {
     public void addInputVariable(Variable v) {
         variableValues.put(v, 0L);
     }
+
     public Map<Variable, Long> variableState() {
         return Collections.unmodifiableMap(variableValues);
     }

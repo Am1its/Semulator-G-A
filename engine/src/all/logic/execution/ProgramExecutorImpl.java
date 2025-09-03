@@ -57,7 +57,7 @@ public class ProgramExecutorImpl implements ProgramExecutor {
     }
 
     @Override
-    public Map<Variable, Long> variableState() {
+    public Map<Variable, Long> getVariableValues() {
         if (context != null) {
             return context.variableState();
         }

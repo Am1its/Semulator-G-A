@@ -13,6 +13,9 @@ public class Programexe implements ProgramExecutor{
 
     private final ProgramImpl program;
     private int currIndex;
+    private int totalCycles= 0;
+    private Map<Variable, Long> variableValues = new HashMap<>();
+    private List<String> inputVariables = new ArrayList<>();
 
     public Programexe(ProgramImpl program) {
         this.program = program;
@@ -37,6 +40,7 @@ public class Programexe implements ProgramExecutor{
             Variable inputVar = new VariableImpl(VariableType.INPUT, varId);
             context.addInputVariable(inputVar);
             context.updateVariable(inputVar, inp);
+             inputVariables.add(String.format("%s = %d", inputVar.getRepresentation(),inp));
         }
 
         List<Instruction> instructions = program.getInstructions();
@@ -48,7 +52,7 @@ public class Programexe implements ProgramExecutor{
 
         do {
             nextLabel = currentInstruction.execute(context);
-
+            totalCycles += currentInstruction.cycles();
             if (nextLabel == FixedLabel.EMPTY) {
                 currIndex += 1;
                 if (currIndex >= instructions.size()) break;
@@ -59,15 +63,25 @@ public class Programexe implements ProgramExecutor{
                         .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
                         .findFirst()
                         .orElse(null);
+
                 if (currentInstruction == null) break;
             }
         } while (nextLabel != FixedLabel.EXIT);
-
+         variableValues = context.variableState();
         return context.getVariableValue(Variable.RESULT);
     }
 
+
+
+    public int getTotalCycles() {
+        return totalCycles;
+    }
+
     @Override
-    public Map<Variable, Long> variableState() {
-        return Map.of();
+    public Map<Variable, Long> getVariableValues() {
+        return variableValues;
+    }
+    public List<String> getInputVariables() {
+        return inputVariables;
     }
 }

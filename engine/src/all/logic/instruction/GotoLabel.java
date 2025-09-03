@@ -15,13 +15,13 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
 
     private final Label goToLabelTarget;
 
-    public GotoLabel(Variable variable, Label goToLabelTarget) {
-        super(InstructionData.GOTO_LABEL,variable,FixedLabel.EMPTY);
+    public GotoLabel(Variable variable, Label goToLabelTarget, Instruction parent) {
+        super(InstructionData.GOTO_LABEL,variable,FixedLabel.EMPTY, parent);
         this.goToLabelTarget = goToLabelTarget;
     }
 
-    public GotoLabel(Variable variable, Label label, Label goToLabelTarget) {
-        super(InstructionData.GOTO_LABEL,variable, label);
+    public GotoLabel(Variable variable, Label label, Label goToLabelTarget, Instruction parent) {
+        super(InstructionData.GOTO_LABEL,variable, label,parent);
             this.goToLabelTarget = goToLabelTarget;
     }
 
@@ -34,8 +34,8 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
-        instructions.add(new Increase(z1));
-        instructions.add(new JumpNotZero(z1, goToLabelTarget));
+        instructions.add(new Increase(z1, this));
+        instructions.add(new JumpNotZero(z1, goToLabelTarget, this));
         return instructions;
     }
 

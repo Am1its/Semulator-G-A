@@ -7,11 +7,11 @@ import all.logic.label.Label;
 import all.logic.variable.Variable;
 
 public class Decrease extends AbstractInstruction {
-    public Decrease(Variable variable) {
-        super(InstructionData.DECREASE,variable);
+    public Decrease(Variable variable,Instruction parent) {
+        super(InstructionData.DECREASE,variable, parent);
     }
-    public Decrease(Variable variable, Label label) {
-        super(InstructionData.DECREASE, variable, label);
+    public Decrease(Variable variable, Label label, Instruction parent) {
+        super(InstructionData.DECREASE, variable, label,parent);
     }
 
     @Override

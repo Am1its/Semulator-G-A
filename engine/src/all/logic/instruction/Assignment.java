@@ -14,12 +14,12 @@ import java.util.Set;
 public class Assignment extends AbstractInstruction implements SyntheticInstruction {
     private final Variable assignedVariable;
 
-    public Assignment(Variable variable, Label label, Variable assignedVariable) {
-        super(InstructionData.ASSIGNMENT, variable, label);
+    public Assignment(Variable variable, Label label, Variable assignedVariable,Instruction parent) {
+        super(InstructionData.ASSIGNMENT, variable, label, parent);
         this.assignedVariable = assignedVariable;
     }
-    public Assignment(Variable variable, Variable assignedVariable) {
-        super(InstructionData.ASSIGNMENT, variable, FixedLabel.EMPTY);
+    public Assignment(Variable variable, Variable assignedVariable, Instruction parent) {
+        super(InstructionData.ASSIGNMENT, variable, FixedLabel.EMPTY, parent);
         this.assignedVariable = assignedVariable;
     }
 
@@ -34,7 +34,7 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
 
         List<Instruction> instructions = new ArrayList<>();
 
-        instructions.add(new ZeroVariable(getVariable(), this.getLabel()));
+        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this));
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
@@ -58,23 +58,23 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         }
 
         // IF V' ≠ 0 GOTO L1
-        instructions.add(new JumpNotZero(assignedVariable, label1));
+        instructions.add(new JumpNotZero(assignedVariable, label1, this));
         // GOTO L3
-        instructions.add(new GotoLabel(null, label3));
+        instructions.add(new GotoLabel(null, label3, this));
 
         // L1: V' ← V' - 1 , z1 ← z1 + 1, IF V' ≠ 0 GOTO L1
-        instructions.add(new Decrease(assignedVariable, label1));
-        instructions.add(new Increase(z1));
-        instructions.add(new JumpNotZero(assignedVariable, label1));
+        instructions.add(new Decrease(assignedVariable, label1, this));
+        instructions.add(new Increase(z1, this));
+        instructions.add(new JumpNotZero(assignedVariable, label1, this));
 
         // L2: z1 ← z1 - 1 (label2), V ← V+1, V' ← V'+1, IF z1 ≠ 0 GOTO L2
-        instructions.add(new Decrease(z1, label2));
-        instructions.add(new Increase(getVariable()));
-        instructions.add(new Increase(assignedVariable));
-        instructions.add(new JumpNotZero(z1, label2));
+        instructions.add(new Decrease(z1, label2, this));
+        instructions.add(new Increase(getVariable(), this));
+        instructions.add(new Increase(assignedVariable, this));
+        instructions.add(new JumpNotZero(z1, label2, this));
 
         // L3: V ← V
-        instructions.add(new Neutral(getVariable(), label3));
+        instructions.add(new Neutral(getVariable(), label3, this));
 
         return instructions;
     }

@@ -10,4 +10,8 @@ public interface Instruction {
     Label getLabel();
     Variable getVariable();
     int getDegree();
+    Instruction getParent();
+    //void setInstructionNumber(int instructionNumber);
+    //void setParent(InstructionDTO parent);
+
 }

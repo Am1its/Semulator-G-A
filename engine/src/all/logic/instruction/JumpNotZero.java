@@ -8,12 +8,13 @@ import all.logic.variable.Variable;
 public class JumpNotZero extends AbstractInstruction {
     private final Label jnzLabel;
 
-    public JumpNotZero(Variable variable, Label jnzLabel) {
-        this(variable, jnzLabel, FixedLabel.EMPTY);
+    public JumpNotZero(Variable variable, Label jnzLabel, Instruction parent) {
+       super(InstructionData.JUMP_NOT_ZERO,variable,parent);
+        this.jnzLabel = jnzLabel;
     }
 
-    public JumpNotZero(Variable variable, Label jnzLabel, Label label) {
-        super(InstructionData.JUMP_NOT_ZERO, variable, label);
+    public JumpNotZero(Variable variable, Label jnzLabel, Label label, Instruction parent) {
+        super(InstructionData.JUMP_NOT_ZERO, variable, label, parent);
         this.jnzLabel = jnzLabel;
     }
 

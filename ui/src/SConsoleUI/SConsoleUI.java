@@ -1,13 +1,12 @@
 package SConsoleUI;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 import all.logic.execution.HistoryDTO;
 import all.logic.*;
 import all.logic.instruction.InstructionDTO;
 import all.logic.program.ProgramDTO;
+import all.logic.variable.Variable;
 
 public class SConsoleUI {
     private final Scanner scanner;
@@ -101,6 +100,7 @@ public class SConsoleUI {
             System.out.println("No program loaded.");
             return;
         }
+        ProgramDTO prog = engine.getProgram();
         int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for expansion: ");
@@ -113,8 +113,78 @@ public class SConsoleUI {
         printInstructions(expanded.getInstructionsDTO());
     }
 
-    // 4. Run program
     private void runProgram() {
+        if (!engine.HasProgramLoaded()) {
+            System.out.println("No program loaded.");
+            return;
+        }
+        ProgramDTO prog = engine.getProgram();
+        int maxDegree = engine.getMaxDegree();
+        System.out.printf("Max expansion degree: %d%n", maxDegree);
+
+        System.out.print("Enter degree for execution: ");
+        int degree = scanner.nextInt();
+        if (degree < 0 || degree > maxDegree) {
+            System.out.println("Invalid degree. Try again.");
+            return;
+        }
+
+        System.out.println("Enter input values separated by commas:");
+        System.out.println("Enter values for: " + String.join(",", engine.getInputVariables()));
+        scanner.nextLine();
+        String[] tokens = scanner.nextLine().trim().split("\\s*,\\s*");
+
+        List<Long> inputList = new ArrayList<>();
+        int varsCount = engine.getInputVariables().size();
+
+        for (int i = 0; i < varsCount; i++) {
+            if (i < tokens.length) {
+                try {
+                    inputList.add(Long.parseLong(tokens[i]));
+                } catch (NumberFormatException e) {
+                    inputList.add(0L);
+                }
+            } else {
+                inputList.add(0L);
+            }
+        }
+        System.out.println("Program Name: " + prog.getProgramName());
+        System.out.println("Program Instructions: ");
+        ProgramDTO expanded = engine.getExpandedProgram(degree);
+        printInstructions(expanded.getInstructionsDTO());
+        Map<Variable, Long> endValues =  engine.run(degree, inputList);
+        List<HistoryDTO> history = engine.getHistory();
+        if (!history.isEmpty()) {
+            HistoryDTO lastRun = history.get(history.size() - 1);
+            System.out.println("Run Result: y = " + lastRun.getResultY());
+            System.out.println("Program Variables After Run:");
+            List<Map.Entry<Variable, Long>> xs = new ArrayList<>();
+            List<Map.Entry<Variable, Long>> zs = new ArrayList<>();
+
+            for (Map.Entry<Variable, Long> entry : endValues.entrySet()) {
+                String name = entry.getKey().getRepresentation();
+                if (name.equals("y")) {
+                    System.out.println("y = " + entry.getValue());
+                } else if (name.startsWith("x")) {
+                    xs.add(entry);
+                } else if (name.startsWith("z")) {
+                    zs.add(entry);
+                }
+            }
+
+            xs.sort(Comparator.comparingInt(e -> Integer.parseInt(e.getKey().getRepresentation().substring(1))));
+            zs.sort(Comparator.comparingInt(e -> Integer.parseInt(e.getKey().getRepresentation().substring(1))));
+
+            xs.forEach(e -> System.out.println(e.getKey().getRepresentation() + " = " + e.getValue()));
+            zs.forEach(e -> System.out.println(e.getKey().getRepresentation() + " = " + e.getValue()));
+            System.out.println("Total cycles: " + lastRun.getTotalCycles());
+        } else {
+            System.out.println("Execution failed or no runs recorded.");
+        }
+    }
+
+    // 4. Run program
+   /* private void runProgram() {
         if (!engine.HasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
@@ -158,7 +228,7 @@ public class SConsoleUI {
         } else {
             System.out.println("Execution failed or no runs recorded.");
         }
-    }
+    }*/
 
 
 
@@ -183,13 +253,17 @@ public class SConsoleUI {
         for (HistoryDTO historyDTO : history) {
             System.out.println("Run Number: " + historyDTO.getRunNum());
             System.out.println("Degree: " + historyDTO.getDegree());
-            System.out.println("Input Variables:\n" + historyDTO.getInputs());
+            System.out.println("Input Variables:\n");
+            for(String  input :historyDTO.getInputs()) {
+                System.out.println("-" + input);
+            }
             System.out.println("Y value: " + historyDTO.getResultY());
-            System.out.println("Total Cycles: " + historyDTO.getTotalCycles());
+            System.out.println("Total Cycles: " + historyDTO.getTotalCycles()+ "\n");
         }
     }
 
     private void printInstructions(List<InstructionDTO> instructions) {
+        boolean coreInstruction = false;
         for (InstructionDTO instructionDTO : instructions) {
             String line = String.format("#%d (%c) [%3s  ] %s (%d)",
                     instructionDTO.getNumber(),
@@ -197,7 +271,25 @@ public class SConsoleUI {
                     instructionDTO.getLabel().getLabelRepresentation(),
                     instructionDTO.getCommand(),
                     instructionDTO.getCycles());
-            System.out.println(line);
+            System.out.print(line);
+            InstructionDTO parent = instructionDTO.getParent();
+           // System.out.print("parent" + parent.getLabel().getLabelRepresentation());
+            while(parent != null ) {
+                String lineParent = String.format("(%c) [%3s  ] %s (%d)",
+
+                        //parent.getNumber(),
+                        parent.getType(),
+                        parent.getLabel().getLabelRepresentation(),
+                        parent.getCommand(),
+                        parent.getCycles());
+                System.out.print(" <<< " + lineParent);
+                parent = parent.getParent();
+            }
+            System.out.print("\n");
+
         }
+
     }
+
+
 }

@@ -2,6 +2,7 @@ package all.logic.program;
 
 import all.logic.instruction.Instruction;
 import all.logic.instruction.InstructionDTO;
+import all.logic.instruction.SyntheticInstruction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,8 +38,7 @@ public class ProgramDTO {
         List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
         for (Instruction instruction : instructions) {
             char type = getType(instruction);
-            //ToStringInstruction command = new ToStringInstruction(instruction);
-           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), instruction.toString(),instruction.cycles() );
+           InstructionDTO instructionDTO = new InstructionDTO(instructionNumber, type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangetoDTO(instruction.getParent()));
            instructionNumber++;
            instructionDTOs.add(instructionDTO);
         }
@@ -46,10 +46,10 @@ public class ProgramDTO {
     }
 
     public char getType(Instruction inst) {
-        if(inst.getName().equals("INCREASE")||inst.getName().equals("DECREASE")|| inst.getName().equals("JNZ")|| inst.getName().equals("NEUTRAL") )
-            return 'B';
-        else
+        if (inst instanceof SyntheticInstruction)
             return 'S';
+        else
+            return 'B';
     }
 
     public int getMaxDegree() {
@@ -65,5 +65,14 @@ public class ProgramDTO {
         return sum;
     }
 
+    public InstructionDTO ChangetoDTO(Instruction instruction) {
+        int number = 1;
+        if (instruction != null ) {
+            char type = getType(instruction);
+            InstructionDTO dto = new InstructionDTO(number, type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangetoDTO(instruction.getParent()));
+            return dto;
+        }
+        return null;
+    }
 
 }

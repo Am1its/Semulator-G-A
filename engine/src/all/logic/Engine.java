@@ -8,6 +8,7 @@ import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
+import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
@@ -21,6 +22,7 @@ public class Engine {
   private XMLResult res;
   private ProgramImpl program;
   private ProgramImpl expandprogram;
+  private ProgramImpl RunProgram;
   private ProgramDTO programDTO;
   private LabelFactory labelFactory = new LabelFactory();
   private VariableFactory variableFactory = new VariableFactory();
@@ -69,12 +71,14 @@ public class Engine {
         if (degree == 0) {
 
             ProgramDTO x = new ProgramDTO(expandprogram.getName(), expandprogram.getInputVariables(), expandprogram.getLabels(), expandprogram.getInstructions(), expandprogram.calculateMaxDegree());
+            RunProgram = expandprogram;
             expandprogram = program;
             return x;
         }
         if(degree>0){
         for (Instruction instr : expandprogram.getInstructions()) {
             if (instr instanceof SyntheticInstruction) {
+
                 expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
             } else {
                 expanded.addInstruction(instr);
@@ -88,13 +92,16 @@ public class Engine {
         return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
 
     }
-    public void run(int degree, List<Long> inputs) {
+    public Map<Variable, Long> run(int degree, List<Long> inputs) {
         ProgramDTO expandedProg = getExpandedProgram(degree);
-        Programexe runner = new Programexe(program);
+        Programexe runner = new Programexe(RunProgram);
         long yResult = runner.run(inputs.toArray(new Long[0]));
-        HistoryDTO hist = new HistoryDTO(runNum, expandedProg.getMaxDegree(), expandedProg.getInputVariables(), yResult, expandedProg.calculateCycles());
+        HistoryDTO hist = new HistoryDTO(runNum, degree, runner.getInputVariables(), yResult, runner.getTotalCycles());
         history.add(hist);
         runNum++;
+        Map<Variable, Long> endvalues = new HashMap<>();
+        endvalues = runner.getVariableValues();
+        return endvalues;
     }
 
 
@@ -102,9 +109,13 @@ public class Engine {
         return history;
     }
 
-    public void expandInstruction(ProgramImpl p,List<Instruction> instructions){
+    public void expandInstruction(ProgramImpl p, List<Instruction> instructions) {
       for(Instruction instruction : instructions){
           p.addInstruction(instruction);
       }
+    }
+
+    public List<String> getInputVariables() {
+      return programDTO.getInputVariables();
     }
 }

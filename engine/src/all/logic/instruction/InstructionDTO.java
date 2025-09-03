@@ -8,13 +8,14 @@ public class InstructionDTO {
     private Label label;
     private String command;
     private int cycles;
-
-    public InstructionDTO( int number,char type, Label label,  String command , int cycles) {
+    private InstructionDTO parent;
+    public InstructionDTO( int number,char type, Label label,  String command , int cycles, InstructionDTO parent) {
         this.number = number;
         this.type = type;
         this.label = label;
         this.command = command;
         this.cycles = cycles;
+        this.parent = parent;
     }
 
     public int getNumber() {
@@ -27,5 +28,6 @@ public class InstructionDTO {
     public Label getLabel() { return label; }
     public String getCommand() { return command; }
     public int getCycles() { return cycles; }
+    public InstructionDTO getParent(){return parent;}
 
 }

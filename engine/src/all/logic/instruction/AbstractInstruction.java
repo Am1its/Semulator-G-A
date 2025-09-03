@@ -9,15 +9,17 @@ public abstract class AbstractInstruction implements Instruction {
     private final InstructionData instructionData;
     private final Variable variable;
     private final Label label;
+    private  Instruction parent;
 
-    public AbstractInstruction(InstructionData instructionData, Variable variable) {
-        this(instructionData, variable, FixedLabel.EMPTY);
+    public AbstractInstruction(InstructionData instructionData, Variable variable, Instruction instruction) {
+        this(instructionData, variable, FixedLabel.EMPTY, instruction);
     }
 
-    public AbstractInstruction(InstructionData instructionData, Variable variable, Label label) {
+    public AbstractInstruction(InstructionData instructionData, Variable variable, Label label, Instruction instruction) {
         this.instructionData = instructionData;
         this.label = label;
         this.variable = variable;
+        this.parent = instruction;
     }
 
     @Override
@@ -39,4 +41,14 @@ public abstract class AbstractInstruction implements Instruction {
     public Variable getVariable() {
         return variable;
     }
+
+
+    @Override
+    public Instruction getParent()
+    {
+        return parent;
+    }
+
+
+
 }

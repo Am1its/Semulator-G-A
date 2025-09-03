@@ -13,11 +13,11 @@ import java.util.Set;
 
 public class ZeroVariable extends AbstractInstruction implements SyntheticInstruction{
 
-    public ZeroVariable(Variable variable) {
-        super(InstructionData.ZERO_VARIABLE,variable);
+    public ZeroVariable(Variable variable, Instruction parent) {
+        super(InstructionData.ZERO_VARIABLE,variable, parent);
     }
-    public ZeroVariable(Variable variable, Label label) {
-        super(InstructionData.ZERO_VARIABLE,variable);
+    public ZeroVariable(Variable variable, Label label, Instruction parent) {
+        super(InstructionData.ZERO_VARIABLE,variable, label , parent);
     }
 
     @Override
@@ -45,8 +45,8 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
             }
         }
 
-        instructions.add(new Decrease(getVariable(), mainLabel));
-        instructions.add(new JumpNotZero(getVariable(), mainLabel));
+        instructions.add(new Decrease(getVariable(), mainLabel, this));
+        instructions.add(new JumpNotZero(getVariable(), mainLabel, this));
 
         return instructions;
     }

@@ -16,13 +16,13 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
 
     private final long constantValue;  //  K
 
-    public ConstantAssignment(Variable variable, Label label, long constantValue) {
-        super(InstructionData.CONSTANT_ASSIGMENT, variable, label);
+    public ConstantAssignment(Variable variable, Label label, long constantValue, Instruction parent) {
+        super(InstructionData.CONSTANT_ASSIGMENT, variable, label,parent);
         this.constantValue = constantValue;
     }
 
-    public ConstantAssignment(Variable variable, long constantValue) {
-        super(InstructionData.CONSTANT_ASSIGMENT, variable, FixedLabel.EMPTY);
+    public ConstantAssignment(Variable variable, long constantValue, Instruction parent) {
+        super(InstructionData.CONSTANT_ASSIGMENT, variable, FixedLabel.EMPTY, parent );
         this.constantValue = constantValue;
     }
 
@@ -36,9 +36,9 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
-        instructions.add(new ZeroVariable(getVariable(), this.getLabel()));
+        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this));
         for (int i = 0; i < constantValue; i++) {
-            instructions.add(new Increase(getVariable()));
+            instructions.add(new Increase(getVariable(), this));
         }
         return instructions;
     }

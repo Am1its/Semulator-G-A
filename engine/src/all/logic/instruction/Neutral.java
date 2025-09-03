@@ -6,12 +6,12 @@ import all.logic.label.Label;
 import all.logic.variable.Variable;
 
 public class Neutral extends AbstractInstruction {
-    public Neutral(Variable variable) {
-        super(InstructionData.NEUTRAL, variable);
+    public Neutral(Variable variable, Instruction parent) {
+        super(InstructionData.NEUTRAL, variable, parent);
     }
 
-    public Neutral(Variable variable, Label label) {
-        super(InstructionData.NEUTRAL, variable, label);
+    public Neutral(Variable variable, Label label , Instruction parent) {
+        super(InstructionData.NEUTRAL, variable, label , parent);
     }
 
     @Override
