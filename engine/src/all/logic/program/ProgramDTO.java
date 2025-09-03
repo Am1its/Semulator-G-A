@@ -46,7 +46,7 @@ public class ProgramDTO {
     }
 
     public char getType(Instruction inst) {
-        if(inst.getName().equals("INCREASE")||inst.getName().equals("DECREASE")|| inst.getName().equals("JUMP_NOT_ZERO")|| inst.getName().equals("NETUREAL") )
+        if(inst.getName().equals("INCREASE")||inst.getName().equals("DECREASE")|| inst.getName().equals("JNZ")|| inst.getName().equals("NEUTRAL") )
             return 'B';
         else
             return 'S';

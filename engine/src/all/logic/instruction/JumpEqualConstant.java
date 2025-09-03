@@ -53,18 +53,18 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
         // z1 ← V
         instructions.add(new Assignment(z1, getVariable()));
 
-        // IF z1 = 0 GOTO L1
-        instructions.add(new JumpZero(z1, label1));
 
         for (int i = 0; i < constantValue; i++) {
+            // IF z1 = 0 GOTO L1
+            instructions.add(new JumpZero(z1, label1));
             // z1 ← z1 - 1
             instructions.add(new Decrease(z1));
-            // IF z1 ≠ 0 GOTO
-            instructions.add(new JumpNotZero(z1, label1));
-        }
 
-        instructions.add(new GotoLabel(null, jumpLabel));
-        instructions.add(new Neutral(null, label1));
+        }
+        // IF z1 ≠ 0 GOTO
+        instructions.add(new JumpNotZero(z1, label1));
+        instructions.add(new GotoLabel(getVariable(), jumpLabel));
+        instructions.add(new Neutral(Variable.RESULT, label1));
 
         return instructions;
     }

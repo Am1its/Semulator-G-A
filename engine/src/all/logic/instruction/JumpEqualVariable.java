@@ -76,11 +76,12 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
 
         instructions.add(new Decrease(z1));
         instructions.add(new Decrease(z2));
-        instructions.add(new GotoLabel(null, label2)); //L2
+        instructions.add(new GotoLabel(getVariable(), label2)); //L2 // change from null to getVariable
 
-        instructions.add(new JumpNotZero(z2, label3));
-        instructions.add(new Neutral(null, label1));
-        instructions.add(new GotoLabel(null, jumpLabel));
+        instructions.add(new JumpZero(z2, label2,jumpLabel));
+        //instructions.add(new JumpNotZero(z2, label3));
+        instructions.add(new Neutral(Variable.RESULT, label1));
+       // instructions.add(new GotoLabel(null, jumpLabel));
 
         return instructions;
     }

@@ -20,6 +20,7 @@ public class Engine {
   private static int runNum=1;
   private XMLResult res;
   private ProgramImpl program;
+  private ProgramImpl expandprogram;
   private ProgramDTO programDTO;
   private LabelFactory labelFactory = new LabelFactory();
   private VariableFactory variableFactory = new VariableFactory();
@@ -48,6 +49,7 @@ public class Engine {
              programLoaded = true;
              ProgramLoader loader = new ProgramLoader();
             program = loader.load(filename, res.getProgramName());
+            expandprogram = program;
     }
   }
 
@@ -63,20 +65,29 @@ public class Engine {
 
 
     public ProgramDTO getExpandedProgram(int degree) {
+        ProgramImpl expanded = new ProgramImpl(expandprogram.getName());
         if (degree == 0) {
-            return new ProgramDTO(program.getName(), program.getInputVariables(), program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
+
+            ProgramDTO x = new ProgramDTO(expandprogram.getName(), expandprogram.getInputVariables(), expandprogram.getLabels(), expandprogram.getInstructions(), expandprogram.calculateMaxDegree());
+            expandprogram = program;
+            return x;
         }
-        ProgramImpl expanded = new ProgramImpl(program.getName());
-        for (Instruction instr : program.getInstructions()) {
+        if(degree>0){
+        for (Instruction instr : expandprogram.getInstructions()) {
             if (instr instanceof SyntheticInstruction) {
                 expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory));
             } else {
                 expanded.addInstruction(instr);
             }
         }
-        return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
-    }
+        expandprogram = expanded;
+        return getExpandedProgram(degree-1);
 
+
+    }
+        return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
+
+    }
     public void run(int degree, List<Long> inputs) {
         ProgramDTO expandedProg = getExpandedProgram(degree);
         Programexe runner = new Programexe(program);
