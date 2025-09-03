@@ -27,6 +27,8 @@ public class Programexe implements ProgramExecutor{
     public long run(Long... input) {
         ExecutionContext context = new ExecutionContext();
 
+        totalCycles = 0;
+
         int index = 0;
         for (long inp : input) {
             if (index >= program.getInputVariables().size()) break;
@@ -63,6 +65,7 @@ public class Programexe implements ProgramExecutor{
                         .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
                         .findFirst()
                         .orElse(null);
+                currIndex = instructions.indexOf(currentInstruction);
 
                 if (currentInstruction == null) break;
             }

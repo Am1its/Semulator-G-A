@@ -19,22 +19,11 @@ public class LabelFactory {
         return label;
     }
 
-    public Label nextFreeLabel() {
-        while (usedLabels.contains(labelCounter)) {
-            labelCounter++;
-        }
-        usedLabels.add(labelCounter);
-        Label label = new LabelImpl(labelCounter);
-        labelCounter++;
-        return label;
-    }
+
 
     public Label getLabel(int labelNumber) {
         usedLabels.add(labelNumber);
         return new LabelImpl(labelNumber);
     }
 
-    public void releaseLabel(int labelNumber) {
-        usedLabels.remove(labelNumber);
-    }
 }
