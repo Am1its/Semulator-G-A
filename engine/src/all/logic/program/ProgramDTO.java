@@ -35,7 +35,7 @@ public class ProgramDTO {
 
     public List<InstructionDTO> getInstructionsDTO() {
         int instructionNumber = 1;
-        List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
+        List <InstructionDTO> instructionDTOs = new ArrayList<>();
         for (Instruction instruction : instructions) {
 
             char type = getType(instruction);
@@ -59,19 +59,13 @@ public class ProgramDTO {
     }
 
 
-    public int calculateCycles() {
-        int sum = 0;
-        for (Instruction instr : instructions) {
-            sum += instr.cycles();
-        }
-        return sum;
-    }
 
-    public InstructionDTO ChangetoDTO(Instruction instruction) {
+
+    public InstructionDTO ChangeToDTO(Instruction instruction) {
         if (instruction != null ) {
             char type = getType(instruction);
-            InstructionDTO dto = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangetoDTO(instruction.getParent()));
-            return dto;
+            return new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangeToDTO(instruction.getParent()));
+
         }
         return null;
     }

@@ -28,9 +28,9 @@ public class Engine {
   private LabelFactory labelFactory = new LabelFactory();
   private VariableFactory variableFactory = new VariableFactory();
   private Set<Variable> usedWorkVars ;
-  private Set<Integer> usedLabels ;
-    private List<HistoryDTO> history;
-  private List<Long> inputs ;
+  private Set<Label> usedLabels ;
+  private List<HistoryDTO> history;
+
   public Engine() {
       history = new ArrayList<>();
       runNum = 1;
@@ -50,8 +50,8 @@ public class Engine {
          if (res.isValidXml() && res.isSchemaEndsWithXml()){
              programLoaded = true;
              ProgramLoader loader = new ProgramLoader();
-            program = loader.load(filename, res.getProgramName());
-            expandprogram = program;
+             program = loader.load(filename, res.getProgramName());
+             expandprogram = program;
     }
   }
 

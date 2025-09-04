@@ -13,8 +13,8 @@ import java.util.Set;
 
 public class JumpEqualVariable extends AbstractInstruction implements SyntheticInstruction {
 
-    private final Label jumpLabel;       // JEVariableLabel
-    private final Variable compareVariable;  // variableName
+    private final Label jumpLabel;
+    private final Variable compareVariable;
 
     public JumpEqualVariable(Variable variable, Label label, Label jumpLabel, Variable compareVariable,Instruction parent,int instructionNumber) {
         super(InstructionData.JUMP_EQUAL_VARIABLE, variable, label, parent, instructionNumber);
@@ -39,20 +39,19 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
         }
     }
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
 
         List<Instruction> instructions = new ArrayList<>();
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+
         Variable z2 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z2);
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
-        String labStr1 = label1.getLabelRepresentation();
-        if (labStr1.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(labStr1.substring(1)));
-        }
+        usedLabels.add(label1);
+
         Label label2 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label2);
 

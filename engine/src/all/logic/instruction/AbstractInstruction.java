@@ -9,8 +9,8 @@ public abstract class AbstractInstruction implements Instruction {
     private final InstructionData instructionData;
     private final Variable variable;
     private final Label label;
-    private  Instruction parent;
-    private  int instructionNumber;
+    private final Instruction parent;
+    private int instructionNumber;
 
     public AbstractInstruction(InstructionData instructionData, Variable variable, Instruction instruction, int instructionNumber) {
         this(instructionData, variable, FixedLabel.EMPTY, instruction, instructionNumber);

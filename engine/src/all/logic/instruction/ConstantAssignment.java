@@ -32,7 +32,7 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     }
 
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
         instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this, INITIALIZE));

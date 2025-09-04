@@ -12,7 +12,7 @@ public class ProgramExecutorImpl implements ProgramExecutor{
     private int currIndex;
     private int totalCycles;
     private Map<Variable, Long> variableValues = new HashMap<>();
-    private List<String> inputVariables = new ArrayList<>();
+    private  final List<String> inputVariables = new ArrayList<>();
 
     public ProgramExecutorImpl(ProgramImpl program) {
         this.program = program;
@@ -70,7 +70,6 @@ public class ProgramExecutorImpl implements ProgramExecutor{
          variableValues = context.variableState();
         return context.getVariableValue(Variable.RESULT);
     }
-
 
 
     public int getTotalCycles() {

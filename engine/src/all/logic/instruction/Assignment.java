@@ -30,32 +30,26 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         return FixedLabel.EMPTY;
     }
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
-
-        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this,this.getInstructionNumber()));
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
-        String label1Str = label1.getLabelRepresentation();
-        if (label1Str.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(label1Str.substring(1)));
-        }
+        usedLabels.add(label1);
+
 
         Label label2 = labelFactory.nextFreeLabel(usedLabels);
-        String label2Str = label2.getLabelRepresentation();
-        if (label2Str.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(label2Str.substring(1)));
-        }
+        usedLabels.add(label2);
+
 
         Label label3 = labelFactory.nextFreeLabel(usedLabels);
-        String label3Str = label3.getLabelRepresentation();
-        if (label3Str.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(label3Str.substring(1)));
-        }
+        usedLabels.add(label3);
+
+        //V <- 0
+        instructions.add(new ZeroVariable(getVariable(), this,this.getInstructionNumber()));
 
         // IF V' ≠ 0 GOTO L1
         instructions.add(new JumpNotZero(assignedVariable, label1, this, INITIALIZE));

@@ -53,6 +53,7 @@ public class SConsoleUI {
     }
 
     private void printMenu() {
+        System.out.println("\n");
         System.out.println("=========== S-EMULATOR MENU ===========");
         System.out.println("1. Load Program from XML");
         System.out.println("2. Show current program");
@@ -60,6 +61,7 @@ public class SConsoleUI {
         System.out.println("4. Run program");
         System.out.println("5. View history");
         System.out.println("6. Exit");
+
     }
 
 
@@ -100,7 +102,6 @@ public class SConsoleUI {
             System.out.println("No program loaded.");
             return;
         }
-        ProgramDTO prog = engine.getProgram();
         int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for expansion: ");
@@ -215,7 +216,6 @@ public class SConsoleUI {
     }
 
     private void printInstructions(List<InstructionDTO> instructions) {
-        boolean coreInstruction = false;
         for (InstructionDTO instructionDTO : instructions) {
             String line = String.format("#%d (%c) [ %3s ] %s (%d)",
                     instructionDTO.getNumber(),
