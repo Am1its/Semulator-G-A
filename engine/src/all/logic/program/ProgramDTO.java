@@ -12,15 +12,15 @@ public class ProgramDTO {
     private final List<String> variables;
     private final List<String> labels;
     private final List<Instruction> instructions;
-    private final int MaxDegree;
+    private final int maxDegree;
 
 
-    public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int MaxDegree) {
+    public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int maxDegree) {
         this.programName = programName;
         this.variables = variables;
         this.labels = labels;
         this.instructions = instructions;
-        this.MaxDegree = MaxDegree;
+        this.maxDegree = maxDegree;
 
     }
     public String getProgramName() {
@@ -35,12 +35,12 @@ public class ProgramDTO {
 
     public List<InstructionDTO> getInstructionsDTO() {
         int instructionNumber = 1;
-        List <InstructionDTO> instructionDTOs = new ArrayList<InstructionDTO>();
+        List <InstructionDTO> instructionDTOs = new ArrayList<>();
         for (Instruction instruction : instructions) {
 
             char type = getType(instruction);
             instruction.setInstructionNumber(instructionNumber);
-           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangeToDTO(instruction.getParent()));
+           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),changeToDTO(instruction.getParent()));
            instructionNumber++;
            instructionDTOs.add(instructionDTO);
         }
@@ -55,23 +55,14 @@ public class ProgramDTO {
     }
 
     public int getMaxDegree() {
-        return MaxDegree;
+        return maxDegree;
     }
 
 
-    public int calculateCycles() {
-        int sum = 0;
-        for (Instruction instr : instructions) {
-            sum += instr.cycles();
-        }
-        return sum;
-    }
-
-    public InstructionDTO ChangetoDTO(Instruction instruction) {
+    public InstructionDTO changeToDTO(Instruction instruction) {
         if (instruction != null ) {
             char type = getType(instruction);
-            InstructionDTO dto = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), ChangetoDTO(instruction.getParent()));
-            return dto;
+            return new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), changeToDTO(instruction.getParent()));
         }
         return null;
     }

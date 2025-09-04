@@ -25,7 +25,6 @@ public class InstructionParser {
             Document doc = builder.parse(new File(inputFile));
 
             NodeList instrNodes = doc.getElementsByTagName("S-Instruction");
-            // for each S-instreuction
             for (int i = 0; i < instrNodes.getLength(); i++) {
                 Element instr = (Element) instrNodes.item(i);
 
@@ -74,12 +73,12 @@ public class InstructionParser {
 
                 Label labelTarget = null;
                 Variable vari = null;
-                int Knum = 0;
+                int constValue = 0;
 
                 if (instrName.equals("JUMP_EQUAL_CONSTANT") && argValues.size() == 2) {
                     labelTarget = parseLabel(argValues.get(0));
 
-                    Knum = Integer.parseInt(argValues.get(1));
+                    constValue = Integer.parseInt(argValues.get(1));
                 } else if (instrName.equals("JUMP_EQUAL_VARIABLE") && argValues.size() == 2) {
                     labelTarget = parseLabel(argValues.get(0));
                     vari = parseVariable(argValues.get(1));
@@ -87,7 +86,7 @@ public class InstructionParser {
                 } else if (argValues.size() == 1) {
                     String argValue = argValues.get(0);
                     if (argValue.matches("\\d+")) {
-                        Knum = Integer.parseInt(argValue);
+                        constValue = Integer.parseInt(argValue);
                     } else if (argValue.startsWith("L")) {
                         labelTarget = parseLabel(argValue);
                     } else if (argValue.equals("EXIT")) {

@@ -21,9 +21,6 @@ public class InstructionDTO {
     public int getNumber() {
         return number;
     }
-    public void setNumber(int number) {
-        this.number = number;
-    }
     public char getType() { return type; }
     public Label getLabel() { return label; }
     public String getCommand() { return command; }

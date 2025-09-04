@@ -33,8 +33,10 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
+
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+
         instructions.add(new Increase(z1, this, INITIALIZE));
         instructions.add(new JumpNotZero(z1, goToLabelTarget, this, INITIALIZE));
         return instructions;
@@ -50,8 +52,6 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     @Override
     public String toString()
     {
-
       return String.format ("GOTO %s", goToLabelTarget.getLabelRepresentation());
-
     }
 }

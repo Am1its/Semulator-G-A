@@ -1,6 +1,5 @@
 package all.logic.label;
 
-import all.logic.variable.VariableImpl;
 
 import java.util.Objects;
 

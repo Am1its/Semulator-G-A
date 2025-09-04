@@ -14,8 +14,5 @@ public enum FixedLabel implements Label{
         public String getLabelRepresentation() {
             return "";
         }
-    };
-
-    @Override
-    public abstract String getLabelRepresentation();
+    }
 }

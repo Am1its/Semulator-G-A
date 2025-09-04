@@ -68,9 +68,9 @@ public class SConsoleUI {
         System.out.print("Enter path to XML file: ");
         String path = scanner.nextLine().trim();
 
-        engine.ProgramLoad(path);
+        engine.programLoad(path);
         try {
-            boolean success = engine.HasProgramLoaded();
+            boolean success = engine.hasProgramLoaded();
             if (success) {
                 System.out.println("Program loaded successfully.");
             } else {
@@ -83,7 +83,7 @@ public class SConsoleUI {
 
     // 2. Show current program info
     private void showProgram() {
-        if (!engine.HasProgramLoaded()) {
+        if (!engine.hasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
@@ -96,7 +96,7 @@ public class SConsoleUI {
 
     // 3. Expand program
     private void expandProgram() {
-        if (!engine.HasProgramLoaded()) {
+        if (!engine.hasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
@@ -114,7 +114,7 @@ public class SConsoleUI {
     }
 
     private void runProgram() {
-        if (!engine.HasProgramLoaded()) {
+        if (!engine.hasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
@@ -186,7 +186,7 @@ public class SConsoleUI {
 
     // 5. Show History
     private void showHistory() {
-        if (!engine.HasProgramLoaded()) {
+        if (!engine.hasProgramLoaded()) {
             System.out.println("No program loaded.");
             return;
         }
@@ -215,7 +215,6 @@ public class SConsoleUI {
     }
 
     private void printInstructions(List<InstructionDTO> instructions) {
-        boolean coreInstruction = false;
         for (InstructionDTO instructionDTO : instructions) {
             String line = String.format("#%d (%c) [ %3s ] %s (%d)",
                     instructionDTO.getNumber(),

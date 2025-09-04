@@ -20,10 +20,6 @@ public class VariableImpl implements Variable {
         return type.getVariableRepresentation(number);
     }
 
-    public int getNumber() {
-        return number;
-    }
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

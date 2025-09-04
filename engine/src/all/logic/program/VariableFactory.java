@@ -8,20 +8,12 @@ import java.util.Set;
 
 
 public class VariableFactory {
-    private int WorkCounter = 1;
-    private int InputCounter= 1;
+    private int workCounter = 1;
 
     public Variable nextFreeWorkVariable(Set<Variable> forbidden) {
         Variable v;
         do {
-            v = new VariableImpl(VariableType.WORK, WorkCounter++);
-        } while (forbidden.contains(v));
-        return v;
-    }
-    public Variable nextFreeInputVariable(Set<Variable> forbidden) {
-        Variable v;
-        do {
-            v = new VariableImpl(VariableType.INPUT, InputCounter++);
+            v = new VariableImpl(VariableType.WORK, workCounter++);
         } while (forbidden.contains(v));
         return v;
     }

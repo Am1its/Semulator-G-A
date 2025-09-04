@@ -1,8 +1,6 @@
 package all.logic.execution;
 
 import all.logic.variable.Variable;
-import all.logic.variable.VariableImpl;
-import all.logic.variable.VariableType;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.*;

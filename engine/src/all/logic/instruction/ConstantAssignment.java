@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class ConstantAssignment extends AbstractInstruction implements SyntheticInstruction{
 
-    private final long constantValue;  //  K
+    private final long constantValue;
 
     public ConstantAssignment(Variable variable, Label label, long constantValue, Instruction parent, int instructionNumber) {
         super(InstructionData.CONSTANT_ASSIGMENT, variable, label,parent, instructionNumber);
@@ -32,7 +32,7 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     }
 
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
         instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this, INITIALIZE));

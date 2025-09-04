@@ -7,23 +7,17 @@ import java.util.HashSet;
 
 public class LabelFactory {
     private int labelCounter = 1;
-    private final Set<Integer> usedLabels = new HashSet<>();
+    private final Set<Label> usedLabels = new HashSet<>();
 
     public Label nextFreeLabel(Set<Label> forbiddenLabels) {
-        while (forbiddenLabels.contains(labelCounter) || usedLabels.contains(labelCounter)) {
+        Label label;
+        do {
+            label = new LabelImpl(labelCounter);
             labelCounter++;
-        }
-        usedLabels.add(labelCounter);
-        Label label = new LabelImpl(labelCounter);
-        labelCounter++;
+        } while (forbiddenLabels.contains(label) || usedLabels.contains(label));
+
+        usedLabels.add(label);
         return label;
-    }
-
-
-
-    public Label getLabel(int labelNumber) {
-        usedLabels.add(labelNumber);
-        return new LabelImpl(labelNumber);
     }
 
 }

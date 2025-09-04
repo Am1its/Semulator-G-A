@@ -1,6 +1,5 @@
 package all.logic.variable;
 
-import all.logic.variable.Variable;
 
 public enum VariableType {
     RESULT {
