@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class Assignment extends AbstractInstruction implements SyntheticInstruction {
     private final Variable assignedVariable;
-    private int instructionNumber;
+
     public Assignment(Variable variable, Label label, Variable assignedVariable,Instruction parent, int instructionNumber) {
         super(InstructionData.ASSIGNMENT, variable, label, parent, instructionNumber);
         this.assignedVariable = assignedVariable;
@@ -58,23 +58,28 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         }
 
         // IF V' ≠ 0 GOTO L1
-        instructions.add(new JumpNotZero(assignedVariable, label1, this,INTIALIZE));
+        instructions.add(new JumpNotZero(assignedVariable, label1, this, INITIALIZE));
         // GOTO L3
-        instructions.add(new GotoLabel(getVariable(), label3, this,INTIALIZE));
+        instructions.add(new GotoLabel(getVariable(), label3, this, INITIALIZE));
 
-        // L1: V' ← V' - 1 , z1 ← z1 + 1, IF V' ≠ 0 GOTO L1
-        instructions.add(new Decrease(assignedVariable, label1, this,INTIALIZE));
-        instructions.add(new Increase(z1, this,INTIALIZE));
-        instructions.add(new JumpNotZero(assignedVariable, label1, this,INTIALIZE));
+        // L1: V' ← V' - 1
+        // z1 ← z1 + 1
+        // IF V' ≠ 0 GOTO L1
+        instructions.add(new Decrease(assignedVariable, label1, this, INITIALIZE));
+        instructions.add(new Increase(z1, this, INITIALIZE));
+        instructions.add(new JumpNotZero(assignedVariable, label1, this, INITIALIZE));
 
-        // L2: z1 ← z1 - 1 (label2), V ← V+1, V' ← V'+1, IF z1 ≠ 0 GOTO L2
-        instructions.add(new Decrease(z1, label2, this,INTIALIZE));
-        instructions.add(new Increase(getVariable(), this,INTIALIZE));
-        instructions.add(new Increase(assignedVariable, this,INTIALIZE));
-        instructions.add(new JumpNotZero(z1, label2, this,INTIALIZE));
+        // L2: z1 ← z1 - 1
+        // V ← V+1
+        // V' ← V'+1
+        // IF z1 ≠ 0 GOTO L2
+        instructions.add(new Decrease(z1, label2, this, INITIALIZE));
+        instructions.add(new Increase(getVariable(), this, INITIALIZE));
+        instructions.add(new Increase(assignedVariable, this, INITIALIZE));
+        instructions.add(new JumpNotZero(z1, label2, this, INITIALIZE));
 
         // L3: V ← V
-        instructions.add(new Neutral(getVariable(), label3, this,INTIALIZE));
+        instructions.add(new Neutral(getVariable(), label3, this, INITIALIZE));
 
         return instructions;
     }
@@ -87,9 +92,7 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
     @Override
     public String toString()
     {
-
         return String.format ("%s <- %s",getVariable().getRepresentation(),assignedVariable.getRepresentation());
-
     }
 
 }

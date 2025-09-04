@@ -8,12 +8,14 @@ import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
+import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
 import all.logic.program.ProgramImpl;
 import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
+import all.logic.label.Label;
 
 public class Engine {
   private boolean programLoaded = false;
@@ -30,7 +32,6 @@ public class Engine {
     private List<HistoryDTO> history;
   private List<Long> inputs ;
   public Engine() {
-      inputs = new ArrayList<>();
       history = new ArrayList<>();
       runNum = 1;
       usedWorkVars = new HashSet<>();
@@ -68,7 +69,6 @@ public class Engine {
     public ProgramDTO getExpandedProgram(int degree) {
         ProgramImpl expanded = new ProgramImpl(expandprogram.getName());
         if (degree == 0) {
-
             ProgramDTO x = new ProgramDTO(expandprogram.getName(), expandprogram.getInputVariables(), expandprogram.getLabels(), expandprogram.getInstructions(), expandprogram.calculateMaxDegree());
             RunProgram = expandprogram;
             expandprogram = program;
@@ -99,6 +99,12 @@ public class Engine {
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
         getExpandedProgram(degree);
         ProgramExecutorImpl runner = new ProgramExecutorImpl(RunProgram);
+
+
+
+
+
+
         long yResult = runner.run(inputs.toArray(new Long[0]));
         HistoryDTO hist = new HistoryDTO(runNum, degree, runner.getInputVariables(), yResult, runner.getTotalCycles());
         history.add(hist);
@@ -126,4 +132,7 @@ public class Engine {
     public List<String> getInputVariables() {
       return programDTO.getInputVariables();
     }
-}
+
+
+
+    }

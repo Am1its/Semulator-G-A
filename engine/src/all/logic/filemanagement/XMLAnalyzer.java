@@ -7,9 +7,9 @@ import org.w3c.dom.Element;
 import java.io.File;
 
 public class XMLAnalyzer {
-     private String filename;
-    public XMLAnalyzer(String filename) {
-        this.filename = filename;
+    private final String fileName;
+    public XMLAnalyzer(String fileName) {
+        this.fileName = fileName;
     }
     public XMLResult analyze() {
         try {

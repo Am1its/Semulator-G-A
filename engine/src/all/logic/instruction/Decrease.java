@@ -22,11 +22,13 @@ public class Decrease extends AbstractInstruction {
 
         return FixedLabel.EMPTY;
     }
+
     @Override
     public int getDegree()
     {
         return 0;
     }
+
     @Override
     public String toString()
     {

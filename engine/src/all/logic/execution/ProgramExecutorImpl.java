@@ -1,12 +1,9 @@
 package all.logic.execution;
 
 import all.logic.instruction.Instruction;
-import all.logic.label.FixedLabel;
-import all.logic.label.Label;
+import all.logic.label.*;
 import all.logic.program.ProgramImpl;
-import all.logic.variable.Variable;
-import all.logic.variable.VariableImpl;
-import all.logic.variable.VariableType;
+import all.logic.variable.*;
 import java.util.*;
 
 public class ProgramExecutorImpl implements ProgramExecutor{
@@ -84,6 +81,8 @@ public class ProgramExecutorImpl implements ProgramExecutor{
     public Map<Variable, Long> getVariableValues() {
         return variableValues;
     }
+
+    @Override
     public List<String> getInputVariables() {
         return inputVariables;
     }

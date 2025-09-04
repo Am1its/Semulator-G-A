@@ -31,11 +31,12 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     }
 
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
-        instructions.add(new Increase(z1, this,INTIALIZE));
-        instructions.add(new JumpNotZero(z1, goToLabelTarget, this,INTIALIZE));
+        usedWorkVars.add(z1);
+        instructions.add(new Increase(z1, this, INITIALIZE));
+        instructions.add(new JumpNotZero(z1, goToLabelTarget, this, INITIALIZE));
         return instructions;
     }
 

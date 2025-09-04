@@ -27,7 +27,7 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
     }
 
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
 
         Label mainLabel = getLabel();
@@ -45,10 +45,13 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
             }
         }
 
-        instructions.add(new Decrease(getVariable(), mainLabel, this , INTIALIZE));
-        instructions.add(new JumpNotZero(getVariable(), mainLabel, this,INTIALIZE));
+        instructions.add(new Decrease(getVariable(), currLabel, this, INITIALIZE));
+        instructions.add(new JumpNotZero(getVariable(), currLabel, this, INITIALIZE));
 
         return instructions;
+
+
+
     }
 
 

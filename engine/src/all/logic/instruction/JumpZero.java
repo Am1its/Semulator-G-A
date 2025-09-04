@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class JumpZero extends AbstractInstruction implements SyntheticInstruction{
 
-    private final Label jumpLabel; // JZLabel
+    private final Label jumpLabel;
 
     public JumpZero(Variable variable, Label label, Label jumpLabel, Instruction parent, int instructionNumber) {
         super(InstructionData.JUMP_ZERO, variable, label, parent, instructionNumber);
@@ -34,19 +34,16 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
             return FixedLabel.EMPTY;
     }
     @Override
-    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
 
         List<Instruction> instructions = new ArrayList<>();
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
-        String label1Str = label1.getLabelRepresentation();
-        if (label1Str.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(label1Str.substring(1)));
-        }
+        usedLabels.add(label1);
 
-        instructions.add(new JumpNotZero(getVariable(), label1,this,INTIALIZE));
-        instructions.add(new GotoLabel(getVariable(), jumpLabel,this,INTIALIZE)); // change
-        instructions.add(new Neutral(Variable.RESULT, label1,this,INTIALIZE));
+        instructions.add(new JumpNotZero(getVariable(), label1,this, INITIALIZE)); //->L1
+        instructions.add(new GotoLabel(getVariable(), jumpLabel,this, INITIALIZE));
+        instructions.add(new Neutral(Variable.RESULT, label1,this, INITIALIZE)); //L1
 
         return instructions;
     }

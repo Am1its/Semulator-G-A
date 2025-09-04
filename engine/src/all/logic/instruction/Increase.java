@@ -24,11 +24,13 @@ public class Increase extends AbstractInstruction {
 
         return FixedLabel.EMPTY;
     }
+
     @Override
     public int getDegree()
     {
         return 0;
     }
+
     @Override
     public String toString()
     {

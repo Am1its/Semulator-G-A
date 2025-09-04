@@ -14,9 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class InstructionParser {
-
+    private static final Instruction INITIALIZE = null;
     public static void parse(String inputFile, ProgramImpl program) {
-
+ 
         int instructionNumber = 1;
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -105,69 +105,69 @@ public class InstructionParser {
                 switch (instrName) {
                     case "INCREASE":
                         instruction = (label != null)
-                                ? new Increase(variable, label ,null,instructionNumber)
-                                : new Increase(variable , null,instructionNumber);
+                                ? new Increase(variable, label ,INITIALIZE,instructionNumber)
+                                : new Increase(variable , INITIALIZE,instructionNumber);
                         break;
 
                     case "DECREASE":
                         instruction = (label != null)
-                                ? new Decrease(variable, label, null,instructionNumber)
-                                : new Decrease(variable, null,instructionNumber);
+                                ? new Decrease(variable, label, INITIALIZE,instructionNumber)
+                                : new Decrease(variable, INITIALIZE,instructionNumber);
                         break;
 
                     case "NEUTRAL":
                         instruction = (label != null)
-                                ? new Neutral(variable, label, null,instructionNumber)
-                                : new Neutral(variable, null,instructionNumber);
+                                ? new Neutral(variable, label, INITIALIZE,instructionNumber)
+                                : new Neutral(variable, INITIALIZE,instructionNumber);
                         break;
 
                     case "JUMP_NOT_ZERO":
                         instruction = (label != null)
-                                ? new JumpNotZero(variable, labelTarget, label, null,instructionNumber)
-                                : new JumpNotZero(variable, labelTarget, null,instructionNumber);
+                                ? new JumpNotZero(variable, labelTarget, label, INITIALIZE,instructionNumber)
+                                : new JumpNotZero(variable, labelTarget, INITIALIZE,instructionNumber);
 
                         break;
 
                     case "ZERO_VARIABLE":
                         instruction = (label != null)
-                                ? new ZeroVariable(variable, label, null,instructionNumber)
-                                : new ZeroVariable(variable, null,instructionNumber);
+                                ? new ZeroVariable(variable, label, INITIALIZE,instructionNumber)
+                                : new ZeroVariable(variable, INITIALIZE,instructionNumber);
                         break;
 
                     case "GOTO_LABEL":
                         instruction = (label != null)
-                                ? new GotoLabel(variable, label, labelTarget, null,instructionNumber)
-                                : new GotoLabel(variable, labelTarget, null,instructionNumber);
+                                ? new GotoLabel(variable, label, labelTarget, INITIALIZE,instructionNumber)
+                                : new GotoLabel(variable, labelTarget, INITIALIZE,instructionNumber);
                         break;
 
                     case "ASSIGNMENT":
                         instruction = (label != null)
-                                ? new Assignment(variable, label, vari, null,instructionNumber)
-                                : new Assignment(variable, vari, null,instructionNumber);
+                                ? new Assignment(variable, label, vari, INITIALIZE,instructionNumber)
+                                : new Assignment(variable, vari, INITIALIZE,instructionNumber);
                         break;
 
                     case "CONSTANT_ASSIGNMENT":
                         instruction = (label != null)
-                                ? new ConstantAssignment(variable, label, Knum, null,instructionNumber)
-                                : new ConstantAssignment(variable, Knum, null,instructionNumber);
+                                ? new ConstantAssignment(variable, label, constValue, INITIALIZE,instructionNumber)
+                                : new ConstantAssignment(variable, constValue, INITIALIZE,instructionNumber);
 
                         break;
 
                     case "JUMP_ZERO":
                         instruction = (label != null)
-                                ? new JumpZero(variable, label, labelTarget, null,instructionNumber)
-                                : new JumpZero(variable, labelTarget,null,instructionNumber);
+                                ? new JumpZero(variable, label, labelTarget, INITIALIZE,instructionNumber)
+                                : new JumpZero(variable, labelTarget,INITIALIZE,instructionNumber);
 
                         break;
                     case "JUMP_EQUAL_CONSTANT":
                         instruction = (label != null)
-                                ? new JumpEqualConstant(variable, label, labelTarget, Knum, null,instructionNumber)
-                                : new JumpEqualConstant(variable, labelTarget, Knum, null,instructionNumber);
+                                ? new JumpEqualConstant(variable, label, labelTarget, constValue, INITIALIZE,instructionNumber)
+                                : new JumpEqualConstant(variable, labelTarget, constValue, INITIALIZE,instructionNumber);
                         break;
                     case "JUMP_EQUAL_VARIABLE":
                         instruction = (label != null)
-                                ? new JumpEqualVariable(variable, label, labelTarget, vari,null,instructionNumber)
-                                : new JumpEqualVariable(variable, labelTarget, vari, null,instructionNumber);
+                                ? new JumpEqualVariable(variable, label, labelTarget, vari,INITIALIZE,instructionNumber)
+                                : new JumpEqualVariable(variable, labelTarget, vari, INITIALIZE,instructionNumber);
                         break;
                     default:
                         break;

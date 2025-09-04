@@ -217,7 +217,7 @@ public class SConsoleUI {
     private void printInstructions(List<InstructionDTO> instructions) {
         boolean coreInstruction = false;
         for (InstructionDTO instructionDTO : instructions) {
-            String line = String.format("#%d (%c) [%3s  ] %s (%d)",
+            String line = String.format("#%d (%c) [ %3s ] %s (%d)",
                     instructionDTO.getNumber(),
                     instructionDTO.getType(),
                     instructionDTO.getLabel().getLabelRepresentation(),
@@ -225,9 +225,8 @@ public class SConsoleUI {
                     instructionDTO.getCycles());
             System.out.print(line);
             InstructionDTO parent = instructionDTO.getParent();
-           // System.out.print("parent" + parent.getLabel().getLabelRepresentation());
             while(parent != null ) {
-                String lineParent = String.format("#%d (%c) [%3s  ] %s (%d)",
+                String lineParent = String.format("#%d (%c) [ %3s ] %s (%d)",
                         parent.getNumber(),
                         parent.getType(),
                         parent.getLabel().getLabelRepresentation(),

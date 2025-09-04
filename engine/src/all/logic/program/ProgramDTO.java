@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ProgramDTO {
-    private String programName;
-    private List<String> variables;
-    private List<String> labels;
-    private List<Instruction> instructions;// need to check if need new
-    private int MaxDegree;
+    private final String programName;
+    private final List<String> variables;
+    private final List<String> labels;
+    private final List<Instruction> instructions;
+    private final int MaxDegree;
 
 
     public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int MaxDegree) {
@@ -40,7 +40,7 @@ public class ProgramDTO {
 
             char type = getType(instruction);
             instruction.setInstructionNumber(instructionNumber);
-           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangetoDTO(instruction.getParent()));
+           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),ChangeToDTO(instruction.getParent()));
            instructionNumber++;
            instructionDTOs.add(instructionDTO);
         }

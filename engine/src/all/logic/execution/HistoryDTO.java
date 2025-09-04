@@ -1,8 +1,7 @@
 package all.logic.execution;
 
-import all.logic.variable.Variable;
-import java.util.List;
 
+import java.util.List;
 
 public class HistoryDTO {
     private int runNum;

@@ -61,10 +61,6 @@ public class ProgramImpl implements Program{
         return instructions;
     }
 
-    @Override
-    public boolean validate() {
-        return false;
-    }
 
     @Override
     public int calculateMaxDegree() {
@@ -79,16 +75,7 @@ public class ProgramImpl implements Program{
         return maxDegree;
     }
 
-
     @Override
-    public int calculateCycles() {
-        int sum = 0;
-        for (Instruction instr : instructions) {
-            sum += instr.cycles();
-        }
-        return sum;
-    }
-
     public void addInputVariable(Variable v) {
         if (v != null && v.getType() == VariableType.INPUT) {
             inputVariables.add(v.getRepresentation());

@@ -1,11 +1,11 @@
 package all.logic.filemanagement;
 
 public class XMLResult {
-    private boolean validXml;
-    private String programName;
-    private String schemaPath;
-    private String schemaFileName;
-    private boolean schemaEndsWithXml;
+    private final boolean validXml;
+    private final String programName;
+    private final String schemaPath;
+    private final String schemaFileName;
+    private final boolean schemaEndsWithXml;
 
     public XMLResult(boolean validXml, String programName, String schemaPath,
                      String schemaFileName, boolean schemaEndsWithXml) {

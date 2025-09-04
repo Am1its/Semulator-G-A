@@ -54,34 +54,29 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
             usedLabels.add(Integer.parseInt(labStr1.substring(1)));
         }
         Label label2 = labelFactory.nextFreeLabel(usedLabels);
-        String labStr2 = label2.getLabelRepresentation();
-        if (labStr2.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(labStr2.substring(1)));
-        }
+        usedLabels.add(label2);
+
         Label label3 = labelFactory.nextFreeLabel(usedLabels);
-        String labStr3 = label3.getLabelRepresentation();
-        if (labStr3.startsWith("L")) {
-            usedLabels.add(Integer.parseInt(labStr3.substring(1)));
-        }
+        usedLabels.add(label3);
 
 
         // L1: z1 ← V
-        instructions.add(new Assignment(z1,label1,getVariable(), this,INTIALIZE));
+        instructions.add(new Assignment(z1,getVariable(), this, INITIALIZE));
         // z2 ← compareVariable
-        instructions.add(new Assignment(z2, compareVariable, this,INTIALIZE));
+        instructions.add(new Assignment(z2, compareVariable, this, INITIALIZE));
 
-        instructions.add(new JumpZero(z1, label2, this,INTIALIZE)); //L3
+        instructions.add(new JumpZero(z1, label2, label3, this, INITIALIZE)); //L2 -> L3
 
-        instructions.add(new JumpZero(z2, label1, this,INTIALIZE));// L1
+        instructions.add(new JumpZero(z2, label1, this, INITIALIZE)); // ->L1
 
-        instructions.add(new Decrease(z1,this,INTIALIZE));
-        instructions.add(new Decrease(z2,this,INTIALIZE));
-        instructions.add(new GotoLabel(getVariable(), label2,this,INTIALIZE)); //L2 // change from null to getVariable
+        instructions.add(new Decrease(z1,this, INITIALIZE));
+        instructions.add(new Decrease(z2,this, INITIALIZE));
 
-        instructions.add(new JumpZero(z2, label2,jumpLabel,this,INTIALIZE));
-        //instructions.add(new JumpNotZero(z2, label3));
-        instructions.add(new Neutral(Variable.RESULT, label1,this,INTIALIZE));
-       // instructions.add(new GotoLabel(null, jumpLabel));
+        instructions.add(new GotoLabel(getVariable(), label2,this, INITIALIZE));  //->L2
+
+        instructions.add(new JumpZero(z2, label3, jumpLabel,this, INITIALIZE)); //L3 -> L
+
+        instructions.add(new Neutral(Variable.RESULT, label1,this, INITIALIZE)); //L1
 
         return instructions;
     }

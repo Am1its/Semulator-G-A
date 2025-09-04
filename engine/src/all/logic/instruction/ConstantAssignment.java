@@ -1,8 +1,7 @@
 package all.logic.instruction;
 
 import all.logic.execution.Execution;
-import all.logic.label.FixedLabel;
-import all.logic.label.Label;
+import all.logic.label.*;
 import all.logic.program.LabelFactory;
 import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
@@ -36,9 +35,9 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
-        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this,INTIALIZE));
+        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this, INITIALIZE));
         for (int i = 0; i < constantValue; i++) {
-            instructions.add(new Increase(getVariable(), this,INTIALIZE));
+            instructions.add(new Increase(getVariable(), this, INITIALIZE));
         }
         return instructions;
     }

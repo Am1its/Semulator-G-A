@@ -9,7 +9,7 @@ public class LabelFactory {
     private int labelCounter = 1;
     private final Set<Integer> usedLabels = new HashSet<>();
 
-    public Label nextFreeLabel(Set<Integer> forbiddenLabels) {
+    public Label nextFreeLabel(Set<Label> forbiddenLabels) {
         while (forbiddenLabels.contains(labelCounter) || usedLabels.contains(labelCounter)) {
             labelCounter++;
         }
