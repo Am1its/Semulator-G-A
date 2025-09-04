@@ -36,9 +36,9 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
         List<Instruction> instructions = new ArrayList<>();
-        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this,0));
+        instructions.add(new ZeroVariable(getVariable(), this.getLabel(), this,INTIALIZE));
         for (int i = 0; i < constantValue; i++) {
-            instructions.add(new Increase(getVariable(), this,0));
+            instructions.add(new Increase(getVariable(), this,INTIALIZE));
         }
         return instructions;
     }

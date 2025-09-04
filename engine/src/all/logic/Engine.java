@@ -3,12 +3,11 @@ package all.logic;
 import java.util.*;
 
 import all.logic.execution.HistoryDTO;
-import all.logic.execution.Programexe;
+import all.logic.execution.ProgramExecutorImpl;
 import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
-import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
@@ -98,8 +97,8 @@ public class Engine {
 
     }
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
-        ProgramDTO expandedProg = getExpandedProgram(degree);
-        Programexe runner = new Programexe(RunProgram);
+        getExpandedProgram(degree);
+        ProgramExecutorImpl runner = new ProgramExecutorImpl(RunProgram);
         long yResult = runner.run(inputs.toArray(new Long[0]));
         HistoryDTO hist = new HistoryDTO(runNum, degree, runner.getInputVariables(), yResult, runner.getTotalCycles());
         history.add(hist);

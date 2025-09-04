@@ -13,7 +13,7 @@ public class XMLAnalyzer {
     }
     public XMLResult analyze() {
         try {
-            // 1. ניסיון לפתוח את הקובץ עם Parser → אם לא XML תקין תיזרק חריגה
+
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
@@ -23,16 +23,16 @@ public class XMLAnalyzer {
 
 
 
-            // 2. קבלת האלמנט הראשי <S-Program>
+
             Element root = doc.getDocumentElement();
 
-            // שם התוכנית
+
             String programName = root.getAttribute("name");
 
-            // הנתיב לקובץ (xsi:noNamespaceSchemaLocation)
+
             String schemaPath = root.getAttribute("xsi:noNamespaceSchemaLocation");
 
-            // שם הקובץ מתוך הנתיב
+
             String schemaFileName = null;
             boolean schemaEndsWithXml = false;
 
@@ -46,11 +46,10 @@ public class XMLAnalyzer {
                 schemaEndsWithXml = schemaFileName.toLowerCase().endsWith(".xsd");
             }
 
-            // מחזירים את התוצאה
             return new XMLResult(true, programName, schemaPath, schemaFileName, schemaEndsWithXml);
 
         } catch (Exception e) {
-            // אם לא הצליח → לא XML תקין
+
             return new XMLResult(false, null, null, null, false);
         }
     }

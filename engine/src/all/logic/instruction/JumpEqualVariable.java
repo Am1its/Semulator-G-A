@@ -66,21 +66,21 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
 
 
         // L1: z1 ← V
-        instructions.add(new Assignment(z1,label1,getVariable(), this,0));
+        instructions.add(new Assignment(z1,label1,getVariable(), this,INTIALIZE));
         // z2 ← compareVariable
-        instructions.add(new Assignment(z2, compareVariable, this,0));
+        instructions.add(new Assignment(z2, compareVariable, this,INTIALIZE));
 
-        instructions.add(new JumpZero(z1, label2, this,0)); //L3
+        instructions.add(new JumpZero(z1, label2, this,INTIALIZE)); //L3
 
-        instructions.add(new JumpZero(z2, label1, this,0));// L1
+        instructions.add(new JumpZero(z2, label1, this,INTIALIZE));// L1
 
-        instructions.add(new Decrease(z1,this,0));
-        instructions.add(new Decrease(z2,this,0));
-        instructions.add(new GotoLabel(getVariable(), label2,this,0)); //L2 // change from null to getVariable
+        instructions.add(new Decrease(z1,this,INTIALIZE));
+        instructions.add(new Decrease(z2,this,INTIALIZE));
+        instructions.add(new GotoLabel(getVariable(), label2,this,INTIALIZE)); //L2 // change from null to getVariable
 
-        instructions.add(new JumpZero(z2, label2,jumpLabel,this,0));
+        instructions.add(new JumpZero(z2, label2,jumpLabel,this,INTIALIZE));
         //instructions.add(new JumpNotZero(z2, label3));
-        instructions.add(new Neutral(Variable.RESULT, label1,this,0));
+        instructions.add(new Neutral(Variable.RESULT, label1,this,INTIALIZE));
        // instructions.add(new GotoLabel(null, jumpLabel));
 
         return instructions;

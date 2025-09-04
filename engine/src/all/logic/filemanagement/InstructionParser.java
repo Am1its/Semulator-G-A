@@ -17,13 +17,13 @@ public class InstructionParser {
 
     public static void parse(String inputFile, ProgramImpl program) {
 
-
+        int instructionNumber = 1;
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(new File(inputFile));
-            int instructionNumber = 1;
+
             NodeList instrNodes = doc.getElementsByTagName("S-Instruction");
             // for each S-instreuction
             for (int i = 0; i < instrNodes.getLength(); i++) {

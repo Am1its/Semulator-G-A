@@ -105,9 +105,9 @@ public class SConsoleUI {
         System.out.printf("Max expansion degree: %d%n", maxDegree);
         System.out.print("Enter degree for expansion: ");
         int degree = scanner.nextInt();
-        if (degree < 0 || degree > maxDegree) {
+        while(degree < 0 || degree > maxDegree) {
             System.out.println("Invalid degree. Try again.");
-            return;
+            degree = scanner.nextInt();
         }
         ProgramDTO expanded = engine.getExpandedProgram(degree);
         printInstructions(expanded.getInstructionsDTO());
@@ -129,8 +129,8 @@ public class SConsoleUI {
             return;
         }
 
-        System.out.println("Enter input values separated by commas:");
-        System.out.println("Enter values for: " + String.join(",", engine.getInputVariables()));
+        System.out.println("Please enter input values separated by commas (,):");
+        System.out.println("Please enter values for: " + String.join(",", engine.getInputVariables()));
         scanner.nextLine();
         String[] tokens = scanner.nextLine().trim().split("\\s*,\\s*");
 
@@ -182,54 +182,6 @@ public class SConsoleUI {
             System.out.println("Execution failed or no runs recorded.");
         }
     }
-
-    // 4. Run program
-   /* private void runProgram() {
-        if (!engine.HasProgramLoaded()) {
-            System.out.println("No program loaded.");
-            return;
-        }
-
-        int maxDegree = engine.getMaxDegree();
-        System.out.printf("Max expansion degree: %d%n", maxDegree);
-        System.out.print("Enter degree for execution: ");
-        int degree = scanner.nextInt();
-        scanner.nextLine(); // consume newline
-
-        if (degree < 0 || degree > maxDegree) {
-            System.out.println("Invalid degree. Try again.");
-            return;
-        }
-
-        System.out.println("Enter input values separated by space:");
-
-        String line = scanner.nextLine().trim();
-
-        String[] tokens = line.split("\\s+");
-        List<Long> inputList = new ArrayList<>();
-
-        for (String token : tokens) {
-            try {
-                inputList.add(Long.parseLong(token));
-            } catch (NumberFormatException e) {
-                inputList.add(0L);  // or handle error
-            }
-        }
-
-        engine.run(degree, inputList);
-
-        List<HistoryDTO> history = engine.getHistory();
-
-        if (!history.isEmpty()) {
-            HistoryDTO lastRun = history.get(history.size() - 1);
-            System.out.println("Result y = " + lastRun.getResultY());
-            System.out.println("Inputs: " + lastRun.getInputs());
-            System.out.println("Total cycles: " + lastRun.getTotalCycles());
-        } else {
-            System.out.println("Execution failed or no runs recorded.");
-        }
-    }*/
-
 
 
     // 5. Show History

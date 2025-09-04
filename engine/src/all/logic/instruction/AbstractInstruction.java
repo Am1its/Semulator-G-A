@@ -5,7 +5,7 @@ import all.logic.label.Label;
 import all.logic.variable.Variable;
 
 public abstract class AbstractInstruction implements Instruction {
-
+    public  static final int INTIALIZE = 0;
     private final InstructionData instructionData;
     private final Variable variable;
     private final Label label;

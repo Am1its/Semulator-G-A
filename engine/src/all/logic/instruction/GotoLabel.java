@@ -34,8 +34,8 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Integer> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
         List<Instruction> instructions = new ArrayList<>();
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
-        instructions.add(new Increase(z1, this,0));
-        instructions.add(new JumpNotZero(z1, goToLabelTarget, this,0));
+        instructions.add(new Increase(z1, this,INTIALIZE));
+        instructions.add(new JumpNotZero(z1, goToLabelTarget, this,INTIALIZE));
         return instructions;
     }
 

@@ -23,10 +23,12 @@ public class ExecutionContext implements Execution {
         variableValues.put(v, value);
     }
 
+    @Override
     public void addInputVariable(Variable v) {
         variableValues.put(v, 0L);
     }
 
+    @Override
     public Map<Variable, Long> variableState() {
         return Collections.unmodifiableMap(variableValues);
     }

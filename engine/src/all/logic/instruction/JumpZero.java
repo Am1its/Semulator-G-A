@@ -44,9 +44,9 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
             usedLabels.add(Integer.parseInt(label1Str.substring(1)));
         }
 
-        instructions.add(new JumpNotZero(getVariable(), label1,this,0));
-        instructions.add(new GotoLabel(getVariable(), jumpLabel,this,0)); // change
-        instructions.add(new Neutral(Variable.RESULT, label1,this,0));
+        instructions.add(new JumpNotZero(getVariable(), label1,this,INTIALIZE));
+        instructions.add(new GotoLabel(getVariable(), jumpLabel,this,INTIALIZE)); // change
+        instructions.add(new Neutral(Variable.RESULT, label1,this,INTIALIZE));
 
         return instructions;
     }

@@ -1,83 +1,90 @@
 package all.logic.execution;
 
 import all.logic.instruction.Instruction;
-
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
-import all.logic.program.Program;
+import all.logic.program.ProgramImpl;
 import all.logic.variable.Variable;
+import all.logic.variable.VariableImpl;
+import all.logic.variable.VariableType;
+import java.util.*;
 
-import java.util.Collections;
-import java.util.Map;
+public class ProgramExecutorImpl implements ProgramExecutor{
 
-public class ProgramExecutorImpl implements ProgramExecutor {
+    private final ProgramImpl program;
+    private int currIndex;
+    private int totalCycles;
+    private Map<Variable, Long> variableValues = new HashMap<>();
+    private List<String> inputVariables = new ArrayList<>();
 
-    private final Program program;
-    private ExecutionContext context;
-
-
-    public ProgramExecutorImpl(Program program) {
+    public ProgramExecutorImpl(ProgramImpl program) {
         this.program = program;
+        currIndex = 0;
+
     }
 
     @Override
     public long run(Long... input) {
-        context = new ExecutionContext();
+        ExecutionContext context = new ExecutionContext();
 
-        int currentIndex = 0;
-        Label nextLabel = FixedLabel.EMPTY;
+        totalCycles = 0;
 
-        while (true) {
-            Instruction currentInstruction = program.getInstructions().get(currentIndex);
-
-            nextLabel = currentInstruction.execute(context);
-
-            System.out.println("Variable states: ");
-            context.variableState().forEach((var, val) ->
-                    System.out.println(var.getRepresentation() + " = " + val));
-            System.out.println("--------------------------");
-
-            if (nextLabel == FixedLabel.EXIT) {
-                break;
-            } else if (nextLabel == FixedLabel.EMPTY) {
-                currentIndex++;
-                if (currentIndex >= program.getInstructions().size()) {
-                    break;
-                }
-            } else {
-                int jumpIndex = findInstructionIndexByLabel(nextLabel);
-                if (jumpIndex == -1) {
-                    throw new RuntimeException("Label not found: " + nextLabel.getLabelRepresentation());
-                }
-                currentIndex = jumpIndex;
+        int index = 0;
+        for (long inp : input) {
+            if (index >= program.getInputVariables().size()) break;
+            String varName = program.getInputVariables().get(index++);
+            int varId = 0;
+            try {
+                varId = Integer.parseInt(varName.substring(1));
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+                // Handle invalid variable name format
             }
+            Variable inputVar = new VariableImpl(VariableType.INPUT, varId);
+            context.addInputVariable(inputVar);
+            context.updateVariable(inputVar, inp);
+             inputVariables.add(String.format("%s = %d", inputVar.getRepresentation(),inp));
         }
 
+        List<Instruction> instructions = program.getInstructions();
+        if (instructions.isEmpty()) return 0L;
+
+        currIndex = 0;
+        Instruction currentInstruction = instructions.get(currIndex);
+        Label nextLabel;
+
+        do {
+            nextLabel = currentInstruction.execute(context);
+            totalCycles += currentInstruction.cycles();
+            if (nextLabel == FixedLabel.EMPTY) {
+                currIndex += 1;
+                if (currIndex >= instructions.size()) break;
+                currentInstruction = instructions.get(currIndex);
+            } else if (nextLabel != FixedLabel.EXIT) {
+                Label labelToFind = nextLabel;
+                currentInstruction = instructions.stream()
+                        .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
+                        .findFirst()
+                        .orElse(null);
+                currIndex = instructions.indexOf(currentInstruction);
+
+                if (currentInstruction == null) break;
+            }
+        } while (nextLabel != FixedLabel.EXIT);
+         variableValues = context.variableState();
         return context.getVariableValue(Variable.RESULT);
+    }
+
+
+
+    public int getTotalCycles() {
+        return totalCycles;
     }
 
     @Override
     public Map<Variable, Long> getVariableValues() {
-        if (context != null) {
-            return context.variableState();
-        }
-        return Collections.emptyMap();
+        return variableValues;
     }
-
-
-    private int findInstructionIndexByLabel(Label label) {
-        for (int i = 0; i < program.getInstructions().size(); i++) {
-            Label instrLabel = program.getInstructions().get(i).getLabel();
-            if (instrLabel != null && instrLabel.getLabelRepresentation().equals(label.getLabelRepresentation())) {
-                return i;
-            }
-        }
-        return -1;
+    public List<String> getInputVariables() {
+        return inputVariables;
     }
 }
-
-
-
-
-
-

@@ -45,8 +45,8 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
             }
         }
 
-        instructions.add(new Decrease(getVariable(), mainLabel, this , 0));
-        instructions.add(new JumpNotZero(getVariable(), mainLabel, this,0));
+        instructions.add(new Decrease(getVariable(), mainLabel, this , INTIALIZE));
+        instructions.add(new JumpNotZero(getVariable(), mainLabel, this,INTIALIZE));
 
         return instructions;
     }
