@@ -13,8 +13,8 @@ import java.util.Set;
 
 public class JumpEqualVariable extends AbstractInstruction implements SyntheticInstruction {
 
-    private final Label jumpLabel;       // JEVariableLabel
-    private final Variable compareVariable;  // variableName
+    private final Label jumpLabel;
+    private final Variable compareVariable;
 
     public JumpEqualVariable(Variable variable, Label label, Label jumpLabel, Variable compareVariable,Instruction parent,int instructionNumber) {
         super(InstructionData.JUMP_EQUAL_VARIABLE, variable, label, parent, instructionNumber);

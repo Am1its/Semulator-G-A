@@ -3,12 +3,12 @@ package all.logic.execution;
 
 import java.util.List;
 
-public class HistoryDTO {
-    private int runNum;
-    private int degree;
-    private List<String> inputs;
-    private long resultY;
-    private int totalCycles;
+public final class HistoryDTO {
+    private final int runNum;
+    private final int degree;
+    private final List<String> inputs;
+    private final long resultY;
+    private final int totalCycles;
 
     public HistoryDTO(int runNum, int degree, List<String> inputs, long resultY, int totalCycles) {
         this.runNum = runNum;
