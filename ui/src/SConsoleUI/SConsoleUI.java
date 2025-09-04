@@ -123,7 +123,7 @@ public class SConsoleUI {
         int maxDegree = engine.getMaxDegree();
         System.out.printf("Max expansion degree: %d%n", maxDegree);
 
-        System.out.print("Enter degree for execution: ");
+        System.out.print("Enter degree for execution (0 - %d) :");
         int degree = scanner.nextInt();
         if (degree < 0 || degree > maxDegree) {
             System.out.println("Invalid degree. Try again.");

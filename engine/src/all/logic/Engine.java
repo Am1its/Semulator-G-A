@@ -24,7 +24,7 @@ public class Engine {
   private ProgramImpl expandProgram;
   private ProgramImpl runProgram;
   private ProgramDTO programDTO;
-  private final LabelFactory labelFactory = new LabelFactory();
+  private LabelFactory labelFactory = new LabelFactory();
   private final VariableFactory variableFactory = new VariableFactory();
   private final Set<Variable> usedWorkVars ;
   private final Set<Label> usedLabels ;
@@ -71,6 +71,8 @@ public class Engine {
             ProgramDTO x = new ProgramDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
             runProgram = expandProgram;
             expandProgram = program;
+            labelFactory.reset();
+            usedLabels.clear();
             return x;
         }
         if(degree>0){
@@ -88,6 +90,7 @@ public class Engine {
 
         }
         expandProgram = expanded;
+
         return getExpandedProgram(degree-1);
 
 
@@ -96,6 +99,7 @@ public class Engine {
 
     }
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
+        labelFactory.reset();
         getExpandedProgram(degree);
         ProgramExecutorImpl runner = new ProgramExecutorImpl(runProgram);
 

@@ -47,28 +47,28 @@ public class ProgramExecutorImpl implements ProgramExecutor {
         currIndex = 0;
         Instruction currentInstruction = instructions.get(currIndex);
         Label nextLabel;
-
         do {
             nextLabel = currentInstruction.execute(context);
             totalCycles += currentInstruction.cycles();
             if (nextLabel == FixedLabel.EMPTY) {
                 currIndex += 1;
                 if (currIndex >= instructions.size()) break;
-                currentInstruction = instructions.get(currIndex);
+                    currentInstruction = instructions.get(currIndex);
             } else if (nextLabel != FixedLabel.EXIT) {
                 Label labelToFind = nextLabel;
-                currentInstruction = instructions.stream()
+               currentInstruction = instructions.stream()
                         .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
                         .findFirst()
-                        .orElse(null);
+                        .orElse( null);
                 currIndex = instructions.indexOf(currentInstruction);
-
-                if (currentInstruction == null) break;
+                if(currentInstruction==null)
+                {break;}
             }
         } while (nextLabel != FixedLabel.EXIT);
         variableValues = context.variableState();
         return context.getVariableValue(Variable.RESULT);
     }
+
 
 
     public int getTotalCycles() {
@@ -85,7 +85,8 @@ public class ProgramExecutorImpl implements ProgramExecutor {
         return inputVariables;
     }
 }
-/*
+
+    /*
     @Override
     public long run(Long... input) {
         ExecutionContext context = new ExecutionContext();
@@ -132,7 +133,8 @@ public class ProgramExecutorImpl implements ProgramExecutor {
                 currentInstruction = instructions.stream()
                         .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
                         .findFirst()
-                        .orElse(null);
+                        .orElse(instructions.get(++currIndex));
+
 
                 if (currentInstruction == null) {
                     System.out.printf("Label %s not found! Ending run early.\n", labelToFind.getLabelRepresentation());
@@ -149,4 +151,5 @@ public class ProgramExecutorImpl implements ProgramExecutor {
         return context.getVariableValue(Variable.RESULT);
     }
 }
+
 */

@@ -30,15 +30,17 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
 
-        Label currLabel = getLabel();
-        if (currLabel == null || currLabel == FixedLabel.EMPTY || currLabel.getLabelRepresentation().isEmpty())
+        /*Label currLabel = getLabel();
+        if (currLabel == null || currLabel == FixedLabel.EMPTY || currLabel.getLabelRepresentation().isEmpty()) {
             currLabel = labelFactory.nextFreeLabel(usedLabels);
+            usedLabels.add(currLabel);
+        }
+        */
+        Label label1 = labelFactory.nextFreeLabel(usedLabels);
+        usedLabels.add(label1);
 
-        usedLabels.add(currLabel);
-
-
-        instructions.add(new Decrease(getVariable(), currLabel, this, INITIALIZE));
-        instructions.add(new JumpNotZero(getVariable(), currLabel, this, INITIALIZE));
+        instructions.add(new Decrease(getVariable(), label1, this, INITIALIZE));
+        instructions.add(new JumpNotZero(getVariable(), label1, this, INITIALIZE));
 
         return instructions;
 

@@ -122,7 +122,7 @@ public class InstructionParser {
 
                     case "JUMP_NOT_ZERO":
                         instruction = (label != null)
-                                ? new JumpNotZero(variable, labelTarget, label, INITIALIZE,instructionNumber)
+                                ? new JumpNotZero(variable, label , labelTarget, INITIALIZE,instructionNumber)
                                 : new JumpNotZero(variable, labelTarget, INITIALIZE,instructionNumber);
 
                         break;
