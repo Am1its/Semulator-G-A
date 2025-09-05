@@ -47,16 +47,14 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
             usedLabels.add(getLabel());
             instructions.add(new Assignment(z1,getLabel(), getVariable(), this, INITIALIZE));
 
-        }else         instructions.add(new Assignment(z1, getVariable(), this, INITIALIZE));
-
+        }
+        else instructions.add(new Assignment(z1, getVariable(), this, INITIALIZE));
 
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
 
         // z1 ← V
-
-
         for (int i = 0; i < constantValue; i++) {
             // IF z1 = 0 GOTO L1
             instructions.add(new JumpZero(z1, label1, this, INITIALIZE)); //->L1

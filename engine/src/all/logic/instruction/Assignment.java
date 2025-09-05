@@ -61,7 +61,6 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
 
         // IF V' ≠ 0 GOTO L1
         // GOTO L3
-
         instructions.add(new JumpNotZero(assignedVariable, label1, this, INITIALIZE));
         instructions.add(new GotoLabel(getVariable(), label3, this, INITIALIZE));
 

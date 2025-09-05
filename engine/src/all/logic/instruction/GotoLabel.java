@@ -42,7 +42,6 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
 
         }else
              instructions.add(new Increase(z1 ,this, INITIALIZE));
-        //instructions.add(new Increase(z1,goToLabelTarget ,this, INITIALIZE));
 
         instructions.add(new JumpNotZero(z1, goToLabelTarget, this, INITIALIZE));
         return instructions;

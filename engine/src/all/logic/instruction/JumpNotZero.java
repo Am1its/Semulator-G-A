@@ -3,7 +3,6 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
-import all.logic.label.LabelImpl;
 import all.logic.variable.Variable;
 
 public class JumpNotZero extends AbstractInstruction {
@@ -24,7 +23,6 @@ public class JumpNotZero extends AbstractInstruction {
         long variableValue = context.getVariableValue(getVariable());
 
         if (variableValue != 0) {
-           // System.out.println("dscd" + jnzLabel.getLabelRepresentation());
             return jnzLabel;
         }
         return FixedLabel.EMPTY;

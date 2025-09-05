@@ -1,5 +1,8 @@
 package all.logic;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.*;
 
 import all.logic.execution.HistoryDTO;
@@ -18,52 +21,92 @@ import all.logic.variable.Variable;
 import all.logic.label.Label;
 
 public class Engine {
-  private boolean programLoaded = false;
-  private static int runNum=1;
-  private XMLResult res;
-  private ProgramImpl program;
-  private ProgramImpl expandProgram;
-  private ProgramImpl runProgram;
-  private ProgramDTO programDTO;
-  private LabelFactory labelFactory = new LabelFactory();
-  private final VariableFactory variableFactory = new VariableFactory();
-  private final Set<Variable> usedWorkVars ;
-  private final Set<Label> usedLabels ;
-  private final List<HistoryDTO> history;
+    private boolean programLoaded = false;
+    private static int runNum = 1;
+    private ProgramImpl program;
+    private ProgramImpl expandProgram;
+    private ProgramImpl runProgram;
+    private ProgramDTO programDTO;
+    private final LabelFactory labelFactory = new LabelFactory();
+    private final VariableFactory variableFactory = new VariableFactory();
+    private final Set<Variable> usedWorkVars;
+    private final Set<Label> usedLabels;
+    private final List<HistoryDTO> history;
 
-  public Engine() {
-      history = new ArrayList<>();
-      runNum = 1;
-      usedWorkVars = new HashSet<>();
-      usedLabels = new HashSet<>();
-  }
+    public Engine() {
+        history = new ArrayList<>();
+        runNum = 1;
+        usedWorkVars = new HashSet<>();
+        usedLabels = new HashSet<>();
+    }
 
 
     public boolean hasProgramLoaded() {
-      return programLoaded;
+        return programLoaded;
     }
 
 
-    public void programLoad(String filename) {
-        XMLAnalyzer analayzer =  new XMLAnalyzer(filename);
-        res = analayzer.analyze();
-         if (res.isValidXml() && res.isSchemaEndsWithXsd()){
-             programLoaded = true;
-             ProgramLoader loader = new ProgramLoader();
-            program = loader.load(filename, res.getProgramName());
-            expandProgram = program;
-           for(String l : program.getLabels())
-               usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
+    public void programLoad(String filename) throws Exception {
+        File file = new File(filename);
+
+        if (!file.exists()) {
+            throw new FileNotFoundException("File does not exist: " + filename);
+        }
+
+        if (!file.canRead()) {
+            throw new IOException("Cannot read file (check permissions): " + filename);
+        }
+
+        if (!filename.toLowerCase().endsWith(".xml")) {
+            System.out.println("Warning: The file does not have a .xml extension.");
+        }
+
+        XMLAnalyzer analyzer = new XMLAnalyzer(filename);
+        XMLResult res;
+        try {
+            res = analyzer.analyze();
+        } catch (Exception e) {
+            throw new Exception("XML parsing failed: " + e.getMessage(), e);
+        }
+
+        if (!res.isValidXml()) {
+            throw new Exception("XML file is not valid or malformed.");
+        }
+
+        if (!res.isSchemaEndsWithXsd()) {
+            System.out.println("Warning: XML schema missing or does not end with .xsd");
+        }
+
+        if (res.getProgramName() == null || res.getProgramName().trim().isEmpty()) {
+            throw new Exception("Program name missing or empty in XML. Please provide a valid XML program file.");
+        }
+
+        ProgramImpl loadedProgram = ProgramLoader.load(filename, res.getProgramName());
+        if (loadedProgram == null) {
+            throw new Exception("Failed to load program from file.");
+        }
+
+        this.program = loadedProgram;
+        this.expandProgram = loadedProgram;
+
+        usedLabels.clear();
+        for (String l : this.program.getLabels()) {
+            usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
+        }
+
+        this.programLoaded = true;
+
+        System.out.println("Program '" + res.getProgramName() + "' loaded successfully. Inputs: " + this.program.getInputVariables().size() + ", Instructions: " + this.program.getInstructions().size());
     }
-  }
+
 
     public ProgramDTO getProgram() {
 
-        programDTO = new ProgramDTO(program.getName(),program.getInputVariables(),program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
+        programDTO = new ProgramDTO(program.getName(), program.getInputVariables(), program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
         return programDTO;
     }
 
-    public int getMaxDegree(){
+    public int getMaxDegree() {
         return programDTO.getMaxDegree();
     }
 
@@ -72,42 +115,43 @@ public class Engine {
         ProgramImpl expanded = new ProgramImpl(expandProgram.getName());
         if (degree == 0) {
             ProgramDTO output = new ProgramDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
-            runProgram = expandProgram;  // the expand program for the run
-            expandProgram = program;// reset to the load program
+            runProgram = expandProgram;
+            expandProgram = program;
             resetVariablesAndLabels();
             return output;
         }
-        if(degree>0){
+        if (degree > 0) {
             int num = 1;
-        for (Instruction instr : expandProgram.getInstructions()) {
-            if (instr instanceof SyntheticInstruction) {
+            for (Instruction instr : expandProgram.getInstructions()) {
+                if (instr instanceof SyntheticInstruction) {
 
-                num = expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory),num);
+                    num = expandInstruction(expanded, ((SyntheticInstruction) instr).expand(usedWorkVars, usedLabels, labelFactory, variableFactory), num);
 
-            } else {
-                instr.setInstructionNumber(num);
-                num++;
-                expanded.addInstruction(instr);
+                } else {
+                    instr.setInstructionNumber(num);
+                    num++;
+                    expanded.addInstruction(instr);
+                }
+
             }
+            expandProgram = expanded;
+
+            return getExpandedProgram(degree - 1);
+
 
         }
-        expandProgram = expanded;
-
-        return getExpandedProgram(degree-1);
-
-
-    }
         return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
 
     }
+
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
-      for(String l : program.getLabels())
-        usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
+        for (String l : program.getLabels())
+            usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
 
         getExpandedProgram(degree);
         ProgramExecutorImpl runner = new ProgramExecutorImpl(runProgram);
 
-        
+
         long yResult = runner.run(inputs.toArray(new Long[0]));
         HistoryDTO hist = new HistoryDTO(runNum, degree, runner.getInputVariables(), yResult, runner.getTotalCycles());
         history.add(hist);
@@ -123,27 +167,27 @@ public class Engine {
     }
 
     public int expandInstruction(ProgramImpl p, List<Instruction> instructions, int num) {
-      for(Instruction instruction : instructions){
-          instruction.setInstructionNumber(num);
-          num++;
-          p.addInstruction(instruction);
-      }
+        for (Instruction instruction : instructions) {
+            instruction.setInstructionNumber(num);
+            num++;
+            p.addInstruction(instruction);
+        }
 
-      return num;
+        return num;
     }
 
     public List<String> getInputVariables() {
-      return programDTO.getInputVariables();
+        return programDTO.getInputVariables();
     }
 
 
-    public void resetVariablesAndLabels()
-    {
+    public void resetVariablesAndLabels() {
         labelFactory.reset();
         variableFactory.reset();
         usedLabels.clear();
         usedWorkVars.clear();
 
     }
+}
 
-    }
+

@@ -68,21 +68,23 @@ public class ConsoleUi {
         System.out.println("*********** Load program ************");
         System.out.print("Please enter full XML file path: ");
         String path = scanner.nextLine().trim();
-      /*  try {
-            engine.programLoad(path); // throws Exceptions on error
+
+        try {
+            engine.programLoad(path);
             if (engine.hasProgramLoaded()) {
                 System.out.println("Program loaded successfully.");
             } else {
                 System.out.println("Failed to load program. Please check the file and try again.");
             }
-        }catch (FileNotFoundException e) {
-            System.out.println("*** Error: File not found - " + e.getMessage() + " ***");
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: File not found - " + e.getMessage());
         } catch (IOException e) {
-            System.out.println("*** Error: Cannot read file - " + e.getMessage() + " ***");
+            System.out.println("Error: Can't read file - " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("*** Error loading program: " + e.getMessage() + " ***");
-        }*/
+            System.out.println("Error loading program: " + e.getMessage());
+        }
     }
+
 
 
 

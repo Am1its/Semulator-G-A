@@ -31,7 +31,6 @@ public class InstructionParser {
 
                 String instrName = instr.getAttribute("name");
 
-                // Variable
                 Variable variable = null;
                 NodeList varList = instr.getElementsByTagName("S-Variable");
                 if (varList.getLength() > 0) {
@@ -40,7 +39,6 @@ public class InstructionParser {
 
                 }
 
-                // Take the label
                 Label label = null;
                 NodeList labelList = instr.getElementsByTagName("S-Label");
                 if (labelList.getLength() > 0) {
