@@ -65,8 +65,6 @@ public class ProgramExecutorImpl implements ProgramExecutor {
                 currIndex = instructions.indexOf(currentInstruction);
                 if(currentInstruction==null)
                 {break;}
-                System.out.println(currentInstruction.getLabel().getLabelRepresentation());
-                if (totalCycles>=282) {break;}
             }
         } while (nextLabel != FixedLabel.EXIT);
         variableValues = context.variableState();
