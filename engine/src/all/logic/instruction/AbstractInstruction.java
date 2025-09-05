@@ -8,7 +8,7 @@ public abstract class AbstractInstruction implements Instruction {
     public  static final int INITIALIZE = 0;
     private final InstructionData instructionData;
     private final Variable variable;
-    private final Label label;
+    private final Label label ;
     private final Instruction parent;
     private int instructionNumber;
 

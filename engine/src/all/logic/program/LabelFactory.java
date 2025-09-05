@@ -12,13 +12,14 @@ public class LabelFactory {
 
     public Label nextFreeLabel(Set<Label> forbiddenLabels) {
         Label label;
-        /*do {
+        do {
             label = new LabelImpl(labelCounter);
             labelCounter++;
         } while (forbiddenLabels.contains(label) || usedLabels.contains(label));
         usedLabels.add(label);
-        return label;*/
-        return new LabelImpl(labelCounter++);
+        return label;
+
+
     }
 
     public void reset() {

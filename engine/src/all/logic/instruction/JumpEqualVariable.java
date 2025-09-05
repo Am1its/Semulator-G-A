@@ -45,6 +45,12 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());
+            // L1: z1 ← V
+            instructions.add(new Assignment(z1,getLabel(),getVariable(), this, INITIALIZE));
+        }else
+            instructions.add(new Assignment(z1,getVariable(), this, INITIALIZE));
 
         Variable z2 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z2);
@@ -59,8 +65,7 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
         usedLabels.add(label3);
 
 
-        // L1: z1 ← V
-        instructions.add(new Assignment(z1,getVariable(), this, INITIALIZE));
+
         // z2 ← V'
         instructions.add(new Assignment(z2, compareVariable, this, INITIALIZE));
 

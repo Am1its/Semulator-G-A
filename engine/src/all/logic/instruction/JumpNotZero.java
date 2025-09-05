@@ -24,6 +24,7 @@ public class JumpNotZero extends AbstractInstruction {
         long variableValue = context.getVariableValue(getVariable());
 
         if (variableValue != 0) {
+           // System.out.println("dscd" + jnzLabel.getLabelRepresentation());
             return jnzLabel;
         }
         return FixedLabel.EMPTY;

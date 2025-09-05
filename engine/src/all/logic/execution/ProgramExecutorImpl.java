@@ -52,7 +52,9 @@ public class ProgramExecutorImpl implements ProgramExecutor {
             totalCycles += currentInstruction.cycles();
             if (nextLabel == FixedLabel.EMPTY) {
                 currIndex += 1;
-                if (currIndex >= instructions.size()) break;
+                if (currIndex >= instructions.size()) {
+                    break;}
+
                     currentInstruction = instructions.get(currIndex);
             } else if (nextLabel != FixedLabel.EXIT) {
                 Label labelToFind = nextLabel;
@@ -63,13 +65,13 @@ public class ProgramExecutorImpl implements ProgramExecutor {
                 currIndex = instructions.indexOf(currentInstruction);
                 if(currentInstruction==null)
                 {break;}
+                System.out.println(currentInstruction.getLabel().getLabelRepresentation());
+                if (totalCycles>=282) {break;}
             }
         } while (nextLabel != FixedLabel.EXIT);
         variableValues = context.variableState();
         return context.getVariableValue(Variable.RESULT);
     }
-
-
 
     public int getTotalCycles() {
         return totalCycles;

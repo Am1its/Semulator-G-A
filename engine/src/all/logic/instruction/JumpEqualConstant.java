@@ -41,15 +41,20 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory){
 
         List<Instruction> instructions = new ArrayList<>();
-
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());
+            instructions.add(new Assignment(z1,getLabel(), getVariable(), this, INITIALIZE));
+
+        }else         instructions.add(new Assignment(z1, getVariable(), this, INITIALIZE));
+
+
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
 
         // z1 ← V
-        instructions.add(new Assignment(z1, getVariable(), this, INITIALIZE));
 
 
         for (int i = 0; i < constantValue; i++) {

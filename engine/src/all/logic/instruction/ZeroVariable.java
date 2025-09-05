@@ -36,14 +36,19 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
             usedLabels.add(currLabel);
         }
         */
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());}
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
 
-        instructions.add(new Decrease(getVariable(), label1, this, INITIALIZE));
-        instructions.add(new JumpNotZero(getVariable(), label1, this, INITIALIZE));
+        if(getLabel()!=FixedLabel.EMPTY) {
+            instructions.add(new Decrease(getVariable(), getLabel(), this, INITIALIZE));
+            instructions.add(new JumpNotZero(getVariable(), getLabel(), this, INITIALIZE));}
+        else
+        {  instructions.add(new Decrease(getVariable(), label1, this, INITIALIZE));
+            instructions.add(new JumpNotZero(getVariable(), label1, this, INITIALIZE));}
 
         return instructions;
-
     }
 
 

@@ -36,8 +36,14 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());
+            instructions.add(new Increase(z1, getLabel(),this, INITIALIZE));
 
-        instructions.add(new Increase(z1, this, INITIALIZE));
+        }else
+             instructions.add(new Increase(z1 ,this, INITIALIZE));
+        //instructions.add(new Increase(z1,goToLabelTarget ,this, INITIALIZE));
+
         instructions.add(new JumpNotZero(z1, goToLabelTarget, this, INITIALIZE));
         return instructions;
     }

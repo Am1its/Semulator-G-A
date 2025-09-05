@@ -17,4 +17,9 @@ public class VariableFactory {
         } while (forbidden.contains(v));
         return v;
     }
+
+    public void reset()
+    {
+        workCounter=1;
+    }
 }

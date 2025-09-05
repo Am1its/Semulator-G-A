@@ -38,10 +38,18 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
 
         List<Instruction> instructions = new ArrayList<>();
 
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());}
+
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
 
-        instructions.add(new JumpNotZero(getVariable(), label1,this, INITIALIZE)); //->L1
+        if(getLabel()!=FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());
+        instructions.add(new JumpNotZero(getVariable(),getLabel() ,label1,this, INITIALIZE));}
+        else
+            instructions.add(new JumpNotZero(getVariable(), label1,this, INITIALIZE));
+
         instructions.add(new GotoLabel(getVariable(), jumpLabel,this, INITIALIZE));
         instructions.add(new Neutral(Variable.RESULT, label1,this, INITIALIZE)); //L1
 

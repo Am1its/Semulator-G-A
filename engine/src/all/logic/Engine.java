@@ -9,6 +9,7 @@ import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
 import all.logic.instruction.SyntheticInstruction;
+import all.logic.label.LabelImpl;
 import all.logic.program.LabelFactory;
 import all.logic.program.ProgramDTO;
 import all.logic.program.ProgramImpl;
@@ -51,6 +52,8 @@ public class Engine {
              ProgramLoader loader = new ProgramLoader();
             program = loader.load(filename, res.getProgramName());
             expandProgram = program;
+           for(String l : program.getLabels())
+               usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
     }
   }
 
@@ -71,8 +74,8 @@ public class Engine {
             ProgramDTO x = new ProgramDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
             runProgram = expandProgram;
             expandProgram = program;
-            labelFactory.reset();
-            usedLabels.clear();
+          //  labelFactory.reset();
+           // usedLabels.clear();
             return x;
         }
         if(degree>0){
@@ -100,6 +103,8 @@ public class Engine {
     }
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
         labelFactory.reset();
+       // usedWorkVars.clear();
+        //variableFactory.reset();
         getExpandedProgram(degree);
         ProgramExecutorImpl runner = new ProgramExecutorImpl(runProgram);
 

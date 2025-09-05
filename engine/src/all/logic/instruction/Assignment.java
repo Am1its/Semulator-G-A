@@ -32,10 +32,20 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
     @Override
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory) {
 
+        usedWorkVars.add(assignedVariable);
+
+
         List<Instruction> instructions = new ArrayList<>();
+
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+        if(getLabel()!=FixedLabel.EMPTY)
+        {
+            usedLabels.add(getLabel());
+            instructions.add(new ZeroVariable(getVariable(),getLabel(),this,this.getInstructionNumber()));
+        }else
+            instructions.add(new ZeroVariable(getVariable(),this,this.getInstructionNumber()));
 
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
@@ -48,10 +58,10 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         Label label3 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label3);
 
-        //V <- 0
+
         // IF V' ≠ 0 GOTO L1
         // GOTO L3
-        instructions.add(new ZeroVariable(getVariable(),this,this.getInstructionNumber()));
+
         instructions.add(new JumpNotZero(assignedVariable, label1, this, INITIALIZE));
         instructions.add(new GotoLabel(getVariable(), label3, this, INITIALIZE));
 
