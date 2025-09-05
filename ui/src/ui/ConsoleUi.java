@@ -68,21 +68,20 @@ public class ConsoleUi {
         System.out.println("*********** Load program ************");
         System.out.print("Please enter full XML file path: ");
         String path = scanner.nextLine().trim();
-
-        try {
+      /*  try {
             engine.programLoad(path); // throws Exceptions on error
             if (engine.hasProgramLoaded()) {
                 System.out.println("Program loaded successfully.");
             } else {
                 System.out.println("Failed to load program. Please check the file and try again.");
             }
-        } catch (FileNotFoundException e) {
+        }catch (FileNotFoundException e) {
             System.out.println("*** Error: File not found - " + e.getMessage() + " ***");
         } catch (IOException e) {
             System.out.println("*** Error: Cannot read file - " + e.getMessage() + " ***");
         } catch (Exception e) {
             System.out.println("*** Error loading program: " + e.getMessage() + " ***");
-        }
+        }*/
     }
 
 
@@ -133,7 +132,6 @@ public class ConsoleUi {
 
         System.out.println("Program name: " + prog.getProgramName());
         System.out.println("Input variables (in order): " + String.join(", ", inputVars));
-        System.out.println("Labels (in order): " + prog.getLabels());
         System.out.println("Program instructions:");
         ProgramDTO expanded = engine.getExpandedProgram(degree);
         printInstructions(expanded.getInstructionsDTO());

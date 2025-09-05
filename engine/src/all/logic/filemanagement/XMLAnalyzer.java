@@ -34,7 +34,7 @@ public class XMLAnalyzer {
 
 
             String schemaFileName = null;
-            boolean schemaEndsWithXml = false;
+            boolean schemaEndsWithXsd = false;
 
             if (schemaPath != null && !schemaPath.isEmpty()) {
                 if (schemaPath.contains("/")) {
@@ -43,14 +43,14 @@ public class XMLAnalyzer {
                     schemaFileName = schemaPath;
                 }
 
-                schemaEndsWithXml = schemaFileName.toLowerCase().endsWith(".xsd");
+                schemaEndsWithXsd = schemaFileName.toLowerCase().endsWith(".xsd");
             }
 
-            return new XMLResult(true, programName, schemaPath, schemaFileName, schemaEndsWithXml);
+            return new XMLResult(true, programName, schemaEndsWithXsd);
 
         } catch (Exception e) {
 
-            return new XMLResult(false, null, null, null, false);
+            return new XMLResult(false, null, false);
         }
     }
 }
