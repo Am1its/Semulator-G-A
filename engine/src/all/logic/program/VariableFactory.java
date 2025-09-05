@@ -18,8 +18,4 @@ public class VariableFactory {
         return v;
     }
 
-    public void reset()
-    {
-        workCounter=1;
-    }
 }

@@ -21,7 +21,6 @@ public class LabelFactory {
 
 
     }
-
     public void reset() {
         labelCounter = 1;
         usedLabels.clear();

@@ -25,7 +25,7 @@ public class Engine {
   private ProgramImpl expandProgram;
   private ProgramImpl runProgram;
   private ProgramDTO programDTO;
-  private LabelFactory labelFactory = new LabelFactory();
+  private final LabelFactory labelFactory = new LabelFactory();
   private final VariableFactory variableFactory = new VariableFactory();
   private final Set<Variable> usedWorkVars ;
   private final Set<Label> usedLabels ;
@@ -47,14 +47,14 @@ public class Engine {
     public void programLoad(String filename) {
         XMLAnalyzer ana =  new XMLAnalyzer(filename);
         res = ana.analyze();
-         if (res.isValidXml() && res.isSchemaEndsWithXml()){
+         if (res.isValidXml() && res.isSchemaEndsWithXml()) {
              programLoaded = true;
              ProgramLoader loader = new ProgramLoader();
-            program = loader.load(filename, res.getProgramName());
-            expandProgram = program;
-           for(String l : program.getLabels())
-               usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
-    }
+             program = loader.load(filename, res.getProgramName());
+             expandProgram = program;
+             for (String l : program.getLabels())
+                 usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
+         }
   }
 
     public ProgramDTO getProgram() {
@@ -74,8 +74,6 @@ public class Engine {
             ProgramDTO x = new ProgramDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
             runProgram = expandProgram;
             expandProgram = program;
-          //  labelFactory.reset();
-           // usedLabels.clear();
             return x;
         }
         if(degree>0){
@@ -103,8 +101,6 @@ public class Engine {
     }
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
         labelFactory.reset();
-       // usedWorkVars.clear();
-        //variableFactory.reset();
         getExpandedProgram(degree);
         ProgramExecutorImpl runner = new ProgramExecutorImpl(runProgram);
 
