@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+
+<ScrollPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="313.0" prefWidth="300.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="component.instructions.InstructionsController">
+   <content>
+      <VBox prefHeight="310.0" prefWidth="298.0">
+         <children>
+            <VBox prefHeight="181.0" prefWidth="298.0">
+               <children>
+                  <TableView prefHeight="200.0" prefWidth="200.0">
+                    <columns>
+                      <TableColumn prefWidth="99.0" text="Number" />
+                      <TableColumn prefWidth="146.0" text="Type" />
+                        <TableColumn prefWidth="99.0" text="Label" />
+                        <TableColumn prefWidth="99.0" text="Command" />
+                        <TableColumn prefWidth="99.0" text="Cycles" />
+                    </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+            </VBox>
+            <VBox alignment="CENTER" prefHeight="45.0" prefWidth="298.0">
+               <children>
+                  <TextField prefHeight="25.0" prefWidth="62.0" promptText="Summary: " />
+               </children>
+            </VBox>
+            <VBox prefHeight="143.0" prefWidth="298.0">
+               <children>
+                  <TableView prefHeight="200.0" prefWidth="200.0">
+                     <columns>
+                        <TableColumn prefWidth="99.0" text="Number" />
+                        <TableColumn prefWidth="146.0" text="Type" />
+                        <TableColumn prefWidth="99.0" text="Label" />
+                        <TableColumn prefWidth="99.0" text="Command" />
+                        <TableColumn prefWidth="99.0" text="Cycles" />
+                     </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </content>
+</ScrollPane>

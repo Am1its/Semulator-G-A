@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/24.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="main.code.MainController"
+            prefWidth="665" prefHeight="600">
+
+
+        <top>
+                <fx:include source="/component/header/Header.fxml" fx:id="headerPane"/>
+        </top>
+
+        <left>
+                <fx:include source="/component/instructions/Instructions.fxml" fx:id="instructionsPane"/>
+        </left>
+
+
+        <center>
+                <VBox spacing="5">
+                        <fx:include source="/component/debug_execution/Debug_Execution.fxml" fx:id="debugPane"/>
+                        <fx:include source="/component/history/History.fxml" fx:id="historyPane"/>
+                </VBox>
+
+        </center>
+
+</BorderPane>
