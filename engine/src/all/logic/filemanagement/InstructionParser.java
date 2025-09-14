@@ -175,7 +175,7 @@ public class InstructionParser {
                         if (argValues.size() >= 1) {
                             quoteFunctionName = argValues.get(0);
 
-                            for (int j = 1; i < argValues.size(); j++) {
+                            for (int j = 1; j < argValues.size(); j++) {
                                 Variable inputVar = parseVariable(argValues.get(j));
                                 if (inputVar != null) {
                                     quoteInputs.add(inputVar);
@@ -197,7 +197,7 @@ public class InstructionParser {
                             firstFunc = argValues.get(0);
                             secondFunc = argValues.get(1);
 
-                            for (int j = 2; i < argValues.size(); j++) {
+                            for (int j = 2; j < argValues.size(); j++) {
                                 Variable inputVar = parseVariable(argValues.get(j));
                                 if (inputVar != null) {
                                     compInputs.add(inputVar);
@@ -223,7 +223,7 @@ public class InstructionParser {
                             jefFunctionName = argValues.get(1);
 
                             // כל הארגומנטים מהשלישי ואילך הם ארגומנטים לפונקציה
-                            for (int j = 2; i < argValues.size(); j++) {
+                            for (int j = 2; j < argValues.size(); j++) {
                                 Variable argVar = parseVariable(argValues.get(j));
                                 if (argVar != null) {
                                     jefArguments.add(argVar);
