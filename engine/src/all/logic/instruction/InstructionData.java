@@ -12,7 +12,11 @@ public enum InstructionData {
     CONSTANT_ASSIGMENT("CONSTANT_ASSIGNMENT",2 ),
     JUMP_ZERO("JUMP_ZERO", 2),
     JUMP_EQUAL_CONSTANT("GEC", 2),
-    JUMP_EQUAL_VARIABLE("JEV", 2);
+    JUMP_EQUAL_VARIABLE("JEV", 2),
+    COMPOSITION("COMPOSITION", 0),
+    QUOTE("QUOTE", 5),
+    JUMP_EQUAL_FUNCTION("JUMP_EQUAL_FUNCTION", 6);
+
 
 
     private final String name;

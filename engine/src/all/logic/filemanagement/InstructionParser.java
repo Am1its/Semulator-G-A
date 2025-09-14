@@ -154,18 +154,88 @@ public class InstructionParser {
                         instruction = (label != null)
                                 ? new JumpZero(variable, label, labelTarget, INITIALIZE,instructionNumber)
                                 : new JumpZero(variable, labelTarget,INITIALIZE,instructionNumber);
-
                         break;
+
                     case "JUMP_EQUAL_CONSTANT":
                         instruction = (label != null)
                                 ? new JumpEqualConstant(variable, label, labelTarget, constValue, INITIALIZE,instructionNumber)
                                 : new JumpEqualConstant(variable, labelTarget, constValue, INITIALIZE,instructionNumber);
                         break;
+
                     case "JUMP_EQUAL_VARIABLE":
                         instruction = (label != null)
                                 ? new JumpEqualVariable(variable, label, labelTarget, vari,INITIALIZE,instructionNumber)
                                 : new JumpEqualVariable(variable, labelTarget, vari, INITIALIZE,instructionNumber);
                         break;
+
+                    case "QUOTE":
+                        String quoteFunctionName = "";
+                        List<Variable> quoteInputs = new ArrayList<>();
+
+                        if (argValues.size() >= 1) {
+                            quoteFunctionName = argValues.get(0);
+
+                            for (int j = 1; i < argValues.size(); j++) {
+                                Variable inputVar = parseVariable(argValues.get(j));
+                                if (inputVar != null) {
+                                    quoteInputs.add(inputVar);
+                                }
+                            }
+                        }
+
+                        instruction = (label != null)
+                                ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber)
+                                : new Quote(variable, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber);
+                        break;
+
+                    case "COMPOSITION":
+                        String firstFunc = "";
+                        String secondFunc = "";
+                        List<Variable> compInputs = new ArrayList<>();
+
+                        if (argValues.size() >= 2) {
+                            firstFunc = argValues.get(0);
+                            secondFunc = argValues.get(1);
+
+                            for (int j = 2; i < argValues.size(); j++) {
+                                Variable inputVar = parseVariable(argValues.get(j));
+                                if (inputVar != null) {
+                                    compInputs.add(inputVar);
+                                }
+                            }
+                        }
+
+                        instruction = (label != null)
+                                ? new Composition(variable, label, firstFunc, secondFunc, compInputs, INITIALIZE, instructionNumber)
+                                : new Composition(variable, firstFunc, secondFunc, compInputs, INITIALIZE, instructionNumber);
+                        break;
+
+                    case "JUMP_EQUAL_FUNCTION":
+                        Label jefLabel = null;
+                        String jefFunctionName = "";
+                        List<Variable> jefArguments = new ArrayList<>();
+
+                        if (argValues.size() >= 2) {
+                            // הארגומנט הראשון הוא התווית לקפיצה
+                            jefLabel = parseLabel(argValues.get(0));
+
+                            // הארגומנט השני הוא שם הפונקציה
+                            jefFunctionName = argValues.get(1);
+
+                            // כל הארגומנטים מהשלישי ואילך הם ארגומנטים לפונקציה
+                            for (int j = 2; i < argValues.size(); j++) {
+                                Variable argVar = parseVariable(argValues.get(j));
+                                if (argVar != null) {
+                                    jefArguments.add(argVar);
+                                }
+                            }
+                        }
+
+                        instruction = (label != null)
+                                ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, jefArguments, INITIALIZE, instructionNumber)
+                                : new JumpEqualFunction(variable, jefLabel, jefFunctionName, jefArguments, INITIALIZE, instructionNumber);
+                        break;
+
                     default:
                         break;
                 }

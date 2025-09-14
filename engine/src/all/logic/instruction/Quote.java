@@ -1,0 +1,230 @@
+package all.logic.instruction;
+
+import all.logic.execution.Execution;
+import all.logic.label.FixedLabel;
+import all.logic.label.Label;
+import all.logic.program.LabelFactory;
+import all.logic.program.VariableFactory;
+import all.logic.variable.Variable;
+import all.logic.variable.VariableImpl;
+import all.logic.variable.VariableType;
+import all.logic.label.LabelImpl;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
+
+public class Quote extends AbstractInstruction implements SyntheticInstruction {
+
+    private final String functionName;
+    private final List<Variable> functionArguments;
+
+    public Quote(Variable variable, Label label, String functionName,
+                        List<Variable> functionArguments, Instruction parent, int instructionNumber) {
+        super(InstructionData.QUOTE, variable, label, parent, instructionNumber);
+        this.functionName = functionName;
+        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+    }
+
+    public Quote(Variable variable, String functionName,
+                        List<Variable> functionArguments, Instruction parent, int instructionNumber) {
+        super(InstructionData.QUOTE, variable, FixedLabel.EMPTY, parent, instructionNumber);
+        this.functionName = functionName;
+        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+    }
+
+    @Override
+    public Label execute(Execution context) {
+        // כאן יש לממש את הציטוט בפועל
+        return FixedLabel.EMPTY;
+    }
+
+    @Override
+    public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels,
+                                    LabelFactory labelFactory, VariableFactory variableFactory) {
+        return expandQuotedProgram(usedWorkVars, usedLabels, labelFactory, variableFactory);
+    }
+
+    /**
+     * מימוש מפורט של ציטוט התוכנית
+     */
+    private List<Instruction> expandQuotedProgram(Set<Variable> usedWorkVars, Set<Label> usedLabels,
+                                                  LabelFactory labelFactory, VariableFactory variableFactory) {
+        List<Instruction> instructions = new ArrayList<>();
+
+        // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
+        List<Instruction> quotedInstructions = loadQuotedProgram(functionName);
+        if (quotedInstructions == null || quotedInstructions.isEmpty()) {
+            // אם לא מצאנו את התוכנית - נחזיר הוראה ניטרלית
+            if (getLabel() != FixedLabel.EMPTY) {
+                usedLabels.add(getLabel());
+                instructions.add(new Neutral(getVariable(), getLabel(), this, INITIALIZE));
+            } else {
+                instructions.add(new Neutral(getVariable(), this, INITIALIZE));
+            }
+            return instructions;
+        }
+
+        // שלב 2: זיהוי משתני הקלט של Q
+        List<Variable> qInputVariables = extractInputVariables(quotedInstructions);
+
+        // שלב 3: זיהוי תוויות של Q
+        List<Label> qLabels = extractLabels(quotedInstructions);
+
+        // שלב 4: יצירת מיפויים לחילוף
+        Map<Variable, Variable> variableMapping = createVariableMapping(qInputVariables, usedWorkVars, variableFactory);
+        Map<Label, Label> labelMapping = createLabelMapping(qLabels, usedLabels, labelFactory);
+
+        // יצירת משתנה עבודה לy של Q
+        Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
+        usedWorkVars.add(qYVariable);
+        variableMapping.put(Variable.RESULT, qYVariable);
+
+        // יצירת תווית סיום Lend
+        Label endLabel = labelFactory.nextFreeLabel(usedLabels);
+        usedLabels.add(endLabel);
+        labelMapping.put(FixedLabel.EXIT, endLabel);
+
+        // שלב 5: הוספת התווית הראשונה אם נדרשת
+        if (getLabel() != FixedLabel.EMPTY) {
+            usedLabels.add(getLabel());
+            instructions.add(new Neutral(getVariable(), getLabel(), this, INITIALIZE));
+        }
+
+        // שלב 6: הוספת הוראות אתחול (zi <- xi)
+        for (int i = 0; i < Math.min(functionArguments.size(), qInputVariables.size()); i++) {
+            Variable sourceArg = functionArguments.get(i);
+            Variable targetVar = variableMapping.get(qInputVariables.get(i));
+            if (targetVar != null) {
+                instructions.add(new Assignment(targetVar, sourceArg, this, INITIALIZE));
+            }
+        }
+
+        // שלב 7: הוספת הוראות Q עם החילופים
+        for (Instruction qInstruction : quotedInstructions) {
+            Instruction mappedInstruction = mapInstruction(qInstruction, variableMapping, labelMapping);
+            if (mappedInstruction != null) {
+                instructions.add(mappedInstruction);
+            }
+        }
+
+        // שלב 8: הוראה אחרונה - V <- zy
+        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));
+
+        return instructions;
+    }
+
+    /**
+     * טעינת התוכנית המצוטטת (במימוש מלא יש לטעון מה-XML)
+     */
+    private List<Instruction> loadQuotedProgram(String programName) {
+        List<Instruction> tempInstructions = new ArrayList<>();
+        if ("successor".equals(programName)) {
+            Variable x1 = new VariableImpl(VariableType.INPUT, 1);
+            Variable result = Variable.RESULT;
+            tempInstructions.add(new Assignment(result, x1, null, 0));
+            tempInstructions.add(new Increase(result, null, 0));
+        }
+        return tempInstructions;
+    }
+
+    /**
+     * חילוץ משתני הקלט מהתוכנית
+     */
+    private List<Variable> extractInputVariables(List<Instruction> instructions) {
+        List<Variable> inputVars = new ArrayList<>();
+        inputVars.add(new VariableImpl(VariableType.INPUT, 1));
+        return inputVars;
+    }
+
+    /**
+     * חילוץ התוויות מהתוכנית
+     */
+
+    private List<Label> extractLabels(List<Instruction> instructions) {
+        List<Label> labels = new ArrayList<>();
+        for (Instruction instr : instructions) {
+            if (instr.getLabel() != null && instr.getLabel() != FixedLabel.EMPTY) {
+                if (!labels.contains(instr.getLabel())) {
+                    labels.add(instr.getLabel());
+                }
+            }
+        }
+        return labels;
+    }
+
+        /**
+         * יצירת מיפוי משתנים
+         */
+    private Map<Variable, Variable> createVariableMapping(List<Variable> qInputVars,
+                                                          Set<Variable> usedWorkVars,
+                                                          VariableFactory variableFactory) {
+        Map<Variable, Variable> mapping = new HashMap<>();
+
+        for (Variable qVar : qInputVars) {
+            Variable newVar = variableFactory.nextFreeWorkVariable(usedWorkVars);
+            usedWorkVars.add(newVar);
+            mapping.put(qVar, newVar);
+        }
+
+        return mapping;
+    }
+
+    /**
+     * יצירת מיפוי תוויות
+     */
+    private Map<Label, Label> createLabelMapping(List<Label> qLabels,
+                                                 Set<Label> usedLabels,
+                                                 LabelFactory labelFactory) {
+        Map<Label, Label> mapping = new HashMap<>();
+
+        for (Label qLabel : qLabels) {
+            Label newLabel = labelFactory.nextFreeLabel(usedLabels);
+            usedLabels.add(newLabel);
+            mapping.put(qLabel, newLabel);
+        }
+
+        return mapping;
+    }
+
+    /**
+     * מיפוי הוראה עם החלפת משתנים ותוויות
+     */
+
+    private Instruction mapInstruction(Instruction original,
+                                       Map<Variable, Variable> variableMapping,
+                                       Map<Label, Label> labelMapping) {
+        return original; // מימוש זמני
+    }
+
+        @Override
+    public int getDegree() {
+        return 2; // או לפי המורכבות של התוכנית המצוטטת
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(getVariable().getRepresentation()).append(" ← (");
+        sb.append(functionName);
+        if (!functionArguments.isEmpty()) {
+            sb.append(",");
+            for (int i = 0; i < functionArguments.size(); i++) {
+                if (i > 0) sb.append(",");
+                sb.append(functionArguments.get(i).getRepresentation());
+            }
+        }
+        sb.append(")");
+        return sb.toString();
+    }
+
+    // Getters
+    public String getFunctionName() {
+        return functionName;
+    }
+
+    public List<Variable> getFunctionArguments() {
+        return new ArrayList<>(functionArguments);
+    }
+}
