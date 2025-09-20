@@ -26,7 +26,7 @@ public class HeaderController {
     // Event handlers (callbacks to AppController)
     private Consumer<String> onLoadFileAction;
     private Consumer<Integer> onExpandAction;
-    private Runnable onCollapseAction;
+    private Consumer<Integer> onCollapseAction;
 
     // State
     private boolean programLoaded = false;
@@ -45,8 +45,15 @@ public class HeaderController {
     /**
      * Setup initial control states
      */
+    /**
+     * Setup initial control states
+     */
     private void setupControls() {
-        // Setup expand/collapse combo boxes
+        // Setup expand/collapse combo boxes עם promptText קבוע
+        setupComboBoxWithPersistentPrompt(expand, "Expand");
+        setupComboBoxWithPersistentPrompt(collapse, "Collapse");
+
+        // הוסף items ראשוניים
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
 
@@ -55,68 +62,46 @@ public class HeaderController {
         highlight.setValue("None");
 
         currFile.setEditable(true);
-        // Initialize current file display
-        //currFile.setEditable(false);
-        //currFile.setPromptText("No file loaded");
+        currFile.setPromptText("Currently Loaded File path");
 
         // Initialize degree display
-        //currDegree.setText("0/0");
+        currDegree.setText("0/0");
     }
+
 
     /**
      * Setup event handlers for controls
      */
-    private void setupEventHandlers() throws Exception {
-     /*   loadFile.setOnAction(event -> {
-            String path = currFile.getText() == null ? "" : currFile.getText().trim();
-            if (path.isEmpty()) {
-                //showError("נא להזין נתיב קובץ");
-                return;
-            }
+    /**
+     * Setup event handlers for controls
+     */
+    private void setupEventHandlers() {
 
-            // בדיקת קובץ קיים (אופציונלי אבל מומלץ)
-            java.io.File f = new java.io.File(path);
-            if (!f.exists()) {
-                // showError("קובץ לא נמצא:\n" + f.getAbsolutePath());
-                return;
-            }
-
-            try {
-                // טוען את התוכנית
-                engine.programLoad(path);
-                // מילוי הקומבו מ-0 עד המקסימום – בלי כפילויות
-                int max = engine.getMaxDegree();
-                java.util.List<Integer> vals = java.util.stream.IntStream
-                        .rangeClosed(0, max).boxed().toList();
-                expand.getItems().setAll(vals);   // setAll מוחק קודמים ומכניס חדשים
-
-                // אם צריך גם collapse:
-                // collapse.getItems().setAll(vals);
-
-                // אם אתה צריך את האובייקט החוזר:
-                // var program = engine.getProgram();
-
-            } catch (Exception e) {
-               // showError("שגיאה בטעינת הקובץ:\n" + e.getMessage());
-            }
+        // <<<< זה החלק החשוב - אזנה לשינויים בזמן אמת >>>>
+        // Real-time validation as user types
+        currFile.textProperty().addListener((observable, oldValue, newValue) -> {
+            validateFilePath(newValue);
         });
-*/
 
-        // Load File button
+        // Load file when user presses Enter in TextField
+        currFile.setOnAction(event -> handleLoadFile());
+
+        // Load File button action
         loadFile.setOnAction(event -> handleLoadFile());
 
         // Expand selection
         expand.setOnAction(event -> {
             Integer selectedDegree = expand.getValue();
             if (selectedDegree != null && onExpandAction != null) {
-                onExpandAction.accept(selectedDegree);
+              onExpandAction.accept(selectedDegree);
             }
         });
 
-        // Collapse action (expand to degree 0)
+        // Collapse action
         collapse.setOnAction(event -> {
-            if (onCollapseAction != null) {
-                onCollapseAction.run();
+            Integer selectedDegree = collapse.getValue();
+            if (selectedDegree != null && onCollapseAction != null) {
+                onCollapseAction.accept(selectedDegree);
             }
         });
 
@@ -125,10 +110,44 @@ public class HeaderController {
     }
 
     /**
+     * Validate file path in real-time as user types
+     */
+    private void validateFilePath(String path) {
+        if (path == null || path.trim().isEmpty()) {
+            // Reset style for empty field
+            currFile.setStyle("");
+            return;
+        }
+
+        path = path.trim();
+        File file = new File(path);
+
+        if (file.exists()) {
+            if (file.isFile()) {
+                // Valid file - green border
+                currFile.setStyle("-fx-border-color: green; -fx-border-width: 2px;");
+            } else {
+                // Directory - orange border
+                currFile.setStyle("-fx-border-color: orange; -fx-border-width: 2px;");
+            }
+        } else {
+            // File doesn't exist - red border
+            currFile.setStyle("-fx-border-color: red; -fx-border-width: 2px;");
+        }
+    }
+
+    /**
      * Handle Load File button click
      */
     @FXML
     private void handleLoadFile() {
+        String path = currFile.getText();
+        File file = new File(path);
+        onLoadFileAction.accept(file.getAbsolutePath());
+
+
+
+        /*
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select S-Program XML File");
         fileChooser.getExtensionFilters().add(
@@ -145,6 +164,10 @@ public class HeaderController {
         } catch (Exception e) {
             System.err.println("Error opening file chooser: " + e.getMessage());
         }
+*/
+        //File file = new File(path);
+        //onLoadFileAction.accept(file.getAbsolutePath());
+        //setOnLoadFile(onLoadFileAction);
     }
 
     /**
@@ -161,10 +184,12 @@ public class HeaderController {
      */
     private void updateUIState() {
         // Enable/disable controls based on program loaded state
+
         expand.setDisable(!programLoaded);
         collapse.setDisable(!programLoaded);
         selector.setDisable(!programLoaded);
         highlight.setDisable(!programLoaded);
+
 
         // Update degree display
         currDegree.setText(currentDegree + "/" + maxDegree);
@@ -189,7 +214,7 @@ public class HeaderController {
     /**
      * Set callback for collapse action
      */
-    public void setOnCollapse(Runnable action) {
+    public void setOnCollapse(Consumer<Integer> action) {
         this.onCollapseAction = action;
     }
 
@@ -199,6 +224,7 @@ public class HeaderController {
     public void setProgramLoaded(String programName, String filePath, int maxDegree) {
         this.programLoaded = true;
         this.maxDegree = maxDegree;
+
         this.currentDegree = 0;
 
         // Update file path display
@@ -210,7 +236,11 @@ public class HeaderController {
         for (int i = 0; i <= maxDegree; i++) {
             expand.getItems().add(i);
         }
-        expand.setValue(0);
+        collapse.getItems().clear();
+        for (int i = 0; i < currentDegree; i++) {
+            collapse.getItems().add(i);
+        }
+
 
         updateUIState();
     }
@@ -220,6 +250,10 @@ public class HeaderController {
      */
     public void setCurrentDegree(int degree) {
         this.currentDegree = degree;
+        collapse.getItems().clear();
+        for (int i = 0; i < currentDegree; i++) {
+            collapse.getItems().add(i);
+        }
         updateUIState();
     }
 
@@ -249,6 +283,39 @@ public class HeaderController {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    /**
+     * Setup ComboBox to always show prompt text even after selection
+     */
+    private void setupComboBoxWithPersistentPrompt(ComboBox<Integer> comboBox, String promptText) {
+        comboBox.setPromptText(promptText);
+
+        // יוצר ButtonCell שתמיד מציג את ה-promptText
+        comboBox.setButtonCell(new ListCell<Integer>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                // תמיד תציג את ה-promptText, לא משנה מה נבחר
+                setText(promptText);
+                setStyle("-fx-text-fill: -fx-text-inner-color;"); // צבע רגיל (לא אפור כמו placeholder)
+            }
+        });
+
+        // הגדרת CellFactory רגילה לרשימה הנפתחת
+        comboBox.setCellFactory(listView -> new ListCell<Integer>() {
+            @Override
+            protected void updateItem(Integer item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.toString());
+                }
+            }
+        });
+    }
+
+
 
     // ==================== GETTERS ====================
 

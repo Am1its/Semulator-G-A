@@ -64,7 +64,7 @@ public class AppController implements Initializable {
         if (headerPaneController != null) {
             headerPaneController.setOnLoadFile(this::loadFile);
             headerPaneController.setOnExpand(this::expandProgram);
-            headerPaneController.setOnCollapse(this::collapseProgram);
+            headerPaneController.setOnCollapse(this::expandProgram);
         }
 
         // Debug/Execution Controller Events
@@ -95,6 +95,7 @@ public class AppController implements Initializable {
      */
     private void loadFile(String filePath) {
         try {
+
             System.out.println("Loading file: " + filePath);
 
             // Use Engine to load the program
@@ -141,7 +142,7 @@ public class AppController implements Initializable {
      * Open file chooser and load selected XML file
      */
     public void chooseAndLoadFile() {
-        FileChooser fileChooser = new FileChooser();
+       /* FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Select S-Program XML File");
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("XML Files", "*.xml")
@@ -158,7 +159,10 @@ public class AppController implements Initializable {
         File selectedFile = fileChooser.showOpenDialog(stage);
         if (selectedFile != null) {
             loadFile(selectedFile.getAbsolutePath());
-        }
+        }*/
+        //loadFile();
+
+
     }
 
     // ==================== PROGRAM OPERATIONS ====================
@@ -201,9 +205,7 @@ public class AppController implements Initializable {
     /**
      * Collapse program (expand to degree 0)
      */
-    private void collapseProgram() {
-        expandProgram(0);
-    }
+
 
     // ==================== EXECUTION OPERATIONS ====================
 
@@ -338,20 +340,20 @@ public class AppController implements Initializable {
      * Show information dialog
      */
     private void showInfo(String title, String message) {
-        Platform.runLater(() -> {
+    /*    Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle(title);
             alert.setHeaderText(null);
             alert.setContentText(message);
             alert.showAndWait();
-        });
+        });*/
     }
 
     /**
      * Show error dialog
      */
     private void showError(String title, String message) {
-        Platform.runLater(() -> {
+     /*   Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle(title);
             alert.setHeaderText(null);
@@ -359,7 +361,7 @@ public class AppController implements Initializable {
             alert.showAndWait();
         });
         System.err.println("ERROR - " + title + ": " + message);
-    }
+    */}
 
     // ==================== GETTERS ====================
 
