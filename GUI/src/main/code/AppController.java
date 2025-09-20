@@ -65,6 +65,8 @@ public class AppController implements Initializable {
             headerPaneController.setOnLoadFile(this::loadFile);
             headerPaneController.setOnExpand(this::expandProgram);
             headerPaneController.setOnCollapse(this::expandProgram);
+            headerPaneController.setOnHighlight(this::handleHighlighting);
+
         }
 
         // Debug/Execution Controller Events
@@ -136,34 +138,10 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
+        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
     }
 
-    /**
-     * Open file chooser and load selected XML file
-     */
-    public void chooseAndLoadFile() {
-       /* FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select S-Program XML File");
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("XML Files", "*.xml")
-        );
 
-        // Try to get current stage
-        Stage stage = null;
-        try {
-            stage = (Stage) headerPaneController.getLoadFileButton().getScene().getWindow();
-        } catch (Exception e) {
-            // Fallback - create new stage reference
-        }
-
-        File selectedFile = fileChooser.showOpenDialog(stage);
-        if (selectedFile != null) {
-            loadFile(selectedFile.getAbsolutePath());
-        }*/
-        //loadFile();
-
-
-    }
 
     // ==================== PROGRAM OPERATIONS ====================
 
@@ -171,6 +149,7 @@ public class AppController implements Initializable {
      * Expand program to specified degree
      */
     private void expandProgram(int degree) {
+
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
@@ -200,11 +179,18 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
+        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
     }
 
     /**
-     * Collapse program (expand to degree 0)
+     * Handle highlighting selection from header
      */
+    private void handleHighlighting(String option) {
+        if (instructionsPaneController != null) {
+            instructionsPaneController.highlightByType(option);
+        }
+    }
+
 
 
     // ==================== EXECUTION OPERATIONS ====================

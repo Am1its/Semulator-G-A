@@ -1,12 +1,16 @@
 package component.header;
 
 import all.logic.Engine;
+import all.logic.variable.Variable;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import java.io.File;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+
 
 /**
  * Controller for Header component
@@ -59,8 +63,8 @@ public class HeaderController {
         collapse.getItems().addAll(0, 1, 2, 3);
 
         // Setup highlight options
-        highlight.getItems().addAll("None", "Synthetic", "Basic", "All");
-        highlight.setValue("None");
+        //highlight.getItems().addAll("None", "Synthetic", "Basic", "All");
+        //highlight.setValue("None");
 
         currFile.setEditable(true);
         currFile.setPromptText("Currently Loaded File path");
@@ -233,7 +237,6 @@ public class HeaderController {
     public void setProgramLoaded(String programName, String filePath, int maxDegree) {
         this.programLoaded = true;
         this.maxDegree = maxDegree;
-
         this.currentDegree = 0;
 
         // Update file path display
@@ -251,9 +254,23 @@ public class HeaderController {
         }
 
 
+
+
+
         updateUIState();
     }
 
+     public void setHighlight(List<String> UsedLabels , List<String> UsedVariables) {
+         highlight.getItems().clear();
+         for (String label : UsedLabels) {
+             highlight.getItems().add(label);
+         }
+
+         for (String variable : UsedVariables) {
+             System.out.println(variable);
+             highlight.getItems().add(variable);
+         }
+     }
     /**
      * Set current degree display
      */

@@ -30,6 +30,9 @@ public class Engine {
     private final LabelFactory labelFactory = new LabelFactory();
     private final VariableFactory variableFactory = new VariableFactory();
     private final Set<Variable> usedWorkVars;
+    private final List<String> UsedVariables;
+    private final List<String> LabelsinWork;
+    private Map<Variable, Long> endValues;
     private final Set<Label> usedLabels;
     private final List<HistoryDTO> history;
 
@@ -38,6 +41,9 @@ public class Engine {
         runNum = 1;
         usedWorkVars = new HashSet<>();
         usedLabels = new HashSet<>();
+        UsedVariables = new ArrayList<>();
+        LabelsinWork = new ArrayList<>();
+        endValues = new HashMap<>();
     }
 
 
@@ -94,8 +100,9 @@ public class Engine {
             usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
         }
 
-        this.programLoaded = true;
 
+
+        this.programLoaded = true;
         System.out.println("Program '" + res.getProgramName() + "' loaded successfully. Inputs: " + this.program.getInputVariables().size() + ", Instructions: " + this.program.getInstructions().size());
     }
 
@@ -156,7 +163,7 @@ public class Engine {
         HistoryDTO hist = new HistoryDTO(runNum, degree, runner.getInputVariables(), yResult, runner.getTotalCycles());
         history.add(hist);
         runNum++;
-        Map<Variable, Long> endValues;
+
         endValues = runner.getVariableValues();
         return endValues;
     }
@@ -182,12 +189,40 @@ public class Engine {
 
 
     public void resetVariablesAndLabels() {
+        UsedVariables.clear();
+        LabelsinWork.clear();
+        for(Variable var :usedWorkVars)
+            UsedVariables.add(var.getRepresentation());
+        for(Label label :usedLabels)
+            LabelsinWork.add(label.getLabelRepresentation());
         labelFactory.reset();
         variableFactory.reset();
         usedLabels.clear();
         usedWorkVars.clear();
-
     }
+
+    public List<String> getUsedLabels() {
+        if(LabelsinWork.isEmpty())
+            return programDTO.getLabels();
+        List<String> temp = new ArrayList<>();
+        for(String label:LabelsinWork)
+            temp.add(label);
+        LabelsinWork.clear();
+        return temp;
+    }
+
+    public List<String> getUsedWorkVars() {
+        if(LabelsinWork.isEmpty()) {
+            for(Variable var : endValues.keySet())
+                UsedVariables.add(var.getRepresentation());
+        }
+        List<String> temp = new ArrayList<>();
+        for(String var:UsedVariables)
+            temp.add(var);
+        UsedVariables.clear();
+        return temp;
+    }
+
 }
 
 

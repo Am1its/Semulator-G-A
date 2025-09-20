@@ -262,6 +262,7 @@ public class InstructionParser {
         } else if (text.startsWith("y")) {
             return new VariableImpl(VariableType.RESULT, 0);
         }
+
         return null;
     }
 

@@ -55,7 +55,7 @@ public class InstructionsController {
         if (numberColumn == null) {
             // Create columns if not injected from FXML
             createTableColumns();
-            setupRowHighlighting();
+           // setupRowHighlighting();
         }
 
         // Configure column cell value factories
@@ -182,7 +182,7 @@ public class InstructionsController {
         }
     }
 
-    private void setupRowHighlighting() {
+  /*  private void setupRowHighlighting() {
         instructionTable.setRowFactory(tv -> new TableRow<InstructionDTO>() {
             @Override
             protected void updateItem(InstructionDTO item, boolean empty) {
@@ -191,41 +191,14 @@ public class InstructionsController {
                 if (empty || item == null) {
                     setStyle("");
                 } else if (shouldHighlightInstruction(item)) {
-                    // הדגש בצבע צהוב עם טקסט מודגש
-                    setStyle("-fx-background-color: #ffeb3b; -fx-font-weight: bold;");
+                    setStyle("-fx-background-color: #3b73ff; -fx-font-weight: bold;");
                 } else {
                     setStyle("");
                 }
             }
-        });
-    }
+                    });
+    }}}*/
 
-    /**
-     * Check if instruction should be highlighted based on current selection
-     */
-    private boolean shouldHighlightInstruction(InstructionDTO instruction) {
-        if ("None".equals(selectedHighlightOption) || currentHighlightTarget == null) {
-            return false;
-        }
-
-        switch (selectedHighlightOption) {
-            case "Synthetic":
-                // הדגש רק הוראות סינתטיות
-                return "synthetic".equalsIgnoreCase(instruction.getType().toString());
-
-            case "Basic":
-                // הדגש רק הוראות בסיסיות
-                return "basic".equalsIgnoreCase(instruction.getType().toString());
-
-            case "All":
-                // הדגש הכל - זה לא באמת שימושי, אבל לשלמות
-                return true;
-
-            default:
-                // אם זה לא אחת מהאופציות הקבועות, זה כנראה תווית או משתנה ספציפי
-                return highlightByLabelOrVariable(instruction, currentHighlightTarget);
-        }
-    }
 
     /**
      * Check if instruction contains the specified label or variable
