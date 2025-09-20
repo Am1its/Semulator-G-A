@@ -21,7 +21,8 @@ public class HeaderController {
     @FXML private ComboBox<String> highlight;
     @FXML private Label currDegree;
     @FXML private TextField currFile;
-    private Engine engine = new Engine();
+    private Consumer<String> onHighlightAction;
+
 
     // Event handlers (callbacks to AppController)
     private Consumer<String> onLoadFileAction;
@@ -107,6 +108,14 @@ public class HeaderController {
 
         // Program selector
         selector.setOnAction(event -> handleProgramSelector());
+
+        // Highlight selection
+        highlight.setOnAction(event -> {
+            String selectedOption = highlight.getValue();
+            if (selectedOption != null && onHighlightAction != null) {
+                onHighlightAction.accept(selectedOption);
+            }
+        });
     }
 
     /**
@@ -313,6 +322,10 @@ public class HeaderController {
                 }
             }
         });
+    }
+
+    public void setOnHighlight(Consumer<String> action) {
+        this.onHighlightAction = action;
     }
 
 

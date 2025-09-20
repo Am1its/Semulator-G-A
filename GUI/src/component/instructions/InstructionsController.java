@@ -19,6 +19,10 @@ public class InstructionsController {
     @FXML private TableView<HistoryDTO> historyTable;
     @FXML private TextField summary;
 
+    // Highlight options
+    private String selectedHighlightOption = "None";
+    private String currentHighlightTarget = null;
+
     // Table columns for instructions
     @FXML private TableColumn<InstructionDTO, Integer> numberColumn;
     @FXML private TableColumn<InstructionDTO, Character> typeColumn;
@@ -51,6 +55,7 @@ public class InstructionsController {
         if (numberColumn == null) {
             // Create columns if not injected from FXML
             createTableColumns();
+            setupRowHighlighting();
         }
 
         // Configure column cell value factories
@@ -111,7 +116,7 @@ public class InstructionsController {
     private void setupHistoryTable() {
         if (historyTable != null) {
             /*// Create columns for history table
-             TableColumn<HistoryDTO, Integer> runColumn = new TableColumn<>("Run #");
+            TableColumn<HistoryDTO, Integer> runColumn = new TableColumn<>("Run #");
             TableColumn<HistoryDTO, Integer> degreeColumn = new TableColumn<>("Degree");
             TableColumn<HistoryDTO, String> inputsColumn = new TableColumn<>("Inputs");
             TableColumn<HistoryDTO, Long> resultColumn = new TableColumn<>("Result");
@@ -177,6 +182,77 @@ public class InstructionsController {
         }
     }
 
+    private void setupRowHighlighting() {
+        instructionTable.setRowFactory(tv -> new TableRow<InstructionDTO>() {
+            @Override
+            protected void updateItem(InstructionDTO item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                    setStyle("");
+                } else if (shouldHighlightInstruction(item)) {
+                    // הדגש בצבע צהוב עם טקסט מודגש
+                    setStyle("-fx-background-color: #ffeb3b; -fx-font-weight: bold;");
+                } else {
+                    setStyle("");
+                }
+            }
+        });
+    }
+
+    /**
+     * Check if instruction should be highlighted based on current selection
+     */
+    private boolean shouldHighlightInstruction(InstructionDTO instruction) {
+        if ("None".equals(selectedHighlightOption) || currentHighlightTarget == null) {
+            return false;
+        }
+
+        switch (selectedHighlightOption) {
+            case "Synthetic":
+                // הדגש רק הוראות סינתטיות
+                return "synthetic".equalsIgnoreCase(instruction.getType().toString());
+
+            case "Basic":
+                // הדגש רק הוראות בסיסיות
+                return "basic".equalsIgnoreCase(instruction.getType().toString());
+
+            case "All":
+                // הדגש הכל - זה לא באמת שימושי, אבל לשלמות
+                return true;
+
+            default:
+                // אם זה לא אחת מהאופציות הקבועות, זה כנראה תווית או משתנה ספציפי
+                return highlightByLabelOrVariable(instruction, currentHighlightTarget);
+        }
+    }
+
+    /**
+     * Check if instruction contains the specified label or variable
+     */
+    private boolean highlightByLabelOrVariable(InstructionDTO instruction, String target) {
+        if (target == null || target.trim().isEmpty()) {
+            return false;
+        }
+
+        target = target.trim();
+
+        // בדיקת תווית
+        if (instruction.getLabel() != null &&
+                target.equals(instruction.getLabel().getLabelRepresentation())) {
+            return true;
+        }
+
+        // בדיקת משתנים בפקודה
+        String command = instruction.getCommand();
+        if (command != null && command.contains(target)) {
+            // בדיקה מדויקת יותר - מחפש את המשתנה כמילה שלמה
+            return command.matches(".*\\b" + target + "\\b.*");
+        }
+
+        return false;
+    }
+
     // ==================== PUBLIC INTERFACE ====================
 
     /**
@@ -238,12 +314,7 @@ public class InstructionsController {
         }
     }
 
-    /**
-     * Clear all highlighting
-     */
-    public void clearHighlight() {
-        instructionTable.getSelectionModel().clearSelection();
-    }
+
 
     // ==================== GETTERS ====================
 
@@ -253,5 +324,53 @@ public class InstructionsController {
 
     public int getInstructionCount() {
         return instructionData.size();
+    }
+
+    // ==================== HIGHLIGHTING METHODS ====================
+
+    /**
+     * Set highlighting option and target
+     */
+    public void setHighlighting(String option, String target) {
+        this.selectedHighlightOption = option;
+        this.currentHighlightTarget = target;
+        refreshHighlighting();
+    }
+
+    /**
+     * Highlight instructions by type (Synthetic, Basic, All, None)
+     */
+    public void highlightByType(String type) {
+        setHighlighting(type, null);
+    }
+
+    /**
+     * Highlight instructions that use specific label
+     */
+    public void highlightByLabel(String label) {
+        setHighlighting("Label", label);
+    }
+
+    /**
+     * Highlight instructions that use specific variable
+     */
+    public void highlightByVariable(String variable) {
+        setHighlighting("Variable", variable);
+    }
+
+    /**
+     * Clear all highlighting
+     */
+    public void clearHighlighting() {
+        setHighlighting("None", null);
+    }
+
+    /**
+     * Refresh highlighting display
+     */
+    private void refreshHighlighting() {
+        if (instructionTable != null) {
+            instructionTable.refresh();
+        }
     }
 }
