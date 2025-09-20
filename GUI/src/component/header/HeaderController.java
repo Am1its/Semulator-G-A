@@ -11,12 +11,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-
 /**
  * Controller for Header component
- * Manages file loading, program selection, and expansion controls
+ * Manages file loading, program expansion/collapse, and highlighting controls
  */
 public class HeaderController {
+
+    // ==================== FXML COMPONENTS ====================
 
     @FXML private Button loadFile;
     @FXML private Button selector;
@@ -25,47 +26,43 @@ public class HeaderController {
     @FXML private ComboBox<String> highlight;
     @FXML private Label currDegree;
     @FXML private TextField currFile;
-    private Consumer<String> onHighlightAction;
 
+    // ==================== CALLBACK HANDLERS ====================
 
-    // Event handlers (callbacks to AppController)
     private Consumer<String> onLoadFileAction;
     private Consumer<Integer> onExpandAction;
     private Consumer<Integer> onCollapseAction;
+    private Consumer<String> onHighlightAction;
 
-    // State
+    // ==================== STATE VARIABLES ====================
+
     private boolean programLoaded = false;
     private int maxDegree = 0;
     private int currentDegree = 0;
+    private String currentSelectedHighlight = null; // Preserve selection during updates
+
+    // ==================== INITIALIZATION ====================
 
     @FXML
     public void initialize() throws Exception {
-
         setupControls();
         setupEventHandlers();
         updateUIState();
-
     }
 
     /**
-     * Setup initial control states
-     */
-    /**
-     * Setup initial control states
+     * Setup initial control states and properties
      */
     private void setupControls() {
-        // Setup expand/collapse combo boxes עם promptText קבוע
+        // Setup expand/collapse combo boxes with persistent prompt text
         setupComboBoxWithPersistentPrompt(expand, "Expand");
         setupComboBoxWithPersistentPrompt(collapse, "Collapse");
 
-        // הוסף items ראשוניים
+        // Add initial items for expand/collapse
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
 
-        // Setup highlight options
-        //highlight.getItems().addAll("None", "Synthetic", "Basic", "All");
-        //highlight.setValue("None");
-
+        // Setup file path field
         currFile.setEditable(true);
         currFile.setPromptText("Currently Loaded File path");
 
@@ -73,17 +70,11 @@ public class HeaderController {
         currDegree.setText("0/0");
     }
 
-
     /**
-     * Setup event handlers for controls
-     */
-    /**
-     * Setup event handlers for controls
+     * Setup event handlers for all controls
      */
     private void setupEventHandlers() {
-
-        // <<<< זה החלק החשוב - אזנה לשינויים בזמן אמת >>>>
-        // Real-time validation as user types
+        // Real-time file path validation as user types
         currFile.textProperty().addListener((observable, oldValue, newValue) -> {
             validateFilePath(newValue);
         });
@@ -94,15 +85,15 @@ public class HeaderController {
         // Load File button action
         loadFile.setOnAction(event -> handleLoadFile());
 
-        // Expand selection
+        // Expand selection handler
         expand.setOnAction(event -> {
             Integer selectedDegree = expand.getValue();
             if (selectedDegree != null && onExpandAction != null) {
-              onExpandAction.accept(selectedDegree);
+                onExpandAction.accept(selectedDegree);
             }
         });
 
-        // Collapse action
+        // Collapse action handler
         collapse.setOnAction(event -> {
             Integer selectedDegree = collapse.getValue();
             if (selectedDegree != null && onCollapseAction != null) {
@@ -110,10 +101,10 @@ public class HeaderController {
             }
         });
 
-        // Program selector
+        // Program selector handler (future implementation)
         selector.setOnAction(event -> handleProgramSelector());
 
-        // Highlight selection
+        // Highlight selection handler
         highlight.setOnAction(event -> {
             String selectedOption = highlight.getValue();
             if (selectedOption != null && onHighlightAction != null) {
@@ -122,13 +113,14 @@ public class HeaderController {
         });
     }
 
+    // ==================== FILE OPERATIONS ====================
+
     /**
-     * Validate file path in real-time as user types
+     * Validate file path in real-time with visual feedback
      */
     private void validateFilePath(String path) {
         if (path == null || path.trim().isEmpty()) {
-            // Reset style for empty field
-            currFile.setStyle("");
+            currFile.setStyle(""); // Reset style for empty field
             return;
         }
 
@@ -155,60 +147,129 @@ public class HeaderController {
     @FXML
     private void handleLoadFile() {
         String path = currFile.getText();
-        File file = new File(path);
-        onLoadFileAction.accept(file.getAbsolutePath());
-
-
-
-        /*
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select S-Program XML File");
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("XML Files", "*.xml")
-        );
-
-        try {
-            Stage stage = (Stage) loadFile.getScene().getWindow();
-            File selectedFile = fileChooser.showOpenDialog(stage);
-
-            if (selectedFile != null && onLoadFileAction != null) {
-                onLoadFileAction.accept(selectedFile.getAbsolutePath());
-            }
-        } catch (Exception e) {
-            System.err.println("Error opening file chooser: " + e.getMessage());
+        if (path != null && !path.trim().isEmpty() && onLoadFileAction != null) {
+            File file = new File(path.trim());
+            onLoadFileAction.accept(file.getAbsolutePath());
         }
-*/
-        //File file = new File(path);
-        //onLoadFileAction.accept(file.getAbsolutePath());
-        //setOnLoadFile(onLoadFileAction);
     }
 
     /**
-     * Handle Program Selector button click
+     * Handle Program Selector button click (future implementation)
      */
     @FXML
     private void handleProgramSelector() {
-        // TODO: Implement program/function selector
+        // TODO: Implement program/function selector functionality
         showAlert("Program Selector", "Program selector functionality not yet implemented");
     }
+
+    // ==================== UI STATE MANAGEMENT ====================
 
     /**
      * Update UI state based on program loaded status
      */
     private void updateUIState() {
         // Enable/disable controls based on program loaded state
-
         expand.setDisable(!programLoaded);
         collapse.setDisable(!programLoaded);
         selector.setDisable(!programLoaded);
         highlight.setDisable(!programLoaded);
 
-
         // Update degree display
         currDegree.setText(currentDegree + "/" + maxDegree);
     }
 
+    /**
+     * Set current degree display without affecting other UI elements
+     */
+    public void setCurrentDegree(int degree) {
+        this.currentDegree = degree;
+
+        // Update collapse items only
+        collapse.getItems().clear();
+        for (int i = 0; i < currentDegree; i++) {
+            collapse.getItems().add(i);
+        }
+
+        // Update degree display only - don't call updateUIState() to preserve highlighting
+        currDegree.setText(currentDegree + "/" + maxDegree);
+    }
+
     // ==================== PUBLIC INTERFACE ====================
+
+    /**
+     * Update display when program is successfully loaded
+     */
+    public void setProgramLoaded(String programName, String filePath, int maxDegree) {
+        this.programLoaded = true;
+        this.maxDegree = maxDegree;
+        this.currentDegree = 0;
+
+        // Update file path display
+        currFile.setText(filePath);
+        currFile.setTooltip(new Tooltip("Program: " + programName + "\nFile: " + filePath));
+
+        // Update expand combo box with max degree range
+        expand.getItems().clear();
+        for (int i = 0; i <= maxDegree; i++) {
+            expand.getItems().add(i);
+        }
+
+        // Clear collapse items (no current degree yet)
+        collapse.getItems().clear();
+
+        updateUIState();
+    }
+
+    /**
+     * Update highlight ComboBox with labels and variables, preserving current selection
+     */
+    public void setHighlight(List<String> usedLabels, List<String> usedVariables) {
+        // Preserve current selection
+        currentSelectedHighlight = highlight.getValue();
+
+        // Clear and rebuild highlight options
+        highlight.getItems().clear();
+        highlight.getItems().add("None");
+
+        // Add labels with prefix
+        for (String label : usedLabels) {
+            if (label != null && !label.trim().isEmpty()) {
+                highlight.getItems().add("Label: " + label);
+            }
+        }
+
+        // Add variables with prefix
+        for (String variable : usedVariables) {
+            if (variable != null && !variable.trim().isEmpty()) {
+                highlight.getItems().add("Var: " + variable);
+            }
+        }
+
+        // Try to restore previous selection, otherwise set to "None"
+        if (currentSelectedHighlight != null &&
+                highlight.getItems().contains(currentSelectedHighlight)) {
+            highlight.setValue(currentSelectedHighlight);
+        } else {
+            highlight.setValue("None");
+        }
+
+        System.out.println("Updated highlight ComboBox: " + usedLabels.size() +
+                " labels, " + usedVariables.size() + " variables");
+    }
+
+    /**
+     * Set program loaded state (for clearing/resetting)
+     */
+    public void setProgramLoadedState(boolean loaded) {
+        this.programLoaded = loaded;
+        if (!loaded) {
+            maxDegree = 0;
+            currentDegree = 0;
+        }
+        updateUIState();
+    }
+
+    // ==================== CALLBACK SETTERS ====================
 
     /**
      * Set callback for load file action
@@ -232,69 +293,10 @@ public class HeaderController {
     }
 
     /**
-     * Update display when program is loaded
+     * Set callback for highlight action
      */
-    public void setProgramLoaded(String programName, String filePath, int maxDegree) {
-        this.programLoaded = true;
-        this.maxDegree = maxDegree;
-        this.currentDegree = 0;
-
-        // Update file path display
-        currFile.setText(filePath);
-        currFile.setTooltip(new Tooltip("Program: " + programName + "\nFile: " + filePath));
-
-        // Update expand combo box max values
-        expand.getItems().clear();
-        for (int i = 0; i <= maxDegree; i++) {
-            expand.getItems().add(i);
-        }
-        collapse.getItems().clear();
-        for (int i = 0; i < currentDegree; i++) {
-            collapse.getItems().add(i);
-        }
-
-
-
-
-
-        updateUIState();
-    }
-
-     public void setHighlight(List<String> UsedLabels , List<String> UsedVariables) {
-         highlight.getItems().clear();
-         for (String label : UsedLabels) {
-             highlight.getItems().add(label);
-         }
-
-         for (String variable : UsedVariables) {
-             System.out.println(variable);
-             highlight.getItems().add(variable);
-         }
-     }
-    /**
-     * Set current degree display
-     */
-    public void setCurrentDegree(int degree) {
-        this.currentDegree = degree;
-        collapse.getItems().clear();
-        for (int i = 0; i < currentDegree; i++) {
-            collapse.getItems().add(i);
-        }
-        updateUIState();
-    }
-
-    /**
-     * Set program loaded state
-     */
-    public void setProgramLoadedState(boolean loaded) {
-        this.programLoaded = loaded;
-        if (!loaded) {
-           // currFile.setText("");
-            //currFile.setPromptText("No file loaded");
-            maxDegree = 0;
-            currentDegree = 0;
-        }
-        updateUIState();
+    public void setOnHighlight(Consumer<String> action) {
+        this.onHighlightAction = action;
     }
 
     // ==================== UTILITY METHODS ====================
@@ -316,18 +318,17 @@ public class HeaderController {
     private void setupComboBoxWithPersistentPrompt(ComboBox<Integer> comboBox, String promptText) {
         comboBox.setPromptText(promptText);
 
-        // יוצר ButtonCell שתמיד מציג את ה-promptText
+        // Create ButtonCell that always displays the promptText
         comboBox.setButtonCell(new ListCell<Integer>() {
             @Override
             protected void updateItem(Integer item, boolean empty) {
                 super.updateItem(item, empty);
-                // תמיד תציג את ה-promptText, לא משנה מה נבחר
-                setText(promptText);
-                setStyle("-fx-text-fill: -fx-text-inner-color;"); // צבע רגיל (לא אפור כמו placeholder)
+                setText(promptText); // Always show prompt text
+                setStyle("-fx-text-fill: -fx-text-inner-color;");
             }
         });
 
-        // הגדרת CellFactory רגילה לרשימה הנפתחת
+        // Set regular CellFactory for dropdown list
         comboBox.setCellFactory(listView -> new ListCell<Integer>() {
             @Override
             protected void updateItem(Integer item, boolean empty) {
@@ -340,12 +341,6 @@ public class HeaderController {
             }
         });
     }
-
-    public void setOnHighlight(Consumer<String> action) {
-        this.onHighlightAction = action;
-    }
-
-
 
     // ==================== GETTERS ====================
 
@@ -364,4 +359,11 @@ public class HeaderController {
     public int getMaxDegree() {
         return maxDegree;
     }
+
+    // ==================== FUTURE IMPLEMENTATIONS ====================
+
+    // TODO: Implement file chooser dialog as alternative to text input
+    // TODO: Implement program/function selector with dropdown
+    // TODO: Add program information display
+    // TODO: Add keyboard shortcuts for common operations
 }

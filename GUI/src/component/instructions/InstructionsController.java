@@ -8,37 +8,46 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Controller for Instructions component
- * Manages display of program instructions and history
+ * Manages display of program instructions with highlighting and history functionality
  */
 public class InstructionsController {
 
+    // ==================== FXML COMPONENTS ====================
+
+    // Main instruction table
     @FXML private TableView<InstructionDTO> instructionTable;
-    @FXML private TableView<HistoryDTO> historyTable;
     @FXML private TextField summary;
 
-    // Highlight options
-    private String selectedHighlightOption = "None";
-    private String currentHighlightTarget = null;
-
-    // Table columns for instructions
+    // Main table columns
     @FXML private TableColumn<InstructionDTO, Integer> numberColumn;
     @FXML private TableColumn<InstructionDTO, Character> typeColumn;
     @FXML private TableColumn<InstructionDTO, String> labelColumn;
     @FXML private TableColumn<InstructionDTO, String> commandColumn;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
-    // Table columns for history instructions
-    @FXML private TableColumn<InstructionDTO, Integer> HnumberColumn;
-    @FXML private TableColumn<InstructionDTO, Character> HtypeColumn;
-    @FXML private TableColumn<InstructionDTO, String> HlabelColumn;
-    @FXML private TableColumn<InstructionDTO, String> HcommandColumn;
-    @FXML private TableColumn<InstructionDTO, Integer> HcyclesColumn;
 
-    // Data lists
+    // History table (bottom table for instruction chain)
+    @FXML private TableView<InstructionDTO> instructionTable1;
+    @FXML private TableColumn<InstructionDTO, Integer> numberColumn1;
+    @FXML private TableColumn<InstructionDTO, Character> typeColumn1;
+    @FXML private TableColumn<InstructionDTO, String> labelColumn1;
+    @FXML private TableColumn<InstructionDTO, String> commandColumn1;
+    @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn1;
+
+    // ==================== DATA COLLECTIONS ====================
+
     private ObservableList<InstructionDTO> instructionData = FXCollections.observableArrayList();
-    private ObservableList<InstructionDTO> selectedInstructionChain = FXCollections.observableArrayList();
+    private ObservableList<InstructionDTO> historyChainData = FXCollections.observableArrayList();
+
+    // ==================== HIGHLIGHTING STATE ====================
+
+    private String selectedHighlightOption = "None";
+    private String currentHighlightTarget = null;
+
+    // ==================== INITIALIZATION ====================
 
     @FXML
     public void initialize() {
@@ -48,16 +57,9 @@ public class InstructionsController {
     }
 
     /**
-     * Setup the instructions table
+     * Setup the main instructions table
      */
     private void setupInstructionTable() {
-        // Set up columns
-        if (numberColumn == null) {
-            // Create columns if not injected from FXML
-            createTableColumns();
-           // setupRowHighlighting();
-        }
-
         // Configure column cell value factories
         numberColumn.setCellValueFactory(new PropertyValueFactory<>("number"));
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
@@ -70,13 +72,14 @@ public class InstructionsController {
         commandColumn.setCellValueFactory(new PropertyValueFactory<>("command"));
         cyclesColumn.setCellValueFactory(new PropertyValueFactory<>("cycles"));
 
-        // Set data
+        // Set data and configure table
         instructionTable.setItems(instructionData);
-
-        // Configure table properties
         instructionTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Add row selection listener
+        // Setup row highlighting functionality
+        setupRowHighlighting();
+
+        // Add row selection listener for history display
         instructionTable.getSelectionModel().selectedItemProperty().addListener(
                 (obs, oldSelection, newSelection) -> {
                     if (newSelection != null) {
@@ -87,59 +90,26 @@ public class InstructionsController {
     }
 
     /**
-     * Create table columns programmatically if not injected from FXML
-     */
-    @SuppressWarnings("unchecked")
-    private void createTableColumns() {
-        numberColumn = new TableColumn<>("Number");
-        typeColumn = new TableColumn<>("Type");
-        labelColumn = new TableColumn<>("Label");
-        commandColumn = new TableColumn<>("Command");
-        cyclesColumn = new TableColumn<>("Cycles");
-
-        // Set preferred widths
-        numberColumn.setPrefWidth(60);
-        typeColumn.setPrefWidth(50);
-        labelColumn.setPrefWidth(80);
-        commandColumn.setPrefWidth(200);
-        cyclesColumn.setPrefWidth(60);
-
-        // Add columns to table
-        instructionTable.getColumns().addAll(
-                numberColumn, typeColumn, labelColumn, commandColumn, cyclesColumn
-        );
-    }
-
-    /**
-     * Setup the history table (lower table)
+     * Setup the history table (bottom table for instruction chain)
      */
     private void setupHistoryTable() {
-        if (historyTable != null) {
-            /*// Create columns for history table
-            TableColumn<HistoryDTO, Integer> runColumn = new TableColumn<>("Run #");
-            TableColumn<HistoryDTO, Integer> degreeColumn = new TableColumn<>("Degree");
-            TableColumn<HistoryDTO, String> inputsColumn = new TableColumn<>("Inputs");
-            TableColumn<HistoryDTO, Long> resultColumn = new TableColumn<>("Result");
-            TableColumn<HistoryDTO, Integer> cyclesHistoryColumn = new TableColumn<>("Cycles");
-
-            // Set cell value factories
-            runColumn.setCellValueFactory(new PropertyValueFactory<>("runNum"));
-            degreeColumn.setCellValueFactory(new PropertyValueFactory<>("degree"));
-            inputsColumn.setCellValueFactory(cellData -> {
-                String inputsStr = String.join(", ", cellData.getValue().getInputs());
-                return new javafx.beans.property.SimpleStringProperty(inputsStr);
+        if (instructionTable1 != null) {
+            // Configure column cell value factories for history table
+            numberColumn1.setCellValueFactory(new PropertyValueFactory<>("number"));
+            typeColumn1.setCellValueFactory(new PropertyValueFactory<>("type"));
+            labelColumn1.setCellValueFactory(cellData -> {
+                InstructionDTO instruction = cellData.getValue();
+                String labelText = instruction.getLabel() != null ?
+                        instruction.getLabel().getLabelRepresentation() : "";
+                return new javafx.beans.property.SimpleStringProperty(labelText);
             });
-            resultColumn.setCellValueFactory(new PropertyValueFactory<>("resultY"));
-            cyclesHistoryColumn.setCellValueFactory(new PropertyValueFactory<>("totalCycles"));
+            commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
+            cyclesColumn1.setCellValueFactory(new PropertyValueFactory<>("cycles"));
 
-            // Add columns
-            historyTable.getColumns().addAll(
-                    runColumn, degreeColumn, inputsColumn, resultColumn, cyclesHistoryColumn
-            );
-
-            historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-
-        */}
+            // Set data and configure table
+            instructionTable1.setItems(historyChainData);
+            instructionTable1.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        }
     }
 
     /**
@@ -149,40 +119,16 @@ public class InstructionsController {
         // Summary field setup
         if (summary != null) {
             summary.setEditable(false);
-            summary.setPromptText("Select an instruction to see details");
+            summary.setPromptText("Select an instruction to see details and statistics");
         }
     }
+
+    // ==================== ROW HIGHLIGHTING ====================
 
     /**
-     * Show instruction chain for selected instruction
+     * Setup row highlighting functionality with different colors for labels and variables
      */
-    private void showInstructionChain(InstructionDTO instruction) {
-        selectedInstructionChain.clear();
-
-        // Build chain from instruction and its parents
-        InstructionDTO current = instruction;
-        while (current != null) {
-            selectedInstructionChain.add(0, current); // Add at beginning
-            current = current.getParent();
-        }
-
-        // Update summary
-        if (summary != null) {
-            StringBuilder summaryText = new StringBuilder();
-            summaryText.append("Instruction #").append(instruction.getNumber());
-            summaryText.append(" (").append(instruction.getType()).append(") ");
-            summaryText.append(instruction.getCommand());
-            summaryText.append(" - ").append(instruction.getCycles()).append(" cycles");
-
-            if (instruction.getParent() != null) {
-                summaryText.append(" [Has parent chain: ").append(selectedInstructionChain.size()).append(" levels]");
-            }
-
-            summary.setText(summaryText.toString());
-        }
-    }
-
-  /*  private void setupRowHighlighting() {
+    private void setupRowHighlighting() {
         instructionTable.setRowFactory(tv -> new TableRow<InstructionDTO>() {
             @Override
             protected void updateItem(InstructionDTO item, boolean empty) {
@@ -191,14 +137,41 @@ public class InstructionsController {
                 if (empty || item == null) {
                     setStyle("");
                 } else if (shouldHighlightInstruction(item)) {
-                    setStyle("-fx-background-color: #3b73ff; -fx-font-weight: bold;");
+                    String highlightStyle = getHighlightStyle();
+                    setStyle(highlightStyle);
                 } else {
                     setStyle("");
                 }
             }
-                    });
-    }}}*/
+        });
+    }
 
+    /**
+     * Check if instruction should be highlighted based on current selection
+     */
+    private boolean shouldHighlightInstruction(InstructionDTO instruction) {
+        if (currentHighlightTarget == null || "None".equals(selectedHighlightOption)) {
+            return false;
+        }
+
+        return highlightByLabelOrVariable(instruction, currentHighlightTarget);
+    }
+
+    /**
+     * Get appropriate highlight style based on selection type
+     */
+    private String getHighlightStyle() {
+        if (selectedHighlightOption.startsWith("Label")) {
+            // Green background for labels
+            return "-fx-background-color: #a5d6a7; -fx-font-weight: bold;";
+        } else if (selectedHighlightOption.startsWith("Var")) {
+            // Light blue background for variables
+            return "-fx-background-color: #81d4fa; -fx-font-weight: bold;";
+        } else {
+            // Default yellow background
+            return "-fx-background-color: #ffeb3b; -fx-font-weight: bold;";
+        }
+    }
 
     /**
      * Check if instruction contains the specified label or variable
@@ -210,55 +183,163 @@ public class InstructionsController {
 
         target = target.trim();
 
-        // בדיקת תווית
-        if (instruction.getLabel() != null &&
-                target.equals(instruction.getLabel().getLabelRepresentation())) {
-            return true;
+        // Check for label match
+        if (instruction.getLabel() != null) {
+            String labelText = instruction.getLabel().getLabelRepresentation();
+            if (target.equals(labelText)) {
+                return true;
+            }
         }
 
-        // בדיקת משתנים בפקודה
+        // Check for variable in command
         String command = instruction.getCommand();
         if (command != null && command.contains(target)) {
-            // בדיקה מדויקת יותר - מחפש את המשתנה כמילה שלמה
+            // Use regex to match whole words only
             return command.matches(".*\\b" + target + "\\b.*");
         }
 
         return false;
     }
 
+    // ==================== INSTRUCTION CHAIN DISPLAY ====================
+
+    /**
+     * Show instruction chain for selected instruction in history table
+     */
+    private void showInstructionChain(InstructionDTO instruction) {
+        historyChainData.clear();
+
+        // Build chain from instruction and its parents (oldest first)
+        List<InstructionDTO> chain = new ArrayList<>();
+        InstructionDTO current = instruction;
+
+        while (current != null) {
+            chain.add(0, current); // Add at beginning - oldest first
+            current = current.getParent();
+        }
+
+        historyChainData.addAll(chain);
+        updateSummary(instruction, chain.size());
+    }
+
+    /**
+     * Update summary with instruction details and statistics
+     */
+    private void updateSummary(InstructionDTO instruction, int chainLength) {
+        if (summary != null) {
+            StringBuilder summaryText = new StringBuilder();
+
+            // Current instruction details
+            summaryText.append("Instruction #").append(instruction.getNumber());
+            summaryText.append(" | Type: ").append(instruction.getType());
+            summaryText.append(" | Command: ").append(instruction.getCommand());
+            summaryText.append(" | Cycles: ").append(instruction.getCycles());
+
+            // Chain information
+            if (chainLength > 1) {
+                summaryText.append(" | History chain: ").append(chainLength).append(" levels");
+            }
+
+            summary.setText(summaryText.toString());
+        }
+    }
+
     // ==================== PUBLIC INTERFACE ====================
 
     /**
-     * Update instructions display
+     * Update instructions display with new instruction list
      */
     public void updateInstructions(List<InstructionDTO> instructions) {
         instructionData.clear();
+        historyChainData.clear(); // Clear history chain as well
+
         if (instructions != null) {
             instructionData.addAll(instructions);
         }
 
-        // Update summary
-        if (summary != null) {
-            summary.setText("Instructions loaded: " + instructionData.size());
-        }
+        // Update summary with statistics
+        updateInstructionStatistics();
 
         // Clear selection
         instructionTable.getSelectionModel().clearSelection();
-        selectedInstructionChain.clear();
     }
 
     /**
-     * Update history display (for the lower table)
+     * Update summary with instruction statistics
      */
-    public void updateHistory(List<HistoryDTO> history) {
-        if (historyTable != null) {
-            ObservableList<HistoryDTO> historyData = FXCollections.observableArrayList();
-            if (history != null) {
-                historyData.addAll(history);
+    /**
+     * Update summary with instruction statistics
+     */
+    private void updateInstructionStatistics() {
+        if (summary != null) {
+            int basicCount = 0;
+            int syntheticCount = 0;
+
+            for (InstructionDTO instruction : instructionData) {
+                char type = instruction.getType(); // Get char directly
+
+                if (type == 'B') {  // Compare char directly
+                    basicCount++;
+                } else if (type == 'S') {  // Compare char directly
+                    syntheticCount++;
+                }
             }
-            historyTable.setItems(historyData);
+
+            summary.setText("Total: " + instructionData.size() +
+                    " instructions | Basic: " + basicCount +
+                    " | Synthetic: " + syntheticCount);
         }
     }
+
+
+    // ==================== HIGHLIGHTING METHODS ====================
+
+    /**
+     * Highlight instructions by selected option from ComboBox
+     */
+    public void highlightByType(String selectedItem) {
+        System.out.println("Highlighting: " + selectedItem);
+
+        if (selectedItem == null || "None".equals(selectedItem)) {
+            clearHighlighting();
+            return;
+        }
+
+        // Determine highlight type and extract target
+        if (selectedItem.startsWith("Label: ")) {
+            this.selectedHighlightOption = "Label";
+            this.currentHighlightTarget = selectedItem.substring(7); // Remove "Label: "
+        } else if (selectedItem.startsWith("Var: ")) {
+            this.selectedHighlightOption = "Var";
+            this.currentHighlightTarget = selectedItem.substring(5); // Remove "Var: "
+        } else {
+            // Fallback for direct target
+            this.selectedHighlightOption = "Target";
+            this.currentHighlightTarget = selectedItem;
+        }
+
+        refreshHighlighting();
+    }
+
+    /**
+     * Clear all highlighting
+     */
+    public void clearHighlighting() {
+        this.selectedHighlightOption = "None";
+        this.currentHighlightTarget = null;
+        refreshHighlighting();
+    }
+
+    /**
+     * Refresh highlighting display
+     */
+    private void refreshHighlighting() {
+        if (instructionTable != null) {
+            instructionTable.refresh();
+        }
+    }
+
+    // ==================== GETTERS ====================
 
     /**
      * Get currently selected instruction
@@ -271,11 +352,27 @@ public class InstructionsController {
      * Get instruction chain for selected instruction
      */
     public List<InstructionDTO> getSelectedInstructionChain() {
-        return FXCollections.unmodifiableObservableList(selectedInstructionChain);
+        return FXCollections.unmodifiableObservableList(historyChainData);
     }
 
     /**
-     * Highlight specific instruction
+     * Get total number of instructions
+     */
+    public int getInstructionCount() {
+        return instructionData.size();
+    }
+
+    /**
+     * Get reference to instruction table
+     */
+    public TableView<InstructionDTO> getInstructionTable() {
+        return instructionTable;
+    }
+
+    // ==================== UTILITY METHODS ====================
+
+    /**
+     * Highlight specific instruction by number (for external use)
      */
     public void highlightInstruction(int instructionNumber) {
         for (int i = 0; i < instructionData.size(); i++) {
@@ -287,63 +384,10 @@ public class InstructionsController {
         }
     }
 
+    // ==================== FUTURE IMPLEMENTATIONS ====================
 
-
-    // ==================== GETTERS ====================
-
-    public TableView<InstructionDTO> getInstructionTable() {
-        return instructionTable;
-    }
-
-    public int getInstructionCount() {
-        return instructionData.size();
-    }
-
-    // ==================== HIGHLIGHTING METHODS ====================
-
-    /**
-     * Set highlighting option and target
-     */
-    public void setHighlighting(String option, String target) {
-        this.selectedHighlightOption = option;
-        this.currentHighlightTarget = target;
-        refreshHighlighting();
-    }
-
-    /**
-     * Highlight instructions by type (Synthetic, Basic, All, None)
-     */
-    public void highlightByType(String type) {
-        setHighlighting(type, null);
-    }
-
-    /**
-     * Highlight instructions that use specific label
-     */
-    public void highlightByLabel(String label) {
-        setHighlighting("Label", label);
-    }
-
-    /**
-     * Highlight instructions that use specific variable
-     */
-    public void highlightByVariable(String variable) {
-        setHighlighting("Variable", variable);
-    }
-
-    /**
-     * Clear all highlighting
-     */
-    public void clearHighlighting() {
-        setHighlighting("None", null);
-    }
-
-    /**
-     * Refresh highlighting display
-     */
-    private void refreshHighlighting() {
-        if (instructionTable != null) {
-            instructionTable.refresh();
-        }
-    }
+    // TODO: Implement program context selection (main program vs functions)
+    // TODO: Implement advanced filtering options
+    // TODO: Implement instruction search functionality
+    // TODO: Add export functionality for instruction data
 }
