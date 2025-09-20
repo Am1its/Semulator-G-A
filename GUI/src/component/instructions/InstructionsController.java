@@ -25,6 +25,12 @@ public class InstructionsController {
     @FXML private TableColumn<InstructionDTO, String> labelColumn;
     @FXML private TableColumn<InstructionDTO, String> commandColumn;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
+    // Table columns for history instructions
+    @FXML private TableColumn<InstructionDTO, Integer> HnumberColumn;
+    @FXML private TableColumn<InstructionDTO, Character> HtypeColumn;
+    @FXML private TableColumn<InstructionDTO, String> HlabelColumn;
+    @FXML private TableColumn<InstructionDTO, String> HcommandColumn;
+    @FXML private TableColumn<InstructionDTO, Integer> HcyclesColumn;
 
     // Data lists
     private ObservableList<InstructionDTO> instructionData = FXCollections.observableArrayList();
@@ -104,8 +110,8 @@ public class InstructionsController {
      */
     private void setupHistoryTable() {
         if (historyTable != null) {
-            // Create columns for history table
-            TableColumn<HistoryDTO, Integer> runColumn = new TableColumn<>("Run #");
+            /*// Create columns for history table
+             TableColumn<HistoryDTO, Integer> runColumn = new TableColumn<>("Run #");
             TableColumn<HistoryDTO, Integer> degreeColumn = new TableColumn<>("Degree");
             TableColumn<HistoryDTO, String> inputsColumn = new TableColumn<>("Inputs");
             TableColumn<HistoryDTO, Long> resultColumn = new TableColumn<>("Result");
@@ -127,7 +133,8 @@ public class InstructionsController {
             );
 
             historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        }
+
+        */}
     }
 
     /**

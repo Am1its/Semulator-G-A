@@ -1,5 +1,6 @@
 package component.header;
 
+import all.logic.Engine;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.FileChooser;
@@ -20,6 +21,7 @@ public class HeaderController {
     @FXML private ComboBox<String> highlight;
     @FXML private Label currDegree;
     @FXML private TextField currFile;
+    private Engine engine = new Engine();
 
     // Event handlers (callbacks to AppController)
     private Consumer<String> onLoadFileAction;
@@ -32,10 +34,12 @@ public class HeaderController {
     private int currentDegree = 0;
 
     @FXML
-    public void initialize() {
+    public void initialize() throws Exception {
+
         setupControls();
         setupEventHandlers();
         updateUIState();
+
     }
 
     /**
@@ -43,25 +47,61 @@ public class HeaderController {
      */
     private void setupControls() {
         // Setup expand/collapse combo boxes
-        expand.getItems().addAll(0, 1, 2, 3, 4, 5);
-        collapse.getItems().addAll(0, 1, 2, 3, 4, 5);
+        expand.getItems().addAll(0, 1, 2, 3, 4);
+        collapse.getItems().addAll(0, 1, 2, 3);
 
         // Setup highlight options
         highlight.getItems().addAll("None", "Synthetic", "Basic", "All");
         highlight.setValue("None");
 
+        currFile.setEditable(true);
         // Initialize current file display
-        currFile.setEditable(false);
-        currFile.setPromptText("No file loaded");
+        //currFile.setEditable(false);
+        //currFile.setPromptText("No file loaded");
 
         // Initialize degree display
-        currDegree.setText("0/0");
+        //currDegree.setText("0/0");
     }
 
     /**
      * Setup event handlers for controls
      */
-    private void setupEventHandlers() {
+    private void setupEventHandlers() throws Exception {
+     /*   loadFile.setOnAction(event -> {
+            String path = currFile.getText() == null ? "" : currFile.getText().trim();
+            if (path.isEmpty()) {
+                //showError("נא להזין נתיב קובץ");
+                return;
+            }
+
+            // בדיקת קובץ קיים (אופציונלי אבל מומלץ)
+            java.io.File f = new java.io.File(path);
+            if (!f.exists()) {
+                // showError("קובץ לא נמצא:\n" + f.getAbsolutePath());
+                return;
+            }
+
+            try {
+                // טוען את התוכנית
+                engine.programLoad(path);
+                // מילוי הקומבו מ-0 עד המקסימום – בלי כפילויות
+                int max = engine.getMaxDegree();
+                java.util.List<Integer> vals = java.util.stream.IntStream
+                        .rangeClosed(0, max).boxed().toList();
+                expand.getItems().setAll(vals);   // setAll מוחק קודמים ומכניס חדשים
+
+                // אם צריך גם collapse:
+                // collapse.getItems().setAll(vals);
+
+                // אם אתה צריך את האובייקט החוזר:
+                // var program = engine.getProgram();
+
+            } catch (Exception e) {
+               // showError("שגיאה בטעינת הקובץ:\n" + e.getMessage());
+            }
+        });
+*/
+
         // Load File button
         loadFile.setOnAction(event -> handleLoadFile());
 
@@ -189,8 +229,8 @@ public class HeaderController {
     public void setProgramLoadedState(boolean loaded) {
         this.programLoaded = loaded;
         if (!loaded) {
-            currFile.setText("");
-            currFile.setPromptText("No file loaded");
+           // currFile.setText("");
+            //currFile.setPromptText("No file loaded");
             maxDegree = 0;
             currentDegree = 0;
         }
