@@ -30,6 +30,7 @@ public class DebuggerExecutionController {
     @FXML private Button stopExecution;
     @FXML private Button resumeExecution;
     @FXML private Button stepOver;
+    @FXML private Button newRun;
 
 
     // Input controls
@@ -49,11 +50,13 @@ public class DebuggerExecutionController {
     private BiConsumer<List<Long>, Integer> onExecutionAction;
     private Runnable onDebugAction;
     private Runnable onStopAction;
+    private Runnable onNewRunAction;
 
     // State
     private boolean programLoaded = false;
     private boolean isDebugging = false;
     private boolean isRunning = false;
+    private boolean isExecuted = false;
     private List<TextField> inputFields = new ArrayList<>();
     private ObservableList<VariableRow> variableData = FXCollections.observableArrayList();
 
@@ -142,6 +145,9 @@ public class DebuggerExecutionController {
         if (stepOver != null) {
             stepOver.setOnAction(event -> handleStepOver());
         }
+        if(newRun != null) {
+            newRun.setOnAction(event -> handleNewRun());
+        }
 
 
     }
@@ -160,7 +166,6 @@ public class DebuggerExecutionController {
 
         List<Long> inputs = collectInputs();
         int degree = 0; // Default degree - can be made configurable
-
         if (onExecutionAction != null) {
             setRunningState(true);
             onExecutionAction.accept(inputs, degree);
@@ -217,12 +222,14 @@ public class DebuggerExecutionController {
      * Handle New Run button
      */
     @FXML
-    private void handleNewRun() {
+    public void handleNewRun() {
         clearResults();
         clearInputs();
         setRunningState(false);
         setDebuggingState(false);
-
+       if(onNewRunAction != null) {
+           onNewRunAction.run();
+       }
         if (statusLabel != null) {
             statusLabel.setText("Ready for new run");
         }
@@ -271,6 +278,7 @@ public class DebuggerExecutionController {
         List<Long> inputs = new ArrayList<>();
 
         for (TextField field : inputFields) {
+            field.editableProperty().set(false);
             String text = field.getText().trim();
             if (text.isEmpty()) {
                 inputs.add(0L);
@@ -292,6 +300,7 @@ public class DebuggerExecutionController {
      */
     private void clearInputs() {
         for (TextField field : inputFields) {
+            field.editableProperty().set(true);
             field.clear();
         }
     }
@@ -303,36 +312,63 @@ public class DebuggerExecutionController {
      */
     public void updateVariables(Map<Variable, Long> variables) {
         variableData.clear();
+        List<VariableRow> rows = new ArrayList<>(variables.size());
+        VariableRow yRow = null;
+        for (Map.Entry<Variable, Long> e : variables.entrySet()) {
+            VariableRow row = new VariableRow(e.getKey().getRepresentation(), e.getValue());
+            rows.add(row);
 
-        if (variables != null) {
-            for (Map.Entry<Variable, Long> entry : variables.entrySet()) {
-                variableData.add(new VariableRow(
-                        entry.getKey().getRepresentation(),
-                        entry.getValue()
-                ));
+            if ("y".equalsIgnoreCase(row.getName())) {
+                yRow = row; // שמירה של Y
             }
+
         }
+
+        rows.sort((a, b) -> {
+            String n1 = a.getName().toLowerCase();
+            String n2 = b.getName().toLowerCase();
+
+
+            if (n1.equals("y") && !n2.equals("y")) return -1;
+            if (n2.equals("y") && !n1.equals("y")) return 1;
+
+
+            boolean isX1 = n1.startsWith("x");
+            boolean isX2 = n2.startsWith("x");
+            boolean isZ1 = n1.startsWith("z");
+            boolean isZ2 = n2.startsWith("z");
+
+            // אם שניהם X – מיון מספרי
+            if (isX1 && isX2) {
+                return compareNumericSuffix(n1, n2);
+            }
+            // אם שניהם Z – מיון מספרי
+            if (isZ1 && isZ2) {
+                return compareNumericSuffix(n1, n2);
+            }
+
+            // X תמיד לפני Z
+            if (isX1 && !isX2) return -1;
+            if (isX2 && !isX1) return 1;
+
+            // Z אחרי X אבל לפני כל היתר
+            if (isZ1 && !isZ2) return -1;
+            if (isZ2 && !isZ1) return 1;
+
+            // אחרת – אלפביתי רגיל
+            return n1.compareTo(n2);
+        });
+
+        variableData.addAll(rows);
 
         // Update result if 'y' variable exists
-        Variable yVariable = findYVariable(variables);
-        if (yVariable != null && resultLabel != null) {
-            resultLabel.setText("Result: y = " + variables.get(yVariable));
+
+        if ( yRow.getValue() != null && resultLabel != null) {
+            resultLabel.setText("Result: y = " + yRow.getValue());
         }
     }
 
-    /**
-     * Find the 'y' result variable
-     */
-    private Variable findYVariable(Map<Variable, Long> variables) {
-        if (variables == null) return null;
 
-        for (Variable var : variables.keySet()) {
-            if ("y".equals(var.toString())) {
-                return var;
-            }
-        }
-        return null;
-    }
 
     /**
      * Update execution results
@@ -345,6 +381,7 @@ public class DebuggerExecutionController {
             cyclesLabel.setText("Cycles: " + cycles);
         }
 
+        isExecuted = true;
         setRunningState(false);
     }
 
@@ -353,7 +390,7 @@ public class DebuggerExecutionController {
      */
     private void clearResults() {
         variableData.clear();
-
+        isExecuted = false;
         if (resultLabel != null) {
             resultLabel.setText("Result: -");
         }
@@ -406,7 +443,7 @@ public class DebuggerExecutionController {
     private void updateUIState() {
         // Enable/disable buttons based on state
         if (startExecution != null) {
-            startExecution.setDisable(!programLoaded || isRunning || isDebugging);
+            startExecution.setDisable(!programLoaded || isRunning || isDebugging || isExecuted);
         }
         if (startDebug != null) {
             startDebug.setDisable(!programLoaded || isRunning || isDebugging);
@@ -419,6 +456,9 @@ public class DebuggerExecutionController {
         }
         if (stepOver != null) {
             stepOver.setDisable(!isDebugging);
+        }
+        if(newRun!=null){
+            newRun.setDisable(!isExecuted);
         }
 
     }
@@ -445,6 +485,9 @@ public class DebuggerExecutionController {
     public void setOnStop(Runnable action) {
         this.onStopAction = action;
     }
+
+    public void setOnNewRun(Runnable action) {
+        this.onNewRunAction = action;}
 
     // ==================== UTILITY METHODS ====================
 
@@ -482,5 +525,13 @@ public class DebuggerExecutionController {
         public void setValue(Long value) { this.value = value; }
     }
 
-
+    private int compareNumericSuffix(String s1, String s2) {
+        try {
+            int i1 = Integer.parseInt(s1.substring(1));
+            int i2 = Integer.parseInt(s2.substring(1));
+            return Integer.compare(i1, i2);
+        } catch (NumberFormatException e) {
+            return s1.compareTo(s2);
+        }
+    }
 }

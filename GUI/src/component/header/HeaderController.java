@@ -27,6 +27,7 @@ public class HeaderController {
     @FXML private Label currDegree;
     @FXML private TextField currFile;
 
+
     // ==================== CALLBACK HANDLERS ====================
 
     private Consumer<String> onLoadFileAction;
@@ -58,12 +59,13 @@ public class HeaderController {
         setupComboBoxWithPersistentPrompt(expand, "Expand");
         setupComboBoxWithPersistentPrompt(collapse, "Collapse");
 
+
         // Add initial items for expand/collapse
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
 
         // Setup file path field
-        currFile.setEditable(true);
+        currFile.setEditable(false);
         currFile.setPromptText("Currently Loaded File path");
 
         // Initialize degree display
@@ -146,10 +148,21 @@ public class HeaderController {
      */
     @FXML
     private void handleLoadFile() {
-        String path = currFile.getText();
-        if (path != null && !path.trim().isEmpty() && onLoadFileAction != null) {
-            File file = new File(path.trim());
-            onLoadFileAction.accept(file.getAbsolutePath());
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select S-Program XML File");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("XML Files", "*.xml")
+        );
+
+        try {
+            Stage stage = (Stage) loadFile.getScene().getWindow();
+            File selectedFile = fileChooser.showOpenDialog(stage);
+
+            if (selectedFile != null && onLoadFileAction != null) {
+                onLoadFileAction.accept(selectedFile.getAbsolutePath());
+            }
+        } catch (Exception e) {
+            System.err.println("Error opening file chooser: " + e.getMessage());
         }
     }
 

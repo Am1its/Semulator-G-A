@@ -75,6 +75,7 @@ public class AppController implements Initializable {
             debugPaneController.setOnExecution(this::runProgram);
             debugPaneController.setOnDebug(this::debugProgram);
             debugPaneController.setOnStop(this::stopExecution);
+            debugPaneController.setOnNewRun(this::setNewRun);
             //debugPaneController.setupInputs(this::setUpInputs);
         }
 
@@ -100,7 +101,7 @@ public class AppController implements Initializable {
     private void loadFile(String filePath) {
         try {
 
-            System.out.println("Loading file: " + filePath);
+            //System.out.println("Loading file: " + filePath);
 
             // Use Engine to load the program
             engine.programLoad(filePath);
@@ -146,7 +147,16 @@ public class AppController implements Initializable {
 
     }
 
-
+    /**
+     * Open file chooser and load selected XML file
+     */
+    public void chooseAndLoadFile() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select S-Program XML File");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("XML Files", "*.xml")
+        );
+}
 
     // ==================== PROGRAM OPERATIONS ====================
 
@@ -208,6 +218,9 @@ public class AppController implements Initializable {
     private void setupInputs(){
         List<String> Inputs = new ArrayList<>(engine.getProgram().getInputVariables());
        debugPaneController.setupInputs(Inputs);
+    }
+    private void setNewRun(){
+        debugPaneController.handleNewRun();
     }
 
     private void runProgram(List<Long> inputs, int degree) {
@@ -376,6 +389,4 @@ public class AppController implements Initializable {
     public String getCurrentFilePath() {
         return currentFilePath;
     }
-
-
 }

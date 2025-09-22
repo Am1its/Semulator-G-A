@@ -12,7 +12,7 @@
     <content>
         <VBox prefHeight="163.0" prefWidth="362.0" spacing="5.0">
             <children>
-                <Label fx:id="historyLabel" alignment="CENTER" prefHeight="41.0" prefWidth="119.0" text="History" />
+                <Label fx:id="historyLabel" alignment="CENTER" prefHeight="41.0" prefWidth="173.0" text="History" />
                 <TableView fx:id="historyTable" prefHeight="80.0" prefWidth="330.0">
                     <columns>
                         <TableColumn fx:id="runNumberColumn" prefWidth="60.0" text="Run #" />
