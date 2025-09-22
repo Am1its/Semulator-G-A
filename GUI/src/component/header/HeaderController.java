@@ -20,7 +20,7 @@ public class HeaderController {
     // ==================== FXML COMPONENTS ====================
 
     @FXML private Button loadFile;
-    @FXML private Button selector;
+    @FXML private ComboBox<String> selector;
     @FXML private ComboBox<Integer> expand;
     @FXML private ComboBox<Integer> collapse;
     @FXML private ComboBox<String> highlight;
@@ -102,7 +102,7 @@ public class HeaderController {
         });
 
         // Program selector handler (future implementation)
-        selector.setOnAction(event -> handleProgramSelector());
+        //selector.setOnAction(event -> handleProgramSelector());
 
         // Highlight selection handler
         highlight.setOnAction(event -> {
@@ -171,7 +171,7 @@ public class HeaderController {
         // Enable/disable controls based on program loaded state
         expand.setDisable(!programLoaded);
         collapse.setDisable(!programLoaded);
-        selector.setDisable(!programLoaded);
+        //selector.setDisable(!programLoaded);
         highlight.setDisable(!programLoaded);
 
         // Update degree display

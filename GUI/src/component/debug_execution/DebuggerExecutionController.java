@@ -23,6 +23,7 @@ import java.util.function.Consumer;
  */
 public class DebuggerExecutionController {
 
+
     // FXML Controls for execution
     @FXML private Button startExecution;
     @FXML private Button startDebug;
@@ -30,9 +31,9 @@ public class DebuggerExecutionController {
     @FXML private Button resumeExecution;
     @FXML private Button stepOver;
 
+
     // Input controls
     @FXML private VBox inputsContainer;
-    @FXML private Button newRun;
 
     // Variables display
     @FXML private TableView<VariableRow> variablesTable;
@@ -68,10 +69,6 @@ public class DebuggerExecutionController {
      * Setup initial control states
      */
     private void setupControls() {
-        // Initialize containers if not injected from FXML
-        if (inputsContainer == null) {
-            inputsContainer = new VBox(5);
-        }
 
         // Initialize status labels
         if (statusLabel != null) {
@@ -146,9 +143,7 @@ public class DebuggerExecutionController {
             stepOver.setOnAction(event -> handleStepOver());
         }
 
-        if (newRun != null) {
-            newRun.setOnAction(event -> handleNewRun());
-        }
+
     }
 
     // ==================== EVENT HANDLERS ====================
@@ -238,18 +233,17 @@ public class DebuggerExecutionController {
     /**
      * Setup input fields for program inputs
      */
-    public void setupInputs(List<String> inputVariables) {
+    public void setupInputs(List<String> inputs) {
         if (inputsContainer == null) return;
-
         inputsContainer.getChildren().clear();
         inputFields.clear();
 
-        if (inputVariables != null && !inputVariables.isEmpty()) {
+        if (inputs != null && !inputs.isEmpty()) {
             Label inputsLabel = new Label("Execution Inputs:");
             inputsLabel.setStyle("-fx-font-weight: bold;");
             inputsContainer.getChildren().add(inputsLabel);
 
-            for (String variable : inputVariables) {
+            for (String variable : inputs) {
                 HBox inputRow = new HBox(5);
                 inputRow.setPadding(new Insets(2));
 
@@ -273,7 +267,7 @@ public class DebuggerExecutionController {
     /**
      * Collect inputs from input fields
      */
-    private List<Long> collectInputs() {
+    public List<Long> collectInputs() {
         List<Long> inputs = new ArrayList<>();
 
         for (TextField field : inputFields) {
@@ -313,7 +307,7 @@ public class DebuggerExecutionController {
         if (variables != null) {
             for (Map.Entry<Variable, Long> entry : variables.entrySet()) {
                 variableData.add(new VariableRow(
-                        entry.getKey().toString(),
+                        entry.getKey().getRepresentation(),
                         entry.getValue()
                 ));
             }
@@ -426,9 +420,7 @@ public class DebuggerExecutionController {
         if (stepOver != null) {
             stepOver.setDisable(!isDebugging);
         }
-        if (newRun != null) {
-            newRun.setDisable(!programLoaded);
-        }
+
     }
 
     // ==================== PUBLIC INTERFACE ====================
@@ -467,6 +459,8 @@ public class DebuggerExecutionController {
         alert.showAndWait();
     }
 
+
+
     // ==================== INNER CLASSES ====================
 
     /**
@@ -487,4 +481,6 @@ public class DebuggerExecutionController {
         public Long getValue() { return value; }
         public void setValue(Long value) { this.value = value; }
     }
+
+
 }

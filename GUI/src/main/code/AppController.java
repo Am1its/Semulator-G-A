@@ -27,23 +27,18 @@ import java.util.ArrayList;
  */
 public class AppController implements Initializable {
 
-    // ==================== FXML CONTROLLER REFERENCES ====================
-
+    // FXML Controller References
     @FXML private HeaderController headerPaneController;
     @FXML private InstructionsController instructionsPaneController;
     @FXML private DebuggerExecutionController debugPaneController;
     @FXML private HistoryController historyPaneController;
 
-    // ==================== LOGIC ENGINE ====================
-
+    // Logic Engine
     private Engine engine;
 
-    // ==================== APPLICATION STATE ====================
-
+    // Current program state
     private String currentFilePath = "";
     private boolean isProgramLoaded = false;
-
-    // ==================== INITIALIZATION ====================
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -71,6 +66,8 @@ public class AppController implements Initializable {
             headerPaneController.setOnExpand(this::expandProgram);
             headerPaneController.setOnCollapse(this::expandProgram);
             headerPaneController.setOnHighlight(this::handleHighlighting);
+
+
         }
 
         // Debug/Execution Controller Events
@@ -78,6 +75,7 @@ public class AppController implements Initializable {
             debugPaneController.setOnExecution(this::runProgram);
             debugPaneController.setOnDebug(this::debugProgram);
             debugPaneController.setOnStop(this::stopExecution);
+            //debugPaneController.setupInputs(this::setUpInputs);
         }
 
         // History Controller Events
@@ -101,33 +99,29 @@ public class AppController implements Initializable {
      */
     private void loadFile(String filePath) {
         try {
+
             System.out.println("Loading file: " + filePath);
 
             // Use Engine to load the program
             engine.programLoad(filePath);
 
             if (engine.hasProgramLoaded()) {
-                // Success - update all UI components
+                // Success - update UI
                 ProgramDTO program = engine.getProgram();
                 currentFilePath = filePath;
                 isProgramLoaded = true;
 
-                // Update Header with program information
+                // Update Header
                 if (headerPaneController != null) {
-                    headerPaneController.setProgramLoaded(
-                            program.getProgramName(),
+                    headerPaneController.setProgramLoaded(program.getProgramName(),
                             filePath,
-                            engine.getMaxDegree()
-                    );
+                            engine.getMaxDegree());
                 }
 
                 // Update Instructions Table
                 if (instructionsPaneController != null) {
                     instructionsPaneController.updateInstructions(program.getInstructionsDTO());
                 }
-
-                // Update highlighting options with labels and variables
-                updateHighlightOptions();
 
                 // Update UI state
                 updateProgramLoadedState(true);
@@ -136,6 +130,7 @@ public class AppController implements Initializable {
                         "Program '" + program.getProgramName() + "' loaded successfully!\n" +
                                 "Instructions: " + program.getInstructionsDTO().size() + "\n" +
                                 "Max Degree: " + engine.getMaxDegree());
+
             } else {
                 showError("Load Failed", "Failed to load program from file: " + filePath);
             }
@@ -145,7 +140,13 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
+        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
+        setupInputs();
+        //runProgram(debugPaneController.collectInputs(),0);
+
     }
+
+
 
     // ==================== PROGRAM OPERATIONS ====================
 
@@ -153,6 +154,7 @@ public class AppController implements Initializable {
      * Expand program to specified degree
      */
     private void expandProgram(int degree) {
+
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
@@ -161,7 +163,6 @@ public class AppController implements Initializable {
         try {
             System.out.println("Expanding program to degree: " + degree);
 
-            // Get expanded program from engine
             ProgramDTO expanded = engine.getExpandedProgram(degree);
 
             // Update Instructions display
@@ -169,13 +170,10 @@ public class AppController implements Initializable {
                 instructionsPaneController.updateInstructions(expanded.getInstructionsDTO());
             }
 
-            // Update Header current degree (without affecting other UI elements)
+            // Update Header current degree
             if (headerPaneController != null) {
                 headerPaneController.setCurrentDegree(degree);
             }
-
-            // Update highlighting options (may have new labels/variables after expansion)
-            updateHighlightOptions();
 
             showInfo("Program Expanded",
                     "Program expanded to degree " + degree + "\n" +
@@ -186,17 +184,8 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
-    }
-
-    /**
-     * Update highlighting options with current labels and variables
-     */
-    private void updateHighlightOptions() {
-        if (headerPaneController != null && engine.hasProgramLoaded()) {
-            List<String> labels = engine.getUsedLabels();
-            List<String> variables = engine.getUsedWorkVars();
-            headerPaneController.setHighlight(labels, variables);
-        }
+        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
+        runProgram(debugPaneController.collectInputs(),degree);
     }
 
     /**
@@ -204,27 +193,23 @@ public class AppController implements Initializable {
      */
     private void handleHighlighting(String option) {
         if (instructionsPaneController != null) {
-            System.out.println("Highlighting option selected: " + option);
-
-            // Extract clean target from prefixed option
-            String cleanTarget = option;
-            if (option != null) {
-                if (option.startsWith("Label: ")) {
-                    cleanTarget = option.substring(7); // Remove "Label: "
-                } else if (option.startsWith("Var: ")) {
-                    cleanTarget = option.substring(5); // Remove "Var: "
-                }
-            }
-
-            instructionsPaneController.highlightByType(option); // Pass original with prefix for color selection
+            instructionsPaneController.highlightByType(option);
         }
     }
+
+
 
     // ==================== EXECUTION OPERATIONS ====================
 
     /**
      * Run program with specified inputs and degree
      */
+
+    private void setupInputs(){
+        List<String> Inputs = new ArrayList<>(engine.getProgram().getInputVariables());
+       debugPaneController.setupInputs(Inputs);
+    }
+
     private void runProgram(List<Long> inputs, int degree) {
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
@@ -249,12 +234,14 @@ public class AppController implements Initializable {
             }
 
             // Show results
+
             if (!history.isEmpty()) {
                 HistoryDTO lastRun = history.get(history.size() - 1);
                 showInfo("Execution Complete",
                         "Program executed successfully!\n" +
                                 "Result: y = " + lastRun.getResultY() + "\n" +
                                 "Total cycles: " + lastRun.getTotalCycles());
+                debugPaneController.updateResults(lastRun.getResultY(), lastRun.getTotalCycles());
             }
 
         } catch (Exception e) {
@@ -265,19 +252,20 @@ public class AppController implements Initializable {
     }
 
     /**
-     * Start debug mode execution (future implementation)
+     * Start debug mode execution
      */
     private void debugProgram() {
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
         }
+
         // TODO: Implement debug mode
         showInfo("Debug Mode", "Debug mode not yet implemented");
     }
 
     /**
-     * Stop current execution (future implementation)
+     * Stop current execution
      */
     private void stopExecution() {
         // TODO: Implement execution stopping
@@ -304,7 +292,6 @@ public class AppController implements Initializable {
             }
 
             runProgram(inputs, historyItem.getDegree());
-
         } catch (Exception e) {
             showError("Rerun Error", "Failed to rerun from history: " + e.getMessage());
         }
@@ -353,20 +340,20 @@ public class AppController implements Initializable {
      * Show information dialog
      */
     private void showInfo(String title, String message) {
-        Platform.runLater(() -> {
+      /* Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle(title);
             alert.setHeaderText(null);
             alert.setContentText(message);
             alert.showAndWait();
-        });
+        });*/
     }
 
     /**
      * Show error dialog
      */
     private void showError(String title, String message) {
-        Platform.runLater(() -> {
+     /*   Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle(title);
             alert.setHeaderText(null);
@@ -374,7 +361,7 @@ public class AppController implements Initializable {
             alert.showAndWait();
         });
         System.err.println("ERROR - " + title + ": " + message);
-    }
+    */}
 
     // ==================== GETTERS ====================
 
@@ -390,12 +377,5 @@ public class AppController implements Initializable {
         return currentFilePath;
     }
 
-    // ==================== FUTURE IMPLEMENTATIONS ====================
 
-    // TODO: Implement program/function context selection
-    // TODO: Add file chooser dialog support
-    // TODO: Implement step-by-step debugging
-    // TODO: Add execution control (pause, resume, step)
-    // TODO: Implement advanced program analysis features
-    // TODO: Add program export/import functionality
 }
