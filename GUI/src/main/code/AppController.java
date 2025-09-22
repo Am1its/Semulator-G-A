@@ -8,6 +8,7 @@ import component.header.HeaderController;
 import component.instructions.InstructionsController;
 import component.debug_execution.DebuggerExecutionController;
 import component.history.HistoryController;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
@@ -16,10 +17,7 @@ import javafx.stage.Stage;
 import javafx.application.Platform;
 import java.io.File;
 import java.net.URL;
-import java.util.ResourceBundle;
-import java.util.List;
-import java.util.Map;
-import java.util.ArrayList;
+import java.util.*;
 
 /**
  * Main Application Controller - Connects GUI components to Logic Engine
@@ -32,7 +30,7 @@ public class AppController implements Initializable {
     @FXML private InstructionsController instructionsPaneController;
     @FXML private DebuggerExecutionController debugPaneController;
     @FXML private HistoryController historyPaneController;
-
+    private final Map<Integer,List<DebuggerExecutionController.VariableRow>> historyVariable = new HashMap<>();
     // Logic Engine
     private Engine engine;
 
@@ -127,10 +125,10 @@ public class AppController implements Initializable {
                 // Update UI state
                 updateProgramLoadedState(true);
 
-                showInfo("File Loaded",
+              /*  showInfo("File Loaded",
                         "Program '" + program.getProgramName() + "' loaded successfully!\n" +
                                 "Instructions: " + program.getInstructionsDTO().size() + "\n" +
-                                "Max Degree: " + engine.getMaxDegree());
+                                "Max Degree: " + engine.getMaxDegree());*/
 
             } else {
                 showError("Load Failed", "Failed to load program from file: " + filePath);
@@ -185,9 +183,9 @@ public class AppController implements Initializable {
                 headerPaneController.setCurrentDegree(degree);
             }
 
-            showInfo("Program Expanded",
+          /*  showInfo("Program Expanded",
                     "Program expanded to degree " + degree + "\n" +
-                            "Total instructions: " + expanded.getInstructionsDTO().size());
+                            "Total instructions: " + expanded.getInstructionsDTO().size());*/
 
         } catch (Exception e) {
             System.err.println("Error expanding program: " + e.getMessage());
@@ -250,10 +248,17 @@ public class AppController implements Initializable {
 
             if (!history.isEmpty()) {
                 HistoryDTO lastRun = history.get(history.size() - 1);
-                showInfo("Execution Complete",
+
+                List<DebuggerExecutionController.VariableRow> snapshot = new ArrayList<>();
+                for (var row : debugPaneController.getVariableData()) {
+                    snapshot.add(new DebuggerExecutionController.VariableRow(row.getName(), row.getValue())); // עותק עמוק
+                }
+                historyVariable.put(lastRun.getRunNum(), snapshot);
+
+             /*   showInfo("Execution Complete",
                         "Program executed successfully!\n" +
                                 "Result: y = " + lastRun.getResultY() + "\n" +
-                                "Total cycles: " + lastRun.getTotalCycles());
+                                "Total cycles: " + lastRun.getTotalCycles());*/
                 debugPaneController.updateResults(lastRun.getResultY(), lastRun.getTotalCycles());
             }
 
@@ -315,14 +320,19 @@ public class AppController implements Initializable {
      */
     private void showHistoryDetails(HistoryDTO historyItem) {
         if (historyItem == null) return;
+        showInfo("History Details", ":"+ historyVariable.get(1).get(2).getName()+" = "+historyVariable.get(1).get(2).getValue());
+        showInfo("History Details", ":"+ historyVariable.get(2).get(2).getName()+" = "+historyVariable.get(2).get(2).getValue());
 
         StringBuilder details = new StringBuilder();
         details.append("Run #").append(historyItem.getRunNum()).append("\n");
         details.append("Degree: ").append(historyItem.getDegree()).append("\n");
         details.append("Inputs:\n");
-        for (String input : historyItem.getInputs()) {
-            details.append("  ").append(input).append("\n");
+        for(DebuggerExecutionController.VariableRow var: historyVariable.get(historyItem.getRunNum())) {
+            details.append(var.getName()).append(" = ").append(var.getValue()).append("\n");
         }
+       /* for (String input : historyItem.getInputs()) {
+            details.append("  ").append(input).append("\n");
+        }*/
         details.append("Result: y = ").append(historyItem.getResultY()).append("\n");
         details.append("Cycles: ").append(historyItem.getTotalCycles());
 
@@ -353,13 +363,13 @@ public class AppController implements Initializable {
      * Show information dialog
      */
     private void showInfo(String title, String message) {
-      /* Platform.runLater(() -> {
+       Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle(title);
             alert.setHeaderText(null);
             alert.setContentText(message);
             alert.showAndWait();
-        });*/
+        });
     }
 
     /**

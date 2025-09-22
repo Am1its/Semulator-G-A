@@ -125,6 +125,7 @@ public class HistoryController {
         HistoryDTO selected = getSelectedHistoryItem();
         if (selected != null && onShowDetailsAction != null) {
             onShowDetailsAction.accept(selected);
+
         } else {
             showAlert("No Selection", "Please select a history item to show details");
         }

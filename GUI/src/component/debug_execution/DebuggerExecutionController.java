@@ -534,4 +534,8 @@ public class DebuggerExecutionController {
             return s1.compareTo(s2);
         }
     }
+
+    public ObservableList<VariableRow> getVariableData() {
+        return variableData;
+    }
 }
