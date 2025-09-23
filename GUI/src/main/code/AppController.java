@@ -330,6 +330,7 @@ public class AppController implements Initializable {
                   return true;
                 }
             }
+          instructionsPaneController.highlightInstruction(currIndex);
           variableValues = context.variableState();
           debugPaneController.updateVariables(variableValues);
           debugPaneController.updateResults(-1,totalCycles);

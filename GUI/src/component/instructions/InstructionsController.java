@@ -297,6 +297,7 @@ public class InstructionsController {
     /**
      * Highlight instructions by selected option from ComboBox
      */
+
     public void highlightByType(String selectedItem) {
         System.out.println("Highlighting: " + selectedItem);
 
@@ -375,13 +376,15 @@ public class InstructionsController {
      * Highlight specific instruction by number (for external use)
      */
     public void highlightInstruction(int instructionNumber) {
-        for (int i = 0; i < instructionData.size(); i++) {
+        instructionTable.getSelectionModel().select(instructionNumber-1);
+        instructionTable.scrollTo(instructionNumber-1);
+        /*for (int i = 0; i < instructionData.size(); i++) {
             if (instructionData.get(i).getNumber() == instructionNumber) {
                 instructionTable.getSelectionModel().select(i);
                 instructionTable.scrollTo(i);
                 break;
             }
-        }
+        }*/
     }
 
     // ==================== FUTURE IMPLEMENTATIONS ====================
