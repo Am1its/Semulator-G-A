@@ -1,5 +1,7 @@
 package component.debug_execution;
 
+import all.logic.instruction.Instruction;
+import all.logic.label.FixedLabel;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.collections.FXCollections;
@@ -51,6 +53,8 @@ public class DebuggerExecutionController {
     private Runnable onDebugAction;
     private Runnable onStopAction;
     private Runnable onNewRunAction;
+    private Runnable onStepOverAction;
+    private Runnable onResumeAction;
 
     // State
     private boolean programLoaded = false;
@@ -59,6 +63,7 @@ public class DebuggerExecutionController {
     private boolean isExecuted = false;
     private List<TextField> inputFields = new ArrayList<>();
     private ObservableList<VariableRow> variableData = FXCollections.observableArrayList();
+    private List<Instruction> instructions = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -109,7 +114,7 @@ public class DebuggerExecutionController {
      * Create table columns programmatically
      */
     @SuppressWarnings("unchecked")
-    private void createTableColumns() {
+    public void createTableColumns() {
         variableNameColumn = new TableColumn<>("Variable");
         variableValueColumn = new TableColumn<>("Value");
 
@@ -167,7 +172,10 @@ public class DebuggerExecutionController {
         List<Long> inputs = collectInputs();
         int degree = 0; // Default degree - can be made configurable
         if (onExecutionAction != null) {
+            isExecuted = true;
             setRunningState(true);
+            stopExecution.setDisable(true);
+
             onExecutionAction.accept(inputs, degree);
         }
     }
@@ -177,15 +185,18 @@ public class DebuggerExecutionController {
      */
     @FXML
     private void handleStartDebug() {
+
         if (!programLoaded) {
             showAlert("No Program", "Please load a program first");
             return;
         }
 
+
         if (onDebugAction != null) {
             setDebuggingState(true);
             onDebugAction.run();
         }
+
     }
 
     /**
@@ -200,13 +211,26 @@ public class DebuggerExecutionController {
         setDebuggingState(false);
     }
 
+
+
+
+
+
     /**
      * Handle Resume Execution button
      */
     @FXML
-    private void handleResumeExecution() {
-        // TODO: Implement resume functionality
-        showAlert("Resume", "Resume functionality not yet implemented");
+    public void handleResumeExecution() {
+
+        onResumeAction.run();
+        setDebuggingState(false);
+        setRunningState(false);
+        //newRun.setDisable(false);
+        startDebug.setDisable(true);
+        stopExecution.setDisable(true);
+        resumeExecution.setDisable(true);
+        stepOver.setDisable(true);
+        //showAlert("Resume", "Resume functionality not yet implemented");
     }
 
     /**
@@ -214,9 +238,12 @@ public class DebuggerExecutionController {
      */
     @FXML
     private void handleStepOver() {
-        // TODO: Implement step over functionality
-        showAlert("Step Over", "Step over functionality not yet implemented");
+       onStepOverAction.run();
+       //setDebuggingState(true);
+       // showAlert("Step Over", "Step over functionality not yet implemented");
     }
+
+
 
     /**
      * Handle New Run button
@@ -227,6 +254,8 @@ public class DebuggerExecutionController {
         clearInputs();
         setRunningState(false);
         setDebuggingState(false);
+        setReadyState();
+        stepOver.setDisable(true);
        if(onNewRunAction != null) {
            onNewRunAction.run();
        }
@@ -363,9 +392,9 @@ public class DebuggerExecutionController {
 
         // Update result if 'y' variable exists
 
-        if ( yRow.getValue() != null && resultLabel != null) {
-            resultLabel.setText("Result: y = " + yRow.getValue());
-        }
+       // if ( yRow.getValue() != null && resultLabel != null ) {
+         //   resultLabel.setText("Result: y = " + yRow.getValue());
+        //}
     }
 
 
@@ -375,14 +404,16 @@ public class DebuggerExecutionController {
      */
     public void updateResults(long result, int cycles) {
         if (resultLabel != null) {
-            resultLabel.setText("Result: y = " + result);
+            if (result != -1)
+            {  resultLabel.setText("Result: y = " + result);
+            setFinishRunningState();}
         }
         if (cyclesLabel != null) {
             cyclesLabel.setText("Cycles: " + cycles);
         }
 
         isExecuted = true;
-        setRunningState(false);
+        //setRunningState(false);
     }
 
     /**
@@ -437,6 +468,18 @@ public class DebuggerExecutionController {
         }
     }
 
+    private void setReadyState() {
+        if(statusLabel != null) {
+            statusLabel.setText("Ready to execute/debug");
+        }
+    }
+
+    private void setFinishRunningState() {
+        if(statusLabel != null) {
+            statusLabel.setText("Finish running...");
+        }
+    }
+
     /**
      * Update UI state based on current state
      */
@@ -470,6 +513,14 @@ public class DebuggerExecutionController {
      */
     public void setOnExecution(BiConsumer<List<Long>, Integer> action) {
         this.onExecutionAction = action;
+    }
+
+    public void setStepOver(Runnable action) {
+        this.onStepOverAction = action;
+    }
+
+    public void setOnResume(Runnable action) {
+        this.onResumeAction = action;
     }
 
     /**

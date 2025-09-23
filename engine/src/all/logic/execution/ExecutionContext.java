@@ -30,4 +30,8 @@ public class ExecutionContext implements Execution {
     public Map<Variable, Long> variableState() {
         return Collections.unmodifiableMap(variableValues);
     }
+
+    public void resetVariables() {
+        variableValues.clear();
+    }
 }

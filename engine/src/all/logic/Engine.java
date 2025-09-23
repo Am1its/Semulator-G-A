@@ -211,6 +211,12 @@ public class Engine {
         return temp;
     }
 
+    public ProgramImpl getProgramImpl(){
+        if(runProgram == null)
+            return program;
+        return runProgram;
+    }
+
     public List<String> getUsedWorkVars() {
         if(LabelsinWork.isEmpty()) {
             for(Variable var : endValues.keySet())

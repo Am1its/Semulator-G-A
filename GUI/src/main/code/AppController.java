@@ -1,21 +1,24 @@
 package main.code;
 
 import all.logic.Engine;
+import all.logic.execution.ExecutionContext;
+import all.logic.instruction.Instruction;
+import all.logic.label.FixedLabel;
 import all.logic.program.ProgramDTO;
 import all.logic.execution.HistoryDTO;
 import all.logic.variable.Variable;
+import all.logic.variable.VariableImpl;
+import all.logic.variable.VariableType;
 import component.header.HeaderController;
 import component.instructions.InstructionsController;
 import component.debug_execution.DebuggerExecutionController;
 import component.history.HistoryController;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.stage.FileChooser;
-import javafx.stage.Stage;
 import javafx.application.Platform;
-import java.io.File;
+
 import java.net.URL;
 import java.util.*;
 
@@ -26,13 +29,22 @@ import java.util.*;
 public class AppController implements Initializable {
 
     // FXML Controller References
-    @FXML private HeaderController headerPaneController;
-    @FXML private InstructionsController instructionsPaneController;
-    @FXML private DebuggerExecutionController debugPaneController;
-    @FXML private HistoryController historyPaneController;
-    private final Map<Integer,List<DebuggerExecutionController.VariableRow>> historyVariable = new HashMap<>();
+    @FXML
+    private HeaderController headerPaneController;
+    @FXML
+    private InstructionsController instructionsPaneController;
+    @FXML
+    private DebuggerExecutionController debugPaneController;
+    @FXML
+    private HistoryController historyPaneController;
+    private final Map<Integer, List<DebuggerExecutionController.VariableRow>> historyVariable = new HashMap<>();
     // Logic Engine
     private Engine engine;
+    private List<Instruction> instructions= new ArrayList<>();
+    Map<Variable, Long> variableValues = new HashMap<>();
+    private int currIndex=0;
+    ExecutionContext context;
+    private int totalCycles=0;
 
     // Current program state
     private String currentFilePath = "";
@@ -74,6 +86,9 @@ public class AppController implements Initializable {
             debugPaneController.setOnDebug(this::debugProgram);
             debugPaneController.setOnStop(this::stopExecution);
             debugPaneController.setOnNewRun(this::setNewRun);
+            debugPaneController.setStepOver(this::stepOver);
+            debugPaneController.setOnResume(this::resumeExecution);
+            //debugPaneController.setOnDebug(this::debugProgram);
             //debugPaneController.setupInputs(this::setUpInputs);
         }
 
@@ -139,7 +154,7 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
-        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
+        headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
         setupInputs();
         //runProgram(debugPaneController.collectInputs(),0);
 
@@ -154,7 +169,7 @@ public class AppController implements Initializable {
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("XML Files", "*.xml")
         );
-}
+    }
 
     // ==================== PROGRAM OPERATIONS ====================
 
@@ -192,8 +207,9 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
-        headerPaneController.setHighlight(engine.getUsedLabels(),engine.getUsedWorkVars());
-        runProgram(debugPaneController.collectInputs(),degree);
+        headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+        setNewRun();
+        //runProgram(debugPaneController.collectInputs(), degree);
     }
 
     /**
@@ -206,18 +222,20 @@ public class AppController implements Initializable {
     }
 
 
-
     // ==================== EXECUTION OPERATIONS ====================
 
     /**
      * Run program with specified inputs and degree
      */
 
-    private void setupInputs(){
+    private void setupInputs() {
         List<String> Inputs = new ArrayList<>(engine.getProgram().getInputVariables());
-       debugPaneController.setupInputs(Inputs);
+        debugPaneController.setupInputs(Inputs);
     }
-    private void setNewRun(){
+
+    private void setNewRun() {
+        currIndex=0;
+        totalCycles=0;
         debugPaneController.handleNewRun();
     }
 
@@ -272,22 +290,94 @@ public class AppController implements Initializable {
     /**
      * Start debug mode execution
      */
+    private void setInputs(List<Long> input) {
+        int index = 0;
+        for (long inp : input) {
+            // if (index >= program.getInputVariables().size()) break;
+            String varName = engine.getProgram().getInputVariables().get(index++);
+            int varId = 0;
+            try {
+                varId = Integer.parseInt(varName.substring(1));
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            }
+            Variable inputVar = new VariableImpl(VariableType.INPUT, varId);
+            context.addInputVariable(inputVar);
+            context.updateVariable(inputVar, inp);
+
+        }
+       //debugPaneController.updateVariables(context.variableState());
+    }
+   private boolean step() {
+       //debugPaneController.updateVariables(variableValues);
+        Instruction currentInstruction = instructions.get(currIndex);
+        all.logic.label.Label nextLabel;
+        nextLabel = currentInstruction.execute(context);
+        totalCycles += currentInstruction.cycles();
+        if (nextLabel == FixedLabel.EMPTY) {
+            currIndex += 1;
+                if (currIndex >= instructions.size()) {
+                    return true;
+                }
+                currentInstruction = instructions.get(currIndex);
+            } else if (nextLabel != FixedLabel.EXIT) {
+                all.logic.label.Label labelToFind = nextLabel;
+                currentInstruction = instructions.stream()
+                        .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
+                        .findFirst()
+                        .orElse(null);
+                currIndex = instructions.indexOf(currentInstruction);
+                if (currentInstruction == null) {
+                  return true;
+                }
+            }
+          variableValues = context.variableState();
+          debugPaneController.updateVariables(variableValues);
+          debugPaneController.updateResults(-1,totalCycles);
+          if(nextLabel == FixedLabel.EXIT|| currIndex>=instructions.size())
+              return true;
+            return false;
+          //headerPaneController.setHighlight();
+
+    }
+
+
+
     private void debugProgram() {
+        context = new ExecutionContext();
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
         }
-
-        // TODO: Implement debug mode
-        showInfo("Debug Mode", "Debug mode not yet implemented");
+        //setupInputs();
+        setInputs(debugPaneController.collectInputs());
+        instructions = engine.getProgramImpl().getInstructions();
+        //debugPaneController.createTableColumns();
+        //instructionDTOs=engine.getProgram().getInstructionsDTO();
+        //showInfo("Debug Mode", "Debug mode not yet implemented");
     }
 
     /**
      * Stop current execution
      */
     private void stopExecution() {
-        // TODO: Implement execution stopping
-        showInfo("Stop", "Stop execution not yet implemented");
+        setNewRun();
+       currIndex=0;
+       totalCycles=0;
+       variableValues.clear();
+    }
+
+    private void stepOver(){
+      if(step())
+      {
+          currIndex=0;
+          totalCycles=0;
+          debugPaneController.handleResumeExecution();
+      }
+    }
+    private void resumeExecution() {
+        currIndex=0;
+        totalCycles=0;
+        runProgram(debugPaneController.collectInputs(), headerPaneController.getCurrentDegree());
     }
 
     // ==================== HISTORY OPERATIONS ====================
@@ -320,8 +410,6 @@ public class AppController implements Initializable {
      */
     private void showHistoryDetails(HistoryDTO historyItem) {
         if (historyItem == null) return;
-        showInfo("History Details", ":"+ historyVariable.get(1).get(2).getName()+" = "+historyVariable.get(1).get(2).getValue());
-        showInfo("History Details", ":"+ historyVariable.get(2).get(2).getName()+" = "+historyVariable.get(2).get(2).getValue());
 
         StringBuilder details = new StringBuilder();
         details.append("Run #").append(historyItem.getRunNum()).append("\n");
