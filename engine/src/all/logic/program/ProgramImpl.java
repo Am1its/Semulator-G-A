@@ -2,9 +2,8 @@ package all.logic.program;
 
 import all.logic.instruction.Instruction;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.*;
+
 import all.logic.variable.Variable;
 import all.logic.variable.VariableType;
 import all.logic.label.Label;
@@ -15,6 +14,8 @@ public class ProgramImpl implements Program{
     private final List<Instruction> instructions;
     private final LinkedHashSet<String> inputVariables = new LinkedHashSet<>();
     private final LinkedHashSet<String> labels = new LinkedHashSet<>();
+    private final Map<String, Function> functions = new HashMap<>();
+
 
     public ProgramImpl(String name) {
         this.name = name;
@@ -82,4 +83,9 @@ public class ProgramImpl implements Program{
         }
     }
 
+    public void addFunction(Function f) { functions.put(f.getName(), f); }
+    public Function getFunction(String name) { return functions.get(name); }
+    public List<Function> getFunctions() {
+        return new ArrayList<>(functions.values());
+    }
 }

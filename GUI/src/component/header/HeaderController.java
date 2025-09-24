@@ -1,6 +1,7 @@
 package component.header;
 
 import all.logic.Engine;
+import all.logic.program.Function;
 import all.logic.variable.Variable;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -28,13 +29,14 @@ public class HeaderController {
     @FXML private TextField currFile;
 
 
+
     // ==================== CALLBACK HANDLERS ====================
 
     private Consumer<String> onLoadFileAction;
     private Consumer<Integer> onExpandAction;
     private Consumer<Integer> onCollapseAction;
     private Consumer<String> onHighlightAction;
-
+    private Consumer<String> onSelector;
     // ==================== STATE VARIABLES ====================
 
     private boolean programLoaded = false;
@@ -63,6 +65,7 @@ public class HeaderController {
         // Add initial items for expand/collapse
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
+        selector.getItems().addAll("cds", "dsf");
 
         // Setup file path field
         currFile.setEditable(false);
@@ -104,7 +107,13 @@ public class HeaderController {
         });
 
         // Program selector handler (future implementation)
-        //selector.setOnAction(event -> handleProgramSelector());
+       selector.setOnAction(event -> {
+           String selectedFile = selector.getValue();
+           if (selectedFile != null && onSelector != null) {
+               onSelector.accept(selectedFile);
+           }
+       });
+
 
         // Highlight selection handler
         highlight.setOnAction(event -> {
@@ -171,8 +180,17 @@ public class HeaderController {
      */
     @FXML
     private void handleProgramSelector() {
-        // TODO: Implement program/function selector functionality
-        showAlert("Program Selector", "Program selector functionality not yet implemented");
+
+    }
+
+    public void setSelector(String name, List<Function> functions)
+    {
+        selector.getItems().clear();
+        selector.getItems().add(name);
+        if(!functions.isEmpty()) {
+            for(Function f : functions)
+                selector.getItems().add(f.getName());
+        }
     }
 
     // ==================== UI STATE MANAGEMENT ====================
@@ -312,6 +330,9 @@ public class HeaderController {
         this.onHighlightAction = action;
     }
 
+    public void setOnSelector(Consumer<String> action) {
+        this.onSelector = action;
+    }
     // ==================== UTILITY METHODS ====================
 
     /**

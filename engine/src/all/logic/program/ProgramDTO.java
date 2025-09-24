@@ -47,7 +47,7 @@ public class ProgramDTO {
         return instructionDTOs;
     }
 
-    public char getType(Instruction inst) {
+    public static char getType(Instruction inst) {
         if (inst instanceof SyntheticInstruction)
             return 'S';
         else
@@ -59,9 +59,10 @@ public class ProgramDTO {
     }
 
 
-    public InstructionDTO changeToDTO(Instruction instruction) {
+    public static InstructionDTO changeToDTO(Instruction instruction) {
         if (instruction != null ) {
-            char type = getType(instruction);
+            char type =
+                    getType(instruction);
             return new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), changeToDTO(instruction.getParent()));
         }
         return null;

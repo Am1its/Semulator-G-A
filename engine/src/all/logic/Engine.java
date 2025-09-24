@@ -13,10 +13,7 @@ import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.label.LabelImpl;
-import all.logic.program.LabelFactory;
-import all.logic.program.ProgramDTO;
-import all.logic.program.ProgramImpl;
-import all.logic.program.VariableFactory;
+import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.label.Label;
 
@@ -213,7 +210,7 @@ public class Engine {
 
     public ProgramImpl getProgramImpl(){
         if(runProgram == null)
-            return program;
+           return program;
         return runProgram;
     }
 
@@ -229,6 +226,9 @@ public class Engine {
         return temp;
     }
 
+    public List<Function> getFunctions() {
+        return program.getFunctions();
+    }
 }
 
 

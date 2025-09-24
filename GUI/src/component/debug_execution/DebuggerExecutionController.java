@@ -2,6 +2,7 @@ package component.debug_execution;
 
 import all.logic.instruction.Instruction;
 import all.logic.label.FixedLabel;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.collections.FXCollections;
@@ -170,12 +171,11 @@ public class DebuggerExecutionController {
         }
 
         List<Long> inputs = collectInputs();
-        int degree = 0; // Default degree - can be made configurable
+        int degree = -1; // Default degree - can be made configurable
         if (onExecutionAction != null) {
             isExecuted = true;
             setRunningState(true);
             stopExecution.setDisable(true);
-
             onExecutionAction.accept(inputs, degree);
         }
     }
@@ -256,12 +256,13 @@ public class DebuggerExecutionController {
         setDebuggingState(false);
         setReadyState();
         stepOver.setDisable(true);
-       if(onNewRunAction != null) {
+
+     /*  if(onNewRunAction != null) {
            onNewRunAction.run();
        }
         if (statusLabel != null) {
             statusLabel.setText("Ready for new run");
-        }
+        }*/
     }
 
     // ==================== INPUT MANAGEMENT ====================
@@ -300,6 +301,13 @@ public class DebuggerExecutionController {
         }
     }
 
+
+    public void fillInputs(List<String> values) {
+        int n = Math.min(values.size(), inputFields.size());
+        for (int i = 0; i < n; i++) {
+            inputFields.get(i).setText(values.get(i)); // לא setPromptText
+        }
+    }
     /**
      * Collect inputs from input fields
      */

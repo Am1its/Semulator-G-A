@@ -76,6 +76,7 @@ public class AppController implements Initializable {
             headerPaneController.setOnExpand(this::expandProgram);
             headerPaneController.setOnCollapse(this::expandProgram);
             headerPaneController.setOnHighlight(this::handleHighlighting);
+            headerPaneController.setOnSelector(this::handleSelector);
 
 
         }
@@ -155,6 +156,7 @@ public class AppController implements Initializable {
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
         headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+        headerPaneController.setSelector(engine.getProgramImpl().getName(), engine.getProgramImpl().getFunctions());
         setupInputs();
         //runProgram(debugPaneController.collectInputs(),0);
 
@@ -208,8 +210,9 @@ public class AppController implements Initializable {
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
         headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
-        setNewRun();
+
         //runProgram(debugPaneController.collectInputs(), degree);
+        setNewRun();
     }
 
     /**
@@ -221,6 +224,13 @@ public class AppController implements Initializable {
         }
     }
 
+    private void handleSelector(String option) {
+        engine.getFunctions().forEach(f -> {
+            if(f.getName().equals(option)) {
+                instructionsPaneController.updateInstructions(f.getInstructionsDTO());
+            }
+        });
+    }
 
     // ==================== EXECUTION OPERATIONS ====================
 
@@ -243,8 +253,8 @@ public class AppController implements Initializable {
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
-        }
-
+        }if(degree == -1)
+            degree = headerPaneController.getCurrentDegree();
         try {
             System.out.println("Running program with inputs: " + inputs + ", degree: " + degree);
 
@@ -316,6 +326,7 @@ public class AppController implements Initializable {
         if (nextLabel == FixedLabel.EMPTY) {
             currIndex += 1;
                 if (currIndex >= instructions.size()) {
+                    //instructionsPaneController.highlightInstruction(currIndex);
                     return true;
                 }
                 currentInstruction = instructions.get(currIndex);
@@ -327,6 +338,7 @@ public class AppController implements Initializable {
                         .orElse(null);
                 currIndex = instructions.indexOf(currentInstruction);
                 if (currentInstruction == null) {
+                    //instructionsPaneController.highlightInstruction(currIndex);
                   return true;
                 }
             }
@@ -387,23 +399,26 @@ public class AppController implements Initializable {
      * Rerun execution from history
      */
     private void rerunFromHistory(HistoryDTO historyItem) {
-        if (historyItem == null) return;
+        debugPaneController.handleNewRun();
+        headerPaneController.setCurrentDegree(historyItem.getDegree());
 
-        try {
+      //  if (historyItem == null) return;
             // Convert history inputs back to Long list
-            List<Long> inputs = new ArrayList<>();
+        List<String> inputs = new ArrayList<>();
             for (String input : historyItem.getInputs()) {
                 // Parse "x1 = 5" format
                 String[] parts = input.split(" = ");
-                if (parts.length == 2) {
-                    inputs.add(Long.parseLong(parts[1]));
-                }
+                //if (parts.length == 2) {
+                inputs.add(parts[1]);
+                //showInfo("Dscs","asc"+parts[1]);
+                //}
             }
 
-            runProgram(inputs, historyItem.getDegree());
-        } catch (Exception e) {
-            showError("Rerun Error", "Failed to rerun from history: " + e.getMessage());
-        }
+           // System.exit(0);
+            //debugPaneController.Inputs(inputs);
+            debugPaneController.fillInputs(inputs);
+            //runProgram(inputs, historyItem.getDegree());
+
     }
 
     /**
@@ -415,7 +430,7 @@ public class AppController implements Initializable {
         StringBuilder details = new StringBuilder();
         details.append("Run #").append(historyItem.getRunNum()).append("\n");
         details.append("Degree: ").append(historyItem.getDegree()).append("\n");
-        details.append("Inputs:\n");
+        details.append("Variables result:\n");
         for(DebuggerExecutionController.VariableRow var: historyVariable.get(historyItem.getRunNum())) {
             details.append(var.getName()).append(" = ").append(var.getValue()).append("\n");
         }

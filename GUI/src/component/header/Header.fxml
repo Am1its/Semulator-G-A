@@ -32,7 +32,7 @@
                             </rowConstraints>
                             <children>
                                 <Button fx:id="loadFile" alignment="CENTER" mnemonicParsing="false" prefHeight="25.0" prefWidth="88.0" text="Load File" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <ComboBox prefWidth="150.0" promptText="Program\function selector" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="selector" prefWidth="150.0" promptText="Program\function selector" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                             </children>
                         </GridPane>
                     </children>
