@@ -4,6 +4,7 @@ import all.logic.instruction.Instruction;
 import all.logic.label.FixedLabel;
 
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -597,4 +598,13 @@ public class DebuggerExecutionController {
     public ObservableList<VariableRow> getVariableData() {
         return variableData;
     }
+
+    /**
+     * Get the execution panel for animations
+     */
+    public Node getExecutionPanel() {
+        return startExecution.getParent();
+    }
+
+
 }

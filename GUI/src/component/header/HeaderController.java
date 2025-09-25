@@ -11,6 +11,11 @@ import java.io.File;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
+import utils.AnimationManager;
+import utils.ThemeManager;
+
 
 /**
  * Controller for Header component
@@ -20,14 +25,26 @@ public class HeaderController {
 
     // ==================== FXML COMPONENTS ====================
 
-    @FXML private Button loadFile;
-    @FXML private ComboBox<String> selector;
-    @FXML private ComboBox<Integer> expand;
-    @FXML private ComboBox<Integer> collapse;
-    @FXML private ComboBox<String> highlight;
-    @FXML private Label currDegree;
-    @FXML private TextField currFile;
+    @FXML
+    private Button loadFile;
+    @FXML
+    private ComboBox<String> selector;
+    @FXML
+    private ComboBox<Integer> expand;
+    @FXML
+    private ComboBox<Integer> collapse;
+    @FXML
+    private ComboBox<String> highlight;
+    @FXML
+    private Label currDegree;
+    @FXML
+    private TextField currFile;
+    @FXML
+    private ComboBox<String> themeSelector;
+    @FXML
+    private CheckBox animationsToggle;
 
+    private ThemeManager themeManager;
 
 
     // ==================== CALLBACK HANDLERS ====================
@@ -48,9 +65,17 @@ public class HeaderController {
 
     @FXML
     public void initialize() throws Exception {
+        initializeManagers();
         setupControls();
         setupEventHandlers();
         updateUIState();
+    }
+
+    /**
+     * Initialize theme and animation managers
+     */
+    private void initializeManagers() {
+        themeManager = ThemeManager.getInstance();
     }
 
     /**
@@ -66,6 +91,12 @@ public class HeaderController {
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
         selector.getItems().addAll("cds", "dsf");
+
+        // Setup theme selector
+        setupThemeSelector();
+
+        // Setup animations toggle
+        setupAnimationsToggle();
 
         // Setup file path field
         currFile.setEditable(false);
@@ -88,7 +119,21 @@ public class HeaderController {
         currFile.setOnAction(event -> handleLoadFile());
 
         // Load File button action
-        loadFile.setOnAction(event -> handleLoadFile());
+        loadFile.setOnAction(event -> {
+            // Play animation when loading file
+            AnimationManager.animateFileLoading(loadFile);
+            handleLoadFile();
+        });
+
+        // Theme selector handler
+        themeSelector.setOnAction(event -> {
+            String selectedTheme = themeSelector.getValue();
+            if (selectedTheme != null) {
+                themeManager.applyTheme(selectedTheme);
+                System.out.println("Theme changed to: " + selectedTheme);
+            }
+        });
+
 
         // Expand selection handler
         expand.setOnAction(event -> {
@@ -107,12 +152,12 @@ public class HeaderController {
         });
 
         // Program selector handler (future implementation)
-       selector.setOnAction(event -> {
-           String selectedFile = selector.getValue();
-           if (selectedFile != null && onSelector != null) {
-               onSelector.accept(selectedFile);
-           }
-       });
+        selector.setOnAction(event -> {
+            String selectedFile = selector.getValue();
+            if (selectedFile != null && onSelector != null) {
+                onSelector.accept(selectedFile);
+            }
+        });
 
 
         // Highlight selection handler
@@ -122,6 +167,66 @@ public class HeaderController {
                 onHighlightAction.accept(selectedOption);
             }
         });
+    }
+
+    /**
+     * Setup theme selector with available themes
+     */
+    private void setupThemeSelector() {
+        if (themeSelector != null) {
+            themeSelector.getItems().clear();
+            for (String theme : themeManager.getAvailableThemes()) {
+                themeSelector.getItems().add(theme);
+            }
+            themeSelector.setValue(themeManager.getCurrentTheme());
+        }
+    }
+
+    /**
+     * Setup animations toggle checkbox
+     */
+    private void setupAnimationsToggle() {
+        if (animationsToggle != null) {
+            animationsToggle.setSelected(AnimationManager.areAnimationsEnabled());
+
+            // הוסף event handler לcheckbox
+            animationsToggle.setOnAction(event -> {
+                boolean enabled = animationsToggle.isSelected();
+                AnimationManager.setAnimationsEnabled(enabled);
+                System.out.println("Animations " + (enabled ? "enabled" : "disabled"));
+            });
+        }
+    }
+    // ==================== THEME MANAGEMENT ====================
+    /**
+     * Set the scene for theme management
+     */
+    public void setScene(Scene scene) {
+        themeManager.setScene(scene);
+    }
+
+    /**
+     * Apply theme programmatically
+     */
+    public void applyTheme(String themeName) {
+        themeManager.applyTheme(themeName);
+        themeSelector.setValue(themeName);
+    }
+
+    // ==================== ANIMATION MANAGEMENT ====================
+    /**
+     * Enable or disable animations
+     */
+    public void setAnimationsEnabled(boolean enabled) {
+        AnimationManager.setAnimationsEnabled(enabled);
+        animationsToggle.setSelected(enabled);
+    }
+
+    /**
+     * Animate button press for any button
+     */
+    public void animateButtonPress(Button button) {
+        AnimationManager.animateButtonPress(button);
     }
 
     // ==================== FILE OPERATIONS ====================
@@ -175,20 +280,12 @@ public class HeaderController {
         }
     }
 
-    /**
-     * Handle Program Selector button click (future implementation)
-     */
-    @FXML
-    private void handleProgramSelector() {
 
-    }
-
-    public void setSelector(String name, List<Function> functions)
-    {
+    public void setSelector(String name, List<Function> functions) {
         selector.getItems().clear();
         selector.getItems().add(name);
-        if(!functions.isEmpty()) {
-            for(Function f : functions)
+        if (!functions.isEmpty()) {
+            for (Function f : functions)
                 selector.getItems().add(f.getName());
         }
     }
@@ -396,8 +493,4 @@ public class HeaderController {
 
     // ==================== FUTURE IMPLEMENTATIONS ====================
 
-    // TODO: Implement file chooser dialog as alternative to text input
-    // TODO: Implement program/function selector with dropdown
-    // TODO: Add program information display
-    // TODO: Add keyboard shortcuts for common operations
 }

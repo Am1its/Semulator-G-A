@@ -2,73 +2,115 @@ package utils;
 
 import javafx.scene.Scene;
 
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * Simple ThemeManager for S-Emulator - Exactly what's required for bonus points
- * Manages 3 themes: DEFAULT, DARK, GREEN
+ * Theme Manager for S-Emulator
+ * Handles theme switching and CSS loading
  */
 public class ThemeManager {
+    private static ThemeManager instance;
+    private Scene currentScene;
+    private String currentTheme = "🎨 Default";
 
-    public enum Theme {
-        DEFAULT("default"),
-        DARK("dark"),
-        GREEN("green");
+    // CSS file mappings
+    private final Map<String, String> themeFiles = new HashMap<>();
 
-        private final String fileName;
+    private ThemeManager() {
+        initializeThemes();
+    }
 
-        Theme(String fileName) {
-            this.fileName = fileName;
+    public static ThemeManager getInstance() {
+        if (instance == null) {
+            instance = new ThemeManager();
         }
-
-        public String getFileName() { return fileName; }
-    }
-
-    private static Theme currentTheme = Theme.DEFAULT;
-    private static Scene currentScene;
-
-    /**
-     * Set the current scene for theme management
-     */
-    public static void setScene(Scene scene) {
-        currentScene = scene;
-        applyTheme(currentTheme);
+        return instance;
     }
 
     /**
-     * Apply a specific theme to the current scene
+     * Initialize available themes
      */
-    public static void applyTheme(Theme theme) {
+    private void initializeThemes() {
+        themeFiles.put("🎨 Default", "/styles/default.css");
+        themeFiles.put("🌙 Dark", "/styles/dark.css");
+        themeFiles.put("🌿 Green", "/styles/green.css");
+    }
+
+    /**
+     * Set the current scene for theme application
+     */
+    public void setScene(Scene scene) {
+        this.currentScene = scene;
+    }
+
+    /**
+     * Apply theme to current scene
+     */
+    public void applyTheme(String themeName) {
         if (currentScene == null) {
-            currentTheme = theme;
+            System.err.println("Scene not set in ThemeManager");
             return;
         }
 
         // Clear existing stylesheets
         currentScene.getStylesheets().clear();
 
-        // Add new theme stylesheet
-        String cssPath = "/styles/" + theme.getFileName() + ".css";
-        try {
-            String cssUrl = ThemeManager.class.getResource(cssPath).toExternalForm();
-            currentScene.getStylesheets().add(cssUrl);
-            currentTheme = theme;
-            System.out.println("Applied theme: " + theme.name());
-        } catch (Exception e) {
-            System.err.println("Could not load theme: " + theme.name());
-            e.printStackTrace();
+        // Apply new theme
+        String cssFile = themeFiles.get(themeName);
+        if (cssFile != null) {
+            try {
+                String cssResource = getClass().getResource(cssFile).toExternalForm();
+                currentScene.getStylesheets().add(cssResource);
+                currentTheme = themeName;
+                System.out.println("Applied theme: " + themeName);
+            } catch (Exception e) {
+                System.err.println("Failed to load theme: " + themeName + " - " + e.getMessage());
+                // Fallback to default theme
+                applyDefaultTheme();
+            }
+        } else {
+            System.err.println("Unknown theme: " + themeName);
+            applyDefaultTheme();
         }
     }
 
     /**
-     * Get current active theme
+     * Apply default theme as fallback
      */
-    public static Theme getCurrentTheme() {
+    private void applyDefaultTheme() {
+        try {
+            String cssResource = getClass().getResource("/styles/default.css").toExternalForm();
+            currentScene.getStylesheets().add(cssResource);
+            currentTheme = "🎨 Default";
+            System.out.println("Applied default theme as fallback");
+        } catch (Exception e) {
+            System.err.println("Failed to load default theme: " + e.getMessage());
+            System.out.println("Running without CSS styling");
+        }
+    }
+
+    /**
+     * Get current theme name
+     */
+    public String getCurrentTheme() {
         return currentTheme;
     }
 
     /**
-     * Get all available themes
+     * Get available theme names
      */
-    public static Theme[] getAvailableThemes() {
-        return Theme.values();
+    public String[] getAvailableThemes() {
+        return themeFiles.keySet().toArray(new String[0]);
+    }
+
+    public void debugCSSFiles() {
+        System.out.println("=== CSS Debug ===");
+        for (Map.Entry<String, String> entry : themeFiles.entrySet()) {
+            String cssFile = entry.getValue();
+            URL resource = getClass().getResource(cssFile);
+            System.out.println("File: " + cssFile + " -> " + (resource != null ? "FOUND" : "NOT FOUND"));
+        }
     }
 }
