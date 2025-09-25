@@ -269,40 +269,11 @@ public class InstructionParser {
                     }
                 }
 
-                instruction = (label != null)
+               /* instruction = (label != null)
                         ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber)
                         : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber);
-                break;
+                break;*/
             }
-
-            case "COMPOSITION": {
-                String firstFunc = "";
-                String secondFunc = "";
-                String spec = argsByName.get("functionArguments");
-
-                firstFunc  = firstNonNull(argsByName.get("firstFunction"), firstFunc);
-                secondFunc = firstNonNull(argsByName.get("secondFunction"), secondFunc);
-
-                List<String> parts = new ArrayList<>();
-                if (spec != null && !spec.isBlank()) parts = splitTopLevelArgs(spec);
-                if (firstFunc.isBlank()  && parts.size() >= 1) firstFunc  = parts.get(0);
-                if (secondFunc.isBlank() && parts.size() >= 2) secondFunc = parts.get(1);
-
-                List<Variable> compInputs = new ArrayList<>();
-                for (int j = 2; j < parts.size(); j++) {
-                    String tok = parts.get(j);
-                    if (!tok.startsWith("(")) {
-                        Variable v = parseVariable(tok);
-                        if (v != null) compInputs.add(v);
-                    }
-                }
-
-                instruction = (label != null)
-                        ? new Composition(variable, label, firstFunc, secondFunc, compInputs, INITIALIZE, instructionNumber)
-                        : new Composition(variable,        firstFunc, secondFunc, compInputs, INITIALIZE, instructionNumber);
-                break;
-            }
-
             case "QUOTE": {
                 String quoteFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
@@ -316,8 +287,8 @@ public class InstructionParser {
                 }
 
                 instruction = (label != null)
-                        ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber)
-                        : new Quote(variable,        quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber);
+                        ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,(ProgramImpl)programContext)
+                        : new Quote(variable,        quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,(ProgramImpl)programContext);
                 break;
             }
 

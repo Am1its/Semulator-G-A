@@ -1,3 +1,4 @@
+/*
 package all.logic.instruction;
 
 import all.logic.execution.Execution;
@@ -104,3 +105,4 @@ public class Composition extends AbstractInstruction implements SyntheticInstruc
         return new ArrayList<>(inputVariables);
     }
 }
+*/

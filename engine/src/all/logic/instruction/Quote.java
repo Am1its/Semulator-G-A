@@ -21,20 +21,22 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     private final String functionName;
     private final List<Variable> functionArguments;
-    ProgramImpl program;
+    private final ProgramImpl program;
 
     public Quote(Variable variable, Label label, String functionName,
-                        List<Variable> functionArguments, Instruction parent, int instructionNumber) {
+                 List<Variable> functionArguments, Instruction parent, int instructionNumber, ProgramImpl program) {
         super(InstructionData.QUOTE, variable, label, parent, instructionNumber);
         this.functionName = functionName;
         this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.program = program;
     }
 
     public Quote(Variable variable, String functionName,
-                        List<Variable> functionArguments, Instruction parent, int instructionNumber) {
+                 List<Variable> functionArguments, Instruction parent, int instructionNumber, ProgramImpl program) {
         super(InstructionData.QUOTE, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.functionName = functionName;
         this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.program = program;
     }
 
    @Override
@@ -66,12 +68,19 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
      * מימוש מפורט של ציטוט התוכנית
      */
     private List<Instruction> expandQuotedProgram(Set<Variable> usedWorkVars, Set<Label> usedLabels,
-                                                  LabelFactory labelFactory, VariableFactory variableFactory) {
+                                                   LabelFactory labelFactory, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
-
+        List<Instruction> quotedInstructions = new ArrayList<>();
         // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
-        List<Instruction> quotedInstructions = loadQuotedProgram(functionName);
-        if (quotedInstructions == null || quotedInstructions.isEmpty()) {
+        program.getFunctions().forEach(f -> {
+            if (f.getName().equals(functionName)) {
+                for(Instruction instruction : f.getInstructions()) {
+                    quotedInstructions.add(instruction);
+                }
+
+            }});
+
+      /*  if (quotedInstructions == null || quotedInstructions.isEmpty()) {
             // אם לא מצאנו את התוכנית - נחזיר הוראה ניטרלית
             if (getLabel() != FixedLabel.EMPTY) {
                 usedLabels.add(getLabel());
@@ -80,15 +89,15 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 instructions.add(new Neutral(getVariable(), this, INITIALIZE));
             }
             return instructions;
-        }
+        }*/
 
         // שלב 2: זיהוי משתני הקלט של Q
-        List<Variable> qInputVariables = extractInputVariables(quotedInstructions);
+        //List<Variable> qInputVariables = extractInputVariables(quotedInstructions);
 
         // שלב 3: זיהוי תוויות של Q
         List<Label> qLabels = extractLabels(quotedInstructions);
 
-        // שלב 4: יצירת מיפויים לחילוף
+       /* // שלב 4: יצירת מיפויים לחילוף
         Map<Variable, Variable> variableMapping = createVariableMapping(qInputVariables, usedWorkVars, variableFactory);
         Map<Label, Label> labelMapping = createLabelMapping(qLabels, usedLabels, labelFactory);
 
@@ -103,10 +112,11 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         labelMapping.put(FixedLabel.EXIT, endLabel);
 
         // שלב 5: הוספת התווית הראשונה אם נדרשת
-        if (getLabel() != FixedLabel.EMPTY) {
+       /* if (getLabel() != FixedLabel.EMPTY) {
             usedLabels.add(getLabel());
             instructions.add(new Neutral(getVariable(), getLabel(), this, INITIALIZE));
         }
+
 
         // שלב 6: הוספת הוראות אתחול (zi <- xi)
         for (int i = 0; i < Math.min(functionArguments.size(), qInputVariables.size()); i++) {
@@ -126,8 +136,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         }
 
         // שלב 8: הוראה אחרונה - V <- zy
-        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));
-
+        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));*/
         return instructions;
     }
 
@@ -135,25 +144,30 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
      * טעינת התוכנית המצוטטת (במימוש מלא יש לטעון מה-XML)
      */
     private List<Instruction> loadQuotedProgram(String programName) {
-        List<Instruction> tempInstructions = new ArrayList<>();
+        /*List<Instruction> tempInstructions = new ArrayList<>();
         if ("successor".equals(programName)) {
             Variable x1 = new VariableImpl(VariableType.INPUT, 1);
             Variable result = Variable.RESULT;
             tempInstructions.add(new Assignment(result, x1, null, 0));
             tempInstructions.add(new Increase(result, null, 0));
         }
-        return tempInstructions;
+        return tempInstructions;*/
+        return null;
     }
 
     /**
      * חילוץ משתני הקלט מהתוכנית
      */
-    private List<Variable> extractInputVariables(List<Instruction> instructions) {
+    private List<Variable> extractInputVariables(Execution context) {
         List<Variable> inputVars = new ArrayList<>();
-        inputVars.add(new VariableImpl(VariableType.INPUT, 1));
+        Map<Variable,Long> state = context.variableState();
+        for(Variable var: functionArguments){
+            int value = Math.toIntExact(state.get(var));
+            inputVars.add(new VariableImpl(var.getType(),value));
+        }
         return inputVars;
-    }
 
+    }
     /**
      * חילוץ התוויות מהתוכנית
      */
@@ -240,18 +254,13 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         return sb.toString();
     }
 
-    // Getters
-    public String getFunctionName() {
-        return functionName;
-    }
-
-    public List<Variable> getFunctionArguments() {
-        return new ArrayList<>(functionArguments);
-    }
 
 
-    public void run(Execution context,Function function,List<Variable> functionArguments){
+
+    public long run(Execution context,Function function,List<Variable> functionArguments){
            List<Instruction> instructions = new ArrayList<>();
+           extractInputVariables(context);
+
             int currIndex = 0;
             int totalCycles = 0;
             Instruction currentInstruction = instructions.get(currIndex);
@@ -276,7 +285,6 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                     {break;}
                 }
             } while (nextLabel != FixedLabel.EXIT);
-
+            return context.getVariableValue(Variable.RESULT);
         }
-
     }

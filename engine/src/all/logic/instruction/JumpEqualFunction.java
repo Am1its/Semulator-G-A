@@ -1,3 +1,4 @@
+/*
 package all.logic.instruction;
 
 import all.logic.execution.Execution;
@@ -98,3 +99,4 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         return new ArrayList<>(functionArguments);
     }
 }
+*/

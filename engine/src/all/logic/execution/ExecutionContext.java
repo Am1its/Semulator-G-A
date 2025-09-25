@@ -31,7 +31,5 @@ public class ExecutionContext implements Execution {
         return Collections.unmodifiableMap(variableValues);
     }
 
-    public void resetVariables() {
-        variableValues.clear();
-    }
+
 }
