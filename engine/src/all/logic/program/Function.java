@@ -88,4 +88,6 @@ public class Function implements Program {
         else
             return 'B';
     }
+    public String getUserString() {
+    return userString;}
 }

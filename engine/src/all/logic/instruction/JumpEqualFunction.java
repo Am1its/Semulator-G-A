@@ -66,7 +66,7 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
 
     @Override
     public int getDegree() {
-        return 3;
+        return 4;
     }
 
     @Override

@@ -3,7 +3,9 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
+import all.logic.program.Function;
 import all.logic.program.LabelFactory;
+import all.logic.program.ProgramImpl;
 import all.logic.program.VariableFactory;
 import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
@@ -19,6 +21,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     private final String functionName;
     private final List<Variable> functionArguments;
+    ProgramImpl program;
 
     public Quote(Variable variable, Label label, String functionName,
                         List<Variable> functionArguments, Instruction parent, int instructionNumber) {
@@ -34,9 +37,22 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
     }
 
-    @Override
+   @Override
     public Label execute(Execution context) {
-        // כאן יש לממש את הציטוט בפועל
+        return FixedLabel.EMPTY;
+     /*  for(Function f: program.getFunctions())
+           if(f.getName().equals(functionName))
+
+        return FixedLabel.EMPTY;
+   */ }
+
+
+    public Label execute2(Execution context) {
+        for(Function function : program.getFunctions()) {
+            if(function.getName().equals(functionName)) {
+                run(context,function,functionArguments);
+            }
+        }
         return FixedLabel.EMPTY;
     }
 
@@ -200,14 +216,19 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
         @Override
     public int getDegree() {
-        return 2; // או לפי המורכבות של התוכנית המצוטטת
+        return 3;
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append(getVariable().getRepresentation()).append(" ← (");
-        sb.append(functionName);
+        for (Function f : program.getFunctions()) {
+            if(f.getName().equals(functionName)) {
+                sb.append(f.getUserString());
+            }
+        }
+        //sb.append(functionName); // change to user-string
         if (!functionArguments.isEmpty()) {
             sb.append(",");
             for (int i = 0; i < functionArguments.size(); i++) {
@@ -227,4 +248,35 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
     public List<Variable> getFunctionArguments() {
         return new ArrayList<>(functionArguments);
     }
-}
+
+
+    public void run(Execution context,Function function,List<Variable> functionArguments){
+           List<Instruction> instructions = new ArrayList<>();
+            int currIndex = 0;
+            int totalCycles = 0;
+            Instruction currentInstruction = instructions.get(currIndex);
+            Label nextLabel;
+            do {
+                nextLabel = currentInstruction.execute(context);
+                totalCycles += currentInstruction.cycles();
+                if (nextLabel == FixedLabel.EMPTY) {
+                    currIndex += 1;
+                    if (currIndex >= instructions.size()) {
+                        break;}
+
+                    currentInstruction = instructions.get(currIndex);
+                } else if (nextLabel != FixedLabel.EXIT) {
+                    Label labelToFind = nextLabel;
+                    currentInstruction = instructions.stream()
+                            .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
+                            .findFirst()
+                            .orElse( null);
+                    currIndex = instructions.indexOf(currentInstruction);
+                    if(currentInstruction==null)
+                    {break;}
+                }
+            } while (nextLabel != FixedLabel.EXIT);
+
+        }
+
+    }
