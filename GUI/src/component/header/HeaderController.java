@@ -116,7 +116,7 @@ public class HeaderController {
         });
 
         // Load file when user presses Enter in TextField
-        currFile.setOnAction(event -> handleLoadFile());
+       // currFile.setOnAction(event -> handleLoadFile());
 
         // Load File button action
         loadFile.setOnAction(event -> {
@@ -283,6 +283,7 @@ public class HeaderController {
 
     public void setSelector(String name, List<Function> functions) {
         selector.getItems().clear();
+
         selector.getItems().add(name);
         if (!functions.isEmpty()) {
             for (Function f : functions)
@@ -299,7 +300,7 @@ public class HeaderController {
         // Enable/disable controls based on program loaded state
         expand.setDisable(!programLoaded);
         collapse.setDisable(!programLoaded);
-        //selector.setDisable(!programLoaded);
+        selector.setDisable(!programLoaded);
         highlight.setDisable(!programLoaded);
 
         // Update degree display
@@ -486,6 +487,13 @@ public class HeaderController {
     public int getCurrentDegree() {
         return currentDegree;
     }
+
+    public void clearSelector()
+    {
+        selector.getItems().clear();
+
+    }
+
 
     public int getMaxDegree() {
         return maxDegree;

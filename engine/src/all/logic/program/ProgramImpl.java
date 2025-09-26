@@ -85,6 +85,7 @@ public class ProgramImpl implements Program{
 
     public void addFunction(Function f) { functions.put(f.getName(), f); }
     public Function getFunction(String name) { return functions.get(name); }
+    @Override
     public List<Function> getFunctions() {
         return new ArrayList<>(functions.values());
     }

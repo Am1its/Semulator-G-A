@@ -18,6 +18,7 @@ public class Function implements Program {
     private final String userString;
 
 
+
     public Function(String name, String userString) {
         this.name = name;
         this.userString = userString;
@@ -90,4 +91,10 @@ public class Function implements Program {
     }
     public String getUserString() {
     return userString;}
+    @Override
+    public List<Function> getFunctions(){
+        List<Function> functions = new ArrayList<>();
+        functions.add(this);
+        return functions;
+    }
 }

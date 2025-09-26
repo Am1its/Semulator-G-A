@@ -263,16 +263,16 @@ public class InstructionParser {
 
                 List<Variable> jefInputs = new ArrayList<>();
                 for (String tok : splitTopLevelArgs(spec)) {
-                    if (!tok.startsWith("(")) { // מקונן? מדלגים כרגע
+                    //if (!tok.startsWith("(")) { // מקונן? מדלגים כרגע
                         Variable v = parseVariable(tok);
                         if (v != null) jefInputs.add(v);
-                    }
+
                 }
 
-               /* instruction = (label != null)
-                        ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber)
-                        : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber);
-                break;*/
+                instruction = (label != null)
+                        ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber,  programContext)
+                        : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber, programContext);
+                break;
             }
             case "QUOTE": {
                 String quoteFunctionName = argsByName.getOrDefault("functionName", "");
@@ -287,8 +287,8 @@ public class InstructionParser {
                 }
 
                 instruction = (label != null)
-                        ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,(ProgramImpl)programContext)
-                        : new Quote(variable,        quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,(ProgramImpl)programContext);
+                        ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,programContext)
+                        : new Quote(variable,        quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,programContext);
                 break;
             }
 

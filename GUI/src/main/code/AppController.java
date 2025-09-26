@@ -211,6 +211,7 @@ public class AppController implements Initializable {
             e.printStackTrace();
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
+
         headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
         headerPaneController.setSelector(engine.getProgramImpl().getName(), engine.getProgramImpl().getFunctions());
         setupInputs();
@@ -290,7 +291,7 @@ public class AppController implements Initializable {
     }
 
     private void handleSelector(String option) {
-        engine.getFunctions().forEach(f -> {
+      engine.getFunctions().forEach(f -> {
             if(f.getName().equals(option)) {
                 instructionsPaneController.updateInstructions(f.getInstructionsDTO());
             }

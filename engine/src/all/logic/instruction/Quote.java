@@ -3,10 +3,7 @@ package all.logic.instruction;
 import all.logic.execution.Execution;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
-import all.logic.program.Function;
-import all.logic.program.LabelFactory;
-import all.logic.program.ProgramImpl;
-import all.logic.program.VariableFactory;
+import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
 import all.logic.variable.VariableType;
@@ -21,40 +18,35 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     private final String functionName;
     private final List<Variable> functionArguments;
-    private final ProgramImpl program;
+    private final Program program;
 
     public Quote(Variable variable, Label label, String functionName,
-                 List<Variable> functionArguments, Instruction parent, int instructionNumber, ProgramImpl program) {
+                 List<Variable> functionArguments, Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.QUOTE, variable, label, parent, instructionNumber);
         this.functionName = functionName;
         this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
         this.program = program;
-    }
+        for(Variable arg : functionArguments) {
+        System.out.println(functionName +" value: "+ arg.getRepresentation());
+    }}
 
     public Quote(Variable variable, String functionName,
-                 List<Variable> functionArguments, Instruction parent, int instructionNumber, ProgramImpl program) {
+                 List<Variable> functionArguments, Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.QUOTE, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.functionName = functionName;
         this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
         this.program = program;
+        for(Variable arg : functionArguments) {
+            System.out.println(functionName +" value: "+ arg.getRepresentation());}
     }
 
    @Override
     public Label execute(Execution context) {
-        return FixedLabel.EMPTY;
-     /*  for(Function f: program.getFunctions())
-           if(f.getName().equals(functionName))
-
-        return FixedLabel.EMPTY;
-   */ }
-
-
-    public Label execute2(Execution context) {
-        for(Function function : program.getFunctions()) {
+      /*  for(Function function : program.getFunctions()) {
             if(function.getName().equals(functionName)) {
                 run(context,function,functionArguments);
             }
-        }
+        }*/
         return FixedLabel.EMPTY;
     }
 
@@ -72,6 +64,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         List<Instruction> instructions = new ArrayList<>();
         List<Instruction> quotedInstructions = new ArrayList<>();
         // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
+        System.out.println("check0");
         program.getFunctions().forEach(f -> {
             if (f.getName().equals(functionName)) {
                 for(Instruction instruction : f.getInstructions()) {
@@ -79,8 +72,8 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 }
 
             }});
-
-      /*  if (quotedInstructions == null || quotedInstructions.isEmpty()) {
+        System.out.println("check1");
+        if (quotedInstructions == null || quotedInstructions.isEmpty()) {
             // אם לא מצאנו את התוכנית - נחזיר הוראה ניטרלית
             if (getLabel() != FixedLabel.EMPTY) {
                 usedLabels.add(getLabel());
@@ -89,18 +82,19 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 instructions.add(new Neutral(getVariable(), this, INITIALIZE));
             }
             return instructions;
-        }*/
-
+        }
+        System.out.println("check2");
         // שלב 2: זיהוי משתני הקלט של Q
-        //List<Variable> qInputVariables = extractInputVariables(quotedInstructions);
+        List<Variable> qInputVariables = extractInputs(usedWorkVars, variableFactory);
+        System.out.println("check3");
 
         // שלב 3: זיהוי תוויות של Q
         List<Label> qLabels = extractLabels(quotedInstructions);
-
-       /* // שלב 4: יצירת מיפויים לחילוף
+        System.out.println("check4");
+        // שלב 4: יצירת מיפויים לחילוף
         Map<Variable, Variable> variableMapping = createVariableMapping(qInputVariables, usedWorkVars, variableFactory);
         Map<Label, Label> labelMapping = createLabelMapping(qLabels, usedLabels, labelFactory);
-
+        System.out.println("check5");
         // יצירת משתנה עבודה לy של Q
         Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(qYVariable);
@@ -112,7 +106,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         labelMapping.put(FixedLabel.EXIT, endLabel);
 
         // שלב 5: הוספת התווית הראשונה אם נדרשת
-       /* if (getLabel() != FixedLabel.EMPTY) {
+       if (getLabel() != FixedLabel.EMPTY) {
             usedLabels.add(getLabel());
             instructions.add(new Neutral(getVariable(), getLabel(), this, INITIALIZE));
         }
@@ -136,7 +130,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         }
 
         // שלב 8: הוראה אחרונה - V <- zy
-        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));*/
+        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));
         return instructions;
     }
 
@@ -167,6 +161,17 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         }
         return inputVars;
 
+    }
+
+    private List<Variable> extractInputs(Set<Variable> usedWorkVars, VariableFactory variableFactory) {
+
+       List<Variable> inputVars = new ArrayList<>();
+            for(String s: program.getInputVariables()) {
+                Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
+                usedWorkVars.add(z1);
+                inputVars.add(z1);
+     }
+        return inputVars;
     }
     /**
      * חילוץ התוויות מהתוכנית

@@ -13,6 +13,7 @@ public interface Program {
     List<String> getInputVariables();
     void addInputVariable(Variable v);
     List<String> getLabels();
+    List<Function> getFunctions();
 
 
 }
