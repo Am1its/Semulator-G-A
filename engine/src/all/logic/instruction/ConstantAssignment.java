@@ -57,4 +57,12 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
         return String.format ("%s <- %d",getVariable().getRepresentation(),constantValue);
 
     }
+    @Override
+    public Label getJumpLabel() {
+        return FixedLabel.EMPTY;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        return;
+    }
 }

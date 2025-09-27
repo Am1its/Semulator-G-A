@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 public class GotoLabel extends AbstractInstruction implements SyntheticInstruction {
 
-    private final Label goToLabelTarget;
+    private Label goToLabelTarget;
 
     public GotoLabel(Variable variable, Label goToLabelTarget, Instruction parent, int instructionNumber) {
         super(InstructionData.GOTO_LABEL,variable,FixedLabel.EMPTY, parent, instructionNumber);
@@ -58,5 +58,14 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     public String toString()
     {
       return String.format ("GOTO %s", goToLabelTarget.getLabelRepresentation());
+    }
+
+    @Override
+    public Label getJumpLabel() {
+        return goToLabelTarget;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        goToLabelTarget=label;
     }
 }

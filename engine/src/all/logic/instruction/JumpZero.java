@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class JumpZero extends AbstractInstruction implements SyntheticInstruction{
 
-    private final Label jumpLabel;
+    private  Label jumpLabel;
 
     public JumpZero(Variable variable, Label label, Label jumpLabel, Instruction parent, int instructionNumber) {
         super(InstructionData.JUMP_ZERO, variable, label, parent, instructionNumber);
@@ -68,4 +68,15 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
         return String.format("IF %s = 0 GOTO %s", getVariable().getRepresentation(), jumpLabel.getLabelRepresentation());
 
     }
+
+    @Override
+    public Label getJumpLabel() {
+        return jumpLabel;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        jumpLabel=label;
+    }
+
+
 }

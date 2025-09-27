@@ -6,7 +6,7 @@ import all.logic.label.Label;
 import all.logic.variable.Variable;
 
 public class JumpNotZero extends AbstractInstruction {
-    private final Label jnzLabel;
+    private Label jnzLabel;
 
     public JumpNotZero(Variable variable, Label jnzLabel, Instruction parent, int instructionNumber) {
        super(InstructionData.JUMP_NOT_ZERO,variable,parent,instructionNumber);
@@ -41,4 +41,12 @@ public class JumpNotZero extends AbstractInstruction {
         String target = (jnzLabel == null ? FixedLabel.EMPTY.getLabelRepresentation() : jnzLabel.getLabelRepresentation());
         return String.format("IF %s != 0 GOTO %s", this.getVariable().getRepresentation(), target);
     }
+
+    public Label getJumpLabel() {
+        return jnzLabel;
+    }
+    public void setJumpLabel(Label label) {
+        jnzLabel = label;
+    }
+
 }

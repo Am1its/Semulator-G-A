@@ -59,4 +59,12 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
         return String.format ("%s <- 0",getVariable().getRepresentation());
 
     }
+    @Override
+    public Label getJumpLabel() {
+        return FixedLabel.EMPTY;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        return;
+    }
 }

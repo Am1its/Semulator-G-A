@@ -20,7 +20,7 @@ public enum InstructionData {
 
 
     private final String name;
-    private final int cycles;
+    private  int cycles;
 
     InstructionData(String name, int cycles) {
         this.name = name;
@@ -33,5 +33,9 @@ public enum InstructionData {
 
     public int getCycles() {
         return cycles;
+    }
+
+    public void  setCycles(int cycles) {
+        this.cycles+= cycles;
     }
 }

@@ -8,4 +8,7 @@ import java.util.Set;
 
 public interface SyntheticInstruction {
     List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels, LabelFactory labelFactory, VariableFactory variableFactory);
+    Label getJumpLabel();
+    void setJumpLabel(Label label);
+
 }

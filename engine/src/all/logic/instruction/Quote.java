@@ -1,6 +1,7 @@
 package all.logic.instruction;
 
 import all.logic.execution.Execution;
+import all.logic.execution.ExecutionContext;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
 import all.logic.program.*;
@@ -14,39 +15,43 @@ import java.util.Set;
 import java.util.Map;
 import java.util.HashMap;
 
+import static all.logic.filemanagement.InstructionParser.parseVariable;
+
 public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     private final String functionName;
-    private final List<Variable> functionArguments;
+    private String functionArguments;
     private final Program program;
 
     public Quote(Variable variable, Label label, String functionName,
-                 List<Variable> functionArguments, Instruction parent, int instructionNumber, Program program) {
+                 String functionArguments, Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.QUOTE, variable, label, parent, instructionNumber);
         this.functionName = functionName;
-        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.functionArguments = functionArguments;
         this.program = program;
-        for(Variable arg : functionArguments) {
-        System.out.println(functionName +" value: "+ arg.getRepresentation());
-    }}
+        //for(Variable arg : functionArguments) {
+        //System.out.println(functionName +" value: "+ arg.getRepresentation());
+    }
 
     public Quote(Variable variable, String functionName,
-                 List<Variable> functionArguments, Instruction parent, int instructionNumber, Program program) {
+                String functionArguments, Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.QUOTE, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.functionName = functionName;
-        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.functionArguments = functionArguments;
         this.program = program;
-        for(Variable arg : functionArguments) {
-            System.out.println(functionName +" value: "+ arg.getRepresentation());}
+      //  for(Variable arg : functionArguments) {
+        //    System.out.println(functionName +" value: "+ arg.getRepresentation());}
     }
 
    @Override
     public Label execute(Execution context) {
-      /*  for(Function function : program.getFunctions()) {
+       for(Function function : program.getFunctions()) {
+             System.out.println(functionName+ function.getName());
             if(function.getName().equals(functionName)) {
-                run(context,function,functionArguments);
+              // context.updateVariable(getVariable(), run(function,functionArguments));
+                manageRun(context,toList());
             }
-        }*/
+        }
         return FixedLabel.EMPTY;
     }
 
@@ -61,18 +66,22 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
      */
     private List<Instruction> expandQuotedProgram(Set<Variable> usedWorkVars, Set<Label> usedLabels,
                                                    LabelFactory labelFactory, VariableFactory variableFactory) {
+        //usedWorkVars.add(getVariable());
+        //usedLabels.add(getLabel());
         List<Instruction> instructions = new ArrayList<>();
         List<Instruction> quotedInstructions = new ArrayList<>();
         // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
-        System.out.println("check0");
+
         program.getFunctions().forEach(f -> {
             if (f.getName().equals(functionName)) {
                 for(Instruction instruction : f.getInstructions()) {
                     quotedInstructions.add(instruction);
                 }
-
             }});
-        System.out.println("check1");
+        for(Instruction qInstruction : quotedInstructions) {
+            System.out.println(qInstruction.getName()+" "+qInstruction.getLabel().getLabelRepresentation()+ " " +qInstruction.toString());
+        }
+
         if (quotedInstructions == null || quotedInstructions.isEmpty()) {
             // אם לא מצאנו את התוכנית - נחזיר הוראה ניטרלית
             if (getLabel() != FixedLabel.EMPTY) {
@@ -83,27 +92,49 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
             }
             return instructions;
         }
-        System.out.println("check2");
+
         // שלב 2: זיהוי משתני הקלט של Q
-        List<Variable> qInputVariables = extractInputs(usedWorkVars, variableFactory);
-        System.out.println("check3");
+
+       List<Variable> qInputVariables = extractInputs(quotedInstructions);
 
         // שלב 3: זיהוי תוויות של Q
         List<Label> qLabels = extractLabels(quotedInstructions);
-        System.out.println("check4");
+
         // שלב 4: יצירת מיפויים לחילוף
         Map<Variable, Variable> variableMapping = createVariableMapping(qInputVariables, usedWorkVars, variableFactory);
-        Map<Label, Label> labelMapping = createLabelMapping(qLabels, usedLabels, labelFactory);
-        System.out.println("check5");
+
+        Map<Label, Label> labelMapping =createLabelMapping(qLabels, usedLabels, labelFactory);
+        Variable zy=null;
+       // Variable zy = variableFactory.nextFreeWorkVariable(usedWorkVars);
+       // usedWorkVars.add(zy);
+
+        zy = variableMapping.get(qInputVariables.get(0));
+        usedWorkVars.add(zy);
+
+         //   variableMapping.put(, zy);
+
         // יצירת משתנה עבודה לy של Q
-        Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
-        usedWorkVars.add(qYVariable);
-        variableMapping.put(Variable.RESULT, qYVariable);
+       // Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
+        //usedWorkVars.add(qYVariable);
+
+        System.out.println(getVariable().getRepresentation());
+
+        //Variable qYVariable = variableMapping.get(getVariable());
+
+        //usedWorkVars.add(qYVariable);
+        //System.out.println("\n\nerfs" + qYVariable.getRepresentation());
+        if(labelMapping.get(FixedLabel.EMPTY) != null) {}
+        {
+            //System.exit(0);
+            Label endLabel = labelMapping.get(FixedLabel.EXIT);
+            //System.out.println("\n\nerfs" + endLabel.getLabelRepresentation());
+        }
+
 
         // יצירת תווית סיום Lend
-        Label endLabel = labelFactory.nextFreeLabel(usedLabels);
-        usedLabels.add(endLabel);
-        labelMapping.put(FixedLabel.EXIT, endLabel);
+       // Label endLabel = labelFactory.nextFreeLabel(usedLabels);
+        //usedLabels.add(endLabel);
+
 
         // שלב 5: הוספת התווית הראשונה אם נדרשת
        if (getLabel() != FixedLabel.EMPTY) {
@@ -113,13 +144,13 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
 
         // שלב 6: הוספת הוראות אתחול (zi <- xi)
-        for (int i = 0; i < Math.min(functionArguments.size(), qInputVariables.size()); i++) {
+       /* for (int i = 0; i < Math.min(functionArguments.size(), qInputVariables.size()); i++) {
             Variable sourceArg = functionArguments.get(i);
             Variable targetVar = variableMapping.get(qInputVariables.get(i));
             if (targetVar != null) {
-                instructions.add(new Assignment(targetVar, sourceArg, this, INITIALIZE));
+                instructions.add(new Assignment(sourceArg,targetVar, this, INITIALIZE));
             }
-        }
+        }*/
 
         // שלב 7: הוספת הוראות Q עם החילופים
         for (Instruction qInstruction : quotedInstructions) {
@@ -128,10 +159,18 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 instructions.add(mappedInstruction);
             }
         }
+        //
 
         // שלב 8: הוראה אחרונה - V <- zy
-        instructions.add(new Assignment(getVariable(), endLabel, qYVariable, this, INITIALIZE));
+        instructions.add(new Assignment( getVariable(),zy ,this, INITIALIZE));
+
+        for(Instruction i : instructions) {
+            System.out.println(i.getName()+" "+i.getLabel().getLabelRepresentation()+ " " +i.toString());
+            i.setParent(this);
+        }
         return instructions;
+
+
     }
 
     /**
@@ -149,44 +188,78 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         return null;
     }
 
+
     /**
      * חילוץ משתני הקלט מהתוכנית
      */
-    private List<Variable> extractInputVariables(Execution context) {
+  private List<Variable> extractInputVariables(Execution context) {
         List<Variable> inputVars = new ArrayList<>();
         Map<Variable,Long> state = context.variableState();
-        for(Variable var: functionArguments){
-            int value = Math.toIntExact(state.get(var));
-            inputVars.add(new VariableImpl(var.getType(),value));
-        }
+
         return inputVars;
 
     }
 
-    private List<Variable> extractInputs(Set<Variable> usedWorkVars, VariableFactory variableFactory) {
+    private List<Variable> extractInputs(List <Instruction> qInstructions) {
 
-       List<Variable> inputVars = new ArrayList<>();
+      /* List<Variable> inputVars = new ArrayList<>();
             for(String s: program.getInputVariables()) {
                 Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
                 usedWorkVars.add(z1);
                 inputVars.add(z1);
      }
+        return inputVars;*/
+     /*   List<Variable> inputVars = new ArrayList<>();
+        for(int i=0;i< functionArguments.size();i++){
+            Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
+             usedWorkVars.add(z1);
+            inputVars.add(z1);
+        }
+        return inputVars;*/
+        List<Variable> inputVars = new ArrayList<>();
+        for (Instruction instruction : qInstructions) {
+              inputVars.add(instruction.getVariable());
+            if(instruction instanceof Assignment) {
+                inputVars.add(((Assignment) instruction).getAssignedVariable());
+            }
+            if(instruction instanceof JumpEqualVariable){
+                inputVars.add(((JumpEqualVariable) instruction).getAssignedVariable());
+            }
+        }
         return inputVars;
+       /* Map<Variable, Variable> changeVariable = createVariableMapping(inputVars, usedWorkVars, variableFactory);
+        for(Instruction instr : qInstructions) {
+             instr.setVariable(changeVariable.get(instr.getVariable()));
+             if(instr instanceof Assignment){
+                 ((Assignment) instr).setAssignedVariable(changeVariable.get(((Assignment) instr).getAssignedVariable()));
+             }
+             if(instr instanceof JumpEqualVariable){
+                 ((JumpEqualVariable)instr).setAssignedVariable(changeVariable.get(((JumpEqualVariable) instr).getAssignedVariable()));
+             }
+        }*/
+
     }
     /**
      * חילוץ התוויות מהתוכנית
      */
 
     private List<Label> extractLabels(List<Instruction> instructions) {
+
         List<Label> labels = new ArrayList<>();
+
         for (Instruction instr : instructions) {
             if (instr.getLabel() != null && instr.getLabel() != FixedLabel.EMPTY) {
-                if (!labels.contains(instr.getLabel())) {
-                    labels.add(instr.getLabel());
-                }
+                labels.add(instr.getLabel());
             }
-        }
+            if(instr instanceof SyntheticInstruction)
+                if(((SyntheticInstruction) instr).getJumpLabel() != FixedLabel.EMPTY)
+                   labels.add(((SyntheticInstruction) instr).getJumpLabel());
+            if(instr instanceof JumpNotZero)
+                labels.add(((JumpNotZero) instr).getJumpLabel());
+            }
         return labels;
+
+
     }
 
         /**
@@ -230,7 +303,24 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
     private Instruction mapInstruction(Instruction original,
                                        Map<Variable, Variable> variableMapping,
                                        Map<Label, Label> labelMapping) {
-        return original; // מימוש זמני
+
+            original.setVariable(variableMapping.get(original.getVariable()));
+            if(original instanceof Assignment){
+                ((Assignment) original).setAssignedVariable(variableMapping.get(((Assignment) original).getAssignedVariable()));
+            }
+            if(original instanceof JumpEqualVariable){
+                ((JumpEqualVariable)original).setAssignedVariable(variableMapping.get(((JumpEqualVariable) original).getAssignedVariable()));
+            }
+
+            if (original.getLabel() != null && original.getLabel() != FixedLabel.EMPTY) {
+                original.setLabel(labelMapping.get(original.getLabel()));
+            }
+            if(original instanceof SyntheticInstruction)
+                if(((SyntheticInstruction) original).getJumpLabel() != FixedLabel.EMPTY)
+                    ((SyntheticInstruction) original).setJumpLabel(labelMapping.get(((SyntheticInstruction) original).getJumpLabel()));
+                if(original instanceof JumpNotZero)
+                    ((JumpNotZero)original).setJumpLabel(labelMapping.get(((JumpNotZero) original).getJumpLabel()));
+           return original;
     }
 
         @Override
@@ -248,13 +338,13 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
             }
         }
         //sb.append(functionName); // change to user-string
-        if (!functionArguments.isEmpty()) {
+       /* if (!functionArguments.isEmpty()) {
             sb.append(",");
             for (int i = 0; i < functionArguments.size(); i++) {
                 if (i > 0) sb.append(",");
                 sb.append(functionArguments.get(i).getRepresentation());
             }
-        }
+        }*/
         sb.append(")");
         return sb.toString();
     }
@@ -262,9 +352,20 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
 
 
-    public long run(Execution context,Function function,List<Variable> functionArguments){
-           List<Instruction> instructions = new ArrayList<>();
-           extractInputVariables(context);
+    public long run(Execution progCon, Function function,List<Variable> inputs){
+
+        ExecutionContext context = new ExecutionContext();
+
+        List<Instruction> instructions = new ArrayList<>();
+        program.getFunctions().forEach(f -> {
+            if (f.getName().equals(functionName)) {
+                for(Instruction instruction : f.getInstructions()) {
+                    instructions.add(instruction);
+                }
+            }});
+           for(int i=0;i<inputs.size();i++) {
+               context.updateVariable(parseVariable(function.getInputVariables().get(i)),progCon.getVariableValue(inputs.get(i)));
+           }
 
             int currIndex = 0;
             int totalCycles = 0;
@@ -289,7 +390,122 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                     if(currentInstruction==null)
                     {break;}
                 }
+                System.out.println(currentInstruction.getName());
             } while (nextLabel != FixedLabel.EXIT);
+       // InstructionData.QUOTE.setCycles(totalCycles);
+            System.out.println("Total Cycles: " + totalCycles);
+            //System.exit(0);
             return context.getVariableValue(Variable.RESULT);
         }
+
+    public void manageRun(Execution context,List<pair> strings )
+    {
+        String functionName = "";
+        String functionName2 = "";
+        boolean isFunction = false;
+        boolean isArgument = false;
+        boolean take2 =false;
+        List<Variable> vars = new ArrayList<>();
+
+
+        for(int i=0; i<strings.size(); i++){
+            pair curr = strings.get(i);
+            pair next = strings.get(i+1);
+            if(curr.isFunction() &&next.isFunction()){
+                functionName = curr.getName();
+                functionName2 = next.getName();
+                take2 = true;
+
+            }
+            if(curr.isFunction()&& !next.isFunction() ){
+                while(!next.isFunction() || next != null)
+                {
+                    vars.add(parseVariable(next.getName()));
+                    i+=1;
+                    curr=next;
+                    next = strings.get(i+1);
+                }
+                if(take2){
+                    long result = run(context ,findFunction(functionName),vars);
+
+                   // run(context ,findFunction(functionName),result);// need to change to variable
+                }
+                if(!take2){
+                    functionName = curr.getName();
+                    run(context,findFunction(functionName),vars);
+                }
+                take2=false;
+            }
+            else if(curr.isFunction() && next==null){
+                run(context,findFunction(curr.getName()),vars);
+            }
+
+        }
     }
+
+    public List<pair> toList(){
+
+        boolean isFunction = false;
+        boolean isArgument = false;
+
+        List<pair> strings = new ArrayList<>();
+        String functionName = "";
+        String argument = "";
+        for(char c : functionArguments.toCharArray()){
+            if(c=='('){
+                isFunction = true;
+            }
+            else if(c==')'){
+                isFunction = false;
+
+                if(argument.length()>0){
+                    strings.add(new pair(argument,false));
+                    argument = "";
+                }
+                else if(functionName.length()>0) {
+                    strings.add(new pair(functionName,true));
+                    functionName = "";
+                }
+            }
+            else if(c==','){
+                isFunction = false;
+                isArgument = false;
+                if(argument.length()>0){
+                    strings.add(new pair(argument,false));
+                    argument = "";
+                }
+                else if(functionName.length()>0) {
+                    strings.add(new pair(functionName,true));
+                    functionName = "";
+                }
+            }
+            else if(isFunction) {
+                functionName += c;
+            }
+            else{
+                argument += c;
+            }
+        }
+        return strings;
+    }
+
+
+    public Function findFunction(String functionName){
+        for(Function f : program.getFunctions()) {
+            if(f.getName().equals(functionName)) {
+                return f;
+            }
+        }
+        return null;
+    }
+    @Override
+    public Label getJumpLabel() {
+        return FixedLabel.EMPTY;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        return;
+    }
+
+    }
+

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public class Assignment extends AbstractInstruction implements SyntheticInstruction {
-    private final Variable assignedVariable;
+    private Variable assignedVariable;
 
     public Assignment(Variable variable, Label label, Variable assignedVariable,Instruction parent, int instructionNumber) {
         super(InstructionData.ASSIGNMENT, variable, label, parent, instructionNumber);
@@ -97,4 +97,20 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         return String.format ("%s <- %s",getVariable().getRepresentation(),assignedVariable.getRepresentation());
     }
 
+    @Override
+    public Label getJumpLabel() {
+        return FixedLabel.EMPTY;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        return;
+    }
+
+    public Variable getAssignedVariable() {
+        return assignedVariable;
+    }
+
+    public void setAssignedVariable(Variable assignedVariable) {
+        this.assignedVariable = assignedVariable;
+    }
 }

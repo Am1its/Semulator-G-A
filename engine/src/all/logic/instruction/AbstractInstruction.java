@@ -7,9 +7,9 @@ import all.logic.variable.Variable;
 public abstract class AbstractInstruction implements Instruction {
     public  static final int INITIALIZE = 0;
     private final InstructionData instructionData;
-    private final Variable variable;
-    private final Label label ;
-    private final Instruction parent;
+    private  Variable variable;
+    private Label label ;
+    private Instruction parent;
     private int instructionNumber;
 
     public AbstractInstruction(InstructionData instructionData, Variable variable, Instruction instruction, int instructionNumber) {
@@ -60,6 +60,20 @@ public abstract class AbstractInstruction implements Instruction {
     public void setInstructionNumber(int number)
     {
         this.instructionNumber = number;
+    }
+
+    @Override
+    public void setLabel(Label label) {
+        this.label = label;
+    };
+    @Override
+    public void setVariable(Variable variable){
+        this.variable = variable;
+    }
+
+    @Override
+    public void setParent(Instruction parent){
+        this.parent=parent;
     }
 
 

@@ -12,28 +12,29 @@ import java.util.Set;
 
 public class JumpEqualFunction extends AbstractInstruction implements SyntheticInstruction {
 
-    private final Label jumpLabel;
+
+    private Label jumpLabel;
     private final String functionName;
-    private final List<Variable> functionArguments;
+    private final String functionArguments;
     private final Program program;
 
     public JumpEqualFunction(Variable variable, Label label, Label jumpLabel,
-                             String functionName, List<Variable> functionArguments,
+                             String functionName, String functionArguments,
                              Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.JUMP_EQUAL_FUNCTION, variable, label, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
         this.functionName = functionName;
-        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.functionArguments = functionArguments;
         this.program = program;
     }
 
     public JumpEqualFunction(Variable variable, Label jumpLabel,
-                             String functionName, List<Variable> functionArguments,
+                             String functionName, String functionArguments,
                              Instruction parent, int instructionNumber, Program program) {
         super(InstructionData.JUMP_EQUAL_FUNCTION, variable, FixedLabel.EMPTY, parent, instructionNumber);
         this.jumpLabel = jumpLabel;
         this.functionName = functionName;
-        this.functionArguments = functionArguments != null ? functionArguments : new ArrayList<>();
+        this.functionArguments = functionArguments;
         this.program = program;
     }
 
@@ -53,6 +54,7 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
                                     LabelFactory labelFactory, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
 
+        usedWorkVars.add(getVariable());
         // יצירת משתנה עבודה z1 לשמירת תוצאת הפונקציה
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
@@ -81,29 +83,32 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         StringBuilder sb = new StringBuilder();
         sb.append("IF ").append(getVariable().getRepresentation()).append(" = (");
         sb.append(functionName);
-       if (!functionArguments.isEmpty()) {
+       /*if (!functionArguments.isEmpty()) {
             sb.append(",");
             for (int i = 0; i < functionArguments.size(); i++) {
                 if (i > 0) sb.append(",");
                 sb.append(functionArguments.get(i).getRepresentation());
             }
-        }
+        }*/
        sb.append(") GOTO ").append(jumpLabel.getLabelRepresentation());
 
         return sb.toString();
     }
 
-    // Getters
-    public Label getJumpLabel() {
-        return jumpLabel;
-    }
 
     public String getFunctionName() {
         return functionName;
     }
 
-    public List<Variable> getFunctionArguments() {
-        return new ArrayList<>(functionArguments);
+
+
+    @Override
+    public Label getJumpLabel() {
+        return jumpLabel;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        jumpLabel = label;
     }
 }
 

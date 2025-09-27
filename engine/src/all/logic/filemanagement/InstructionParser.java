@@ -261,23 +261,24 @@ public class InstructionParser {
                 String jefFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
 
-                List<Variable> jefInputs = new ArrayList<>();
+               /* List<Variable> jefInputs = new ArrayList<>();
                 for (String tok : splitTopLevelArgs(spec)) {
                     //if (!tok.startsWith("(")) { // מקונן? מדלגים כרגע
                         Variable v = parseVariable(tok);
                         if (v != null) jefInputs.add(v);
 
-                }
+                }*/
 
                 instruction = (label != null)
-                        ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber,  programContext)
-                        : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, jefInputs, INITIALIZE, instructionNumber, programContext);
+                        ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, spec, INITIALIZE, instructionNumber,  programContext)
+                        : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, spec, INITIALIZE, instructionNumber, programContext);
                 break;
             }
             case "QUOTE": {
                 String quoteFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
 
+            /*
                 List<Variable> quoteInputs = new ArrayList<>();
                 for (String tok : splitTopLevelArgs(spec)) {
                     if (!tok.startsWith("(")) { // אם מקונן – מדלגים כרגע
@@ -285,10 +286,10 @@ public class InstructionParser {
                         if (v != null) quoteInputs.add(v);
                     }
                 }
-
+*/
                 instruction = (label != null)
-                        ? new Quote(variable, label, quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,programContext)
-                        : new Quote(variable,        quoteFunctionName, quoteInputs, INITIALIZE, instructionNumber,programContext);
+                        ? new Quote(variable, label, quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext)
+                        : new Quote(variable,        quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext);
                 break;
             }
 
@@ -358,7 +359,7 @@ public class InstructionParser {
         return null;
     }
 
-    private static Variable parseVariable(String text) {
+    public static Variable parseVariable(String text) {
         if (text == null) return null;
         text = text.trim();
         if (text.isEmpty()) return null;

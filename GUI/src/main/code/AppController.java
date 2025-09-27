@@ -15,12 +15,9 @@ import component.debug_execution.DebuggerExecutionController;
 import component.history.HistoryController;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.FileChooser;
 import javafx.application.Platform;
-import utils.AnimationManager;
-import utils.ThemeManager;
 
 import java.net.URL;
 import java.util.*;
@@ -39,12 +36,8 @@ public class AppController implements Initializable {
     @FXML
     private DebuggerExecutionController debugPaneController;
     @FXML
-
     private HistoryController historyPaneController;
-    private ThemeManager themeManager;
-
     private final Map<Integer, List<DebuggerExecutionController.VariableRow>> historyVariable = new HashMap<>();
-
     // Logic Engine
     private Engine engine;
     private List<Instruction> instructions= new ArrayList<>();
@@ -61,11 +54,6 @@ public class AppController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         System.out.println("AppController initializing...");
 
-        // Initialize managers
-        initializeManagers();
-        themeManager.debugCSSFiles();
-
-
         // Initialize the S-Emulator engine
         engine = new Engine();
 
@@ -74,12 +62,6 @@ public class AppController implements Initializable {
 
         // Initialize UI state
         initializeUIState();
-
-        Platform.runLater(() -> {
-            Platform.runLater(() -> {
-                Platform.runLater(this::setupScene);
-            });
-        });
 
         System.out.println("AppController initialized successfully!");
     }
@@ -119,39 +101,6 @@ public class AppController implements Initializable {
     }
 
     /**
-     * Setup the scene for theme management after the stage is ready
-     */
-    public void setupScene() {
-        Platform.runLater(() -> {
-            try {
-                Scene scene = null;
-
-                if (headerPaneController != null && headerPaneController.getLoadFileButton() != null) {
-                    scene = headerPaneController.getLoadFileButton().getScene();
-                } else if (debugPaneController != null) {
-                    // נסה דרך debugger
-                    // scene = debugPaneController.getSomeButton().getScene();
-                }
-
-                if (scene != null) {
-                    themeManager.setScene(scene);
-                    headerPaneController.setScene(scene);
-
-                    // אתחל עם default theme
-                    themeManager.applyTheme("🎨 Default");
-
-                    System.out.println("Scene set for theme management successfully!");
-                } else {
-                    System.err.println("Could not find scene for theme management");
-                }
-            } catch (Exception e) {
-                System.err.println("Failed to set scene for theme management: " + e.getMessage());
-                e.printStackTrace();
-            }
-        });
-    }
-
-    /**
      * Initialize UI state
      */
     private void initializeUIState() {
@@ -165,11 +114,6 @@ public class AppController implements Initializable {
      */
     private void loadFile(String filePath) {
         try {
-
-            // Play file loading animation
-            if (headerPaneController != null) {
-                AnimationManager.animateFileLoading(headerPaneController.getLoadFileButton());
-            }
 
             //System.out.println("Loading file: " + filePath);
 
@@ -218,15 +162,6 @@ public class AppController implements Initializable {
         //runProgram(debugPaneController.collectInputs(),0);
 
     }
-
-    /**
-     * Initialize theme and animation managers
-     */
-    private void initializeManagers() {
-        themeManager = ThemeManager.getInstance();
-    }
-
-
 
     /**
      * Open file chooser and load selected XML file
@@ -321,12 +256,6 @@ public class AppController implements Initializable {
             return;
         }if(degree == -1)
             degree = headerPaneController.getCurrentDegree();
-
-        // Play execution animation
-        if (debugPaneController != null && debugPaneController.getExecutionPanel() != null) {
-            AnimationManager.animateExecutionStart(debugPaneController.getExecutionPanel());
-        }
-
         try {
             System.out.println("Running program with inputs: " + inputs + ", degree: " + degree);
 
@@ -391,46 +320,39 @@ public class AppController implements Initializable {
     }
    private boolean step() {
        //debugPaneController.updateVariables(variableValues);
-       Instruction currentInstruction = instructions.get(currIndex);
-       all.logic.label.Label nextLabel;
-       nextLabel = currentInstruction.execute(context);
-       totalCycles += currentInstruction.cycles();
-       if (nextLabel == FixedLabel.EMPTY) {
-           currIndex += 1;
-           if (currIndex >= instructions.size()) {
-               //instructionsPaneController.highlightInstruction(currIndex);
-               return true;
-           }
-           currentInstruction = instructions.get(currIndex);
-       } else if (nextLabel != FixedLabel.EXIT) {
-           all.logic.label.Label labelToFind = nextLabel;
-           currentInstruction = instructions.stream()
-                   .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
-                   .findFirst()
-                   .orElse(null);
-           currIndex = instructions.indexOf(currentInstruction);
-           if (currentInstruction == null) {
-               //instructionsPaneController.highlightInstruction(currIndex);
-               return true;
-           }
-       }
-       // Animate table highlight during step
-       if (instructionsPaneController != null) {
-           instructionsPaneController.highlightInstruction(currIndex);
-           // Get table and animate highlight
-           if (instructionsPaneController.getInstructionTable() != null) {
-               AnimationManager.animateTableHighlight(instructionsPaneController.getInstructionTable(), currIndex);
-           }
-       }
-       variableValues = context.variableState();
-       debugPaneController.updateVariables(variableValues);
-       debugPaneController.updateResults(-1, totalCycles);
-       if (nextLabel == FixedLabel.EXIT || currIndex >= instructions.size())
-           return true;
-       return false;
-       //headerPaneController.setHighlight();
+        Instruction currentInstruction = instructions.get(currIndex);
+        all.logic.label.Label nextLabel;
+        nextLabel = currentInstruction.execute(context);
+        totalCycles += currentInstruction.cycles();
+        if (nextLabel == FixedLabel.EMPTY) {
+            currIndex += 1;
+                if (currIndex >= instructions.size()) {
+                    //instructionsPaneController.highlightInstruction(currIndex);
+                    return true;
+                }
+                currentInstruction = instructions.get(currIndex);
+            } else if (nextLabel != FixedLabel.EXIT) {
+                all.logic.label.Label labelToFind = nextLabel;
+                currentInstruction = instructions.stream()
+                        .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
+                        .findFirst()
+                        .orElse(null);
+                currIndex = instructions.indexOf(currentInstruction);
+                if (currentInstruction == null) {
+                    //instructionsPaneController.highlightInstruction(currIndex);
+                  return true;
+                }
+            }
+          instructionsPaneController.highlightInstruction(currIndex);
+          variableValues = context.variableState();
+          debugPaneController.updateVariables(variableValues);
+          debugPaneController.updateResults(-1,totalCycles);
+          if(nextLabel == FixedLabel.EXIT|| currIndex>=instructions.size())
+              return true;
+            return false;
+          //headerPaneController.setHighlight();
 
-   }
+    }
 
 
 
@@ -537,25 +459,6 @@ public class AppController implements Initializable {
 
         if (debugPaneController != null) {
             debugPaneController.setProgramLoadedState(loaded);
-        }
-    }
-
-    // ==================== THEME MANAGEMENT ====================
-    /**
-     * Apply theme to the application
-     */
-    public void applyTheme(String themeName) {
-        if (headerPaneController != null) {
-            headerPaneController.applyTheme(themeName);
-        }
-    }
-
-    /**
-     * Enable or disable animations globally
-     */
-    public void setAnimationsEnabled(boolean enabled) {
-        if (headerPaneController != null) {
-            headerPaneController.setAnimationsEnabled(enabled);
         }
     }
 

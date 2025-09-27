@@ -13,7 +13,7 @@ import java.util.Set;
 
 public class JumpEqualConstant extends AbstractInstruction  implements SyntheticInstruction{
 
-    private final Label jumpLabel;
+    private Label jumpLabel;
     private final long constantValue;
 
     public JumpEqualConstant(Variable variable, Label label, Label jumpLabel, long constantValue,Instruction parent, int instructionNumber) {
@@ -80,5 +80,13 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     public String toString(){
         return String.format("IF %s = %d GOTO %s", getVariable().getRepresentation(), constantValue , jumpLabel.getLabelRepresentation());
 
+    }
+    @Override
+    public Label getJumpLabel() {
+        return jumpLabel;
+    }
+    @Override
+    public void setJumpLabel(Label label) {
+        jumpLabel = label;
     }
 }

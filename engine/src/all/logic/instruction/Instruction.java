@@ -13,4 +13,8 @@ public interface Instruction {
     Instruction getParent();
     int getInstructionNumber();
     void setInstructionNumber(int number);
+    void setLabel(Label label);
+    void setVariable(Variable variable);
+    void setParent(Instruction parent);
+
 }
