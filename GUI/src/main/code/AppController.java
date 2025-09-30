@@ -229,8 +229,11 @@ public class AppController implements Initializable {
       engine.getFunctions().forEach(f -> {
             if(f.getName().equals(option)) {
                 instructionsPaneController.updateInstructions(f.getInstructionsDTO());
+                debugPaneController.setupInputs(f.getInputVariables());
             }
         });
+
+
     }
 
     // ==================== EXECUTION OPERATIONS ====================

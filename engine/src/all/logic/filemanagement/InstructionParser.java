@@ -87,6 +87,7 @@ public class InstructionParser {
                             }
                         }
 
+
                         // הוספה לתוכנית
                         program.addFunction(f);
                     }

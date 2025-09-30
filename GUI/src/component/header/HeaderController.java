@@ -283,7 +283,6 @@ public class HeaderController {
 
     public void setSelector(String name, List<Function> functions) {
         selector.getItems().clear();
-
         selector.getItems().add(name);
         if (!functions.isEmpty()) {
             for (Function f : functions)
