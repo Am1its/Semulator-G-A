@@ -79,7 +79,7 @@ public class InstructionParser {
 
                                     Element instrEl = (Element) in;
                                     // מעבירים את ה-Function כ-context כדי ש-addInputVariable יירשם בפונקציה
-                                    Instruction ins = parseInstructionElement(instrEl, f, fnInstrNum++);
+                                    Instruction ins = parseInstructionElement(instrEl, program, fnInstrNum++);
                                     if (ins != null) {
                                         f.addInstruction(ins);
                                     }

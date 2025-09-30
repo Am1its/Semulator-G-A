@@ -45,11 +45,16 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
    @Override
     public Label execute(Execution context) {
+       System.out.print(functionName+ " : " );
+       System.out.println(program.getName());
        for(Function function : program.getFunctions()) {
-             System.out.println(functionName+ function.getName());
+           //System.out.println(function.getName() + " ");
             if(function.getName().equals(functionName)) {
               // context.updateVariable(getVariable(), run(function,functionArguments));
+                System.out.print(functionName+ " : " );
+                System.out.println(functionArguments);
                 manageRun(context,toList());
+                break;
             }
         }
         return FixedLabel.EMPTY;
@@ -117,7 +122,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
        // Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
         //usedWorkVars.add(qYVariable);
 
-        System.out.println(getVariable().getRepresentation());
+        //System.out.println(getVariable().getRepresentation());
 
         //Variable qYVariable = variableMapping.get(getVariable());
 
@@ -355,16 +360,19 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
     public long run(Execution progCon, Function function,List<Variable> inputs){
 
         ExecutionContext context = new ExecutionContext();
-
+       // System.out.println(functionName+ " dsss");
         List<Instruction> instructions = new ArrayList<>();
         program.getFunctions().forEach(f -> {
             if (f.getName().equals(functionName)) {
                 for(Instruction instruction : f.getInstructions()) {
                     instructions.add(instruction);
+                    //System.out.println(instruction.getName()+ " "+ instruction.getVariable());
                 }
             }});
+        if(function.getInputVariables()!=null)
            for(int i=0;i<inputs.size();i++) {
-               context.updateVariable(parseVariable(function.getInputVariables().get(i)),progCon.getVariableValue(inputs.get(i)));
+               context.addInputVariable(inputs.get(i));
+            //   context.updateVariable(parseVariable(function.getInputVariables().get(i)),progCon.getVariableValue(inputs.get(i)));
            }
 
             int currIndex = 0;
@@ -407,37 +415,64 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         boolean take2 =false;
         List<Variable> vars = new ArrayList<>();
 
-
-        for(int i=0; i<strings.size(); i++){
+        for (int i = 0; i < strings.size(); i++) {
             pair curr = strings.get(i);
-            pair next = strings.get(i+1);
-            if(curr.isFunction() &&next.isFunction()){
+            pair next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
+            if( next == null){
+                break;
+            }
+            if(curr.isFunction() && next.isFunction()){ // function inside function
                 functionName = curr.getName();
                 functionName2 = next.getName();
                 take2 = true;
 
             }
-            if(curr.isFunction()&& !next.isFunction() ){
-                while(!next.isFunction() || next != null)
+            if(curr.isFunction() && !next.isFunction() ){ // function and after Variables
+                functionName = curr.getName();
+                while(!next.isFunction())
                 {
                     vars.add(parseVariable(next.getName()));
                     i+=1;
                     curr=next;
-                    next = strings.get(i+1);
+                    next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
+                    if(next == null)
+                        break;
                 }
                 if(take2){
-                    long result = run(context ,findFunction(functionName),vars);
 
-                   // run(context ,findFunction(functionName),result);// need to change to variable
+                    long result = run(context ,findFunction(functionName2),vars);
+                    for(String s: findFunction(functionName).getInputVariables()) {
+                        context.updateVariable(parseVariable(s), result);
+                        vars.clear();
+                        vars.add(parseVariable(s));
+                    }
+                   run(context ,findFunction(functionName),vars);// need to change to variable
                 }
                 if(!take2){
-                    functionName = curr.getName();
+
+
                     run(context,findFunction(functionName),vars);
+
                 }
                 take2=false;
             }
-            else if(curr.isFunction() && next==null){
+            else if(curr.isFunction() && next==null){  // function with out Variables
                 run(context,findFunction(curr.getName()),vars);
+            }
+            else if(!curr.isFunction() && !next.isFunction()){// just arguments
+                vars.add(parseVariable(curr.getName()));
+                while(!next.isFunction())
+                {
+                    vars.add(parseVariable(next.getName()));
+                    i+=1;
+                    curr=next;
+                    next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
+                    if(next == null)
+                        break;
+                }
+                run(context,findFunction(this.functionName),vars);
+                break;
+
             }
 
         }
@@ -451,25 +486,15 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         List<pair> strings = new ArrayList<>();
         String functionName = "";
         String argument = "";
+
+
         for(char c : functionArguments.toCharArray()){
             if(c=='('){
                 isFunction = true;
             }
-            else if(c==')'){
+            else if(c==')'|| c==',' || c=='\n'){
                 isFunction = false;
 
-                if(argument.length()>0){
-                    strings.add(new pair(argument,false));
-                    argument = "";
-                }
-                else if(functionName.length()>0) {
-                    strings.add(new pair(functionName,true));
-                    functionName = "";
-                }
-            }
-            else if(c==','){
-                isFunction = false;
-                isArgument = false;
                 if(argument.length()>0){
                     strings.add(new pair(argument,false));
                     argument = "";
@@ -484,7 +509,18 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
             }
             else{
                 argument += c;
+
             }
+        }
+        if (!argument.isEmpty()) {
+            strings.add(new pair(argument, false));
+        } else if (!functionName.isEmpty()) {
+            strings.add(new pair(functionName, true));
+        }
+
+        System.out.println("FuAr: " + functionArguments);
+        for(pair pair : strings){
+             System.out.println(" "+pair.getName());
         }
         return strings;
     }

@@ -11,6 +11,7 @@ import java.util.Map;
  * Handles theme switching and CSS loading
  */
 public class ThemeManager {
+    public static String Theme;
     private static ThemeManager instance;
     private Scene currentScene;
     private String currentTheme = "🎨 Default";
