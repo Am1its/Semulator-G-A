@@ -35,7 +35,7 @@ public class ThemeManager {
      */
     private void initializeThemes() {
         themeFiles.put("🎨 Default", "/resources/styles/default.css");
-        themeFiles.put("🌙 Dark", "/resources/styles/dark.css");
+        themeFiles.put("\uD83D\uDD34 Red", "/resources/styles/red.css");
         themeFiles.put("🌿 Green", "/resources/styles/green.css");
     }
 
