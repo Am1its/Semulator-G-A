@@ -1,7 +1,6 @@
 package component.debug_execution;
 
 import all.logic.instruction.Instruction;
-import all.logic.label.FixedLabel;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -12,14 +11,13 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.geometry.Insets;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
-import javafx.stage.Stage;
-import javafx.scene.Scene;
 import all.logic.variable.Variable;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import utils.AnimationManager;
+
 
 /**
  * Controller for Debug/Execution component
@@ -171,6 +169,9 @@ public class DebuggerExecutionController {
             return;
         }
 
+        AnimationManager.animateExecutionStart(this.startExecution.getParent());
+
+
         List<Long> inputs = collectInputs();
         int degree = -1; // Default degree - can be made configurable
         if (onExecutionAction != null) {
@@ -191,6 +192,9 @@ public class DebuggerExecutionController {
             showAlert("No Program", "Please load a program first");
             return;
         }
+
+        AnimationManager.animateExecutionStart(this.startDebug.getParent());
+
 
 
         if (onDebugAction != null) {
@@ -599,11 +603,38 @@ public class DebuggerExecutionController {
         return variableData;
     }
 
+
+
     /**
-     * Get the execution panel for animations
+     * Handle successful execution completion
+     */
+    public void onExecutionSuccess() {
+        // Animate success when execution completes successfully
+        AnimationManager.animateSuccess(this.resultLabel);
+        System.out.println("🎉 Execution completed successfully!");
+    }
+
+    /**
+     * Handle execution error
+     */
+    public void onExecutionError(String errorMessage) {
+        // Animate error when execution fails
+        AnimationManager.animateError(this.statusLabel);
+        if (statusLabel != null) {
+            statusLabel.setText("Error: " + errorMessage);
+        }
+        System.out.println("❌ Execution error: " + errorMessage);
+    }
+
+    /**
+     * Get the main execution panel for animations
      */
     public Node getExecutionPanel() {
-        return startExecution.getParent();
+        // Return the parent container for better animation visibility
+        if (startExecution != null && startExecution.getParent() != null) {
+            return startExecution.getParent();
+        }
+        return startExecution;
     }
 
 

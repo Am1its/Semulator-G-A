@@ -16,8 +16,11 @@ import component.history.HistoryController;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.stage.FileChooser;
 import javafx.application.Platform;
+import utils.AnimationManager;
+
 
 import java.net.URL;
 import java.util.*;
@@ -62,6 +65,9 @@ public class AppController implements Initializable {
 
         // Initialize UI state
         initializeUIState();
+
+        // Disable animations
+        AnimationManager.setAnimationsEnabled(false);
 
         System.out.println("AppController initialized successfully!");
     }
@@ -495,6 +501,10 @@ public class AppController implements Initializable {
         });
         System.err.println("ERROR - " + title + ": " + message);
     */}
+
+    private void animateButtonPress(Button button) {
+        AnimationManager.animateButtonPress(button);
+    }
 
     // ==================== GETTERS ====================
 

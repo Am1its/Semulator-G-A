@@ -2,6 +2,7 @@ package component.instructions;
 
 import all.logic.execution.HistoryDTO;
 import all.logic.instruction.InstructionDTO;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.collections.FXCollections;
@@ -9,6 +10,8 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.util.List;
 import java.util.ArrayList;
+import utils.AnimationManager;
+
 
 /**
  * Controller for Instructions component
@@ -19,23 +22,36 @@ public class InstructionsController {
     // ==================== FXML COMPONENTS ====================
 
     // Main instruction table
-    @FXML private TableView<InstructionDTO> instructionTable;
-    @FXML private TextField summary;
+    @FXML
+    private TableView<InstructionDTO> instructionTable;
+    @FXML
+    private TextField summary;
 
     // Main table columns
-    @FXML private TableColumn<InstructionDTO, Integer> numberColumn;
-    @FXML private TableColumn<InstructionDTO, Character> typeColumn;
-    @FXML private TableColumn<InstructionDTO, String> labelColumn;
-    @FXML private TableColumn<InstructionDTO, String> commandColumn;
-    @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
+    @FXML
+    private TableColumn<InstructionDTO, Integer> numberColumn;
+    @FXML
+    private TableColumn<InstructionDTO, Character> typeColumn;
+    @FXML
+    private TableColumn<InstructionDTO, String> labelColumn;
+    @FXML
+    private TableColumn<InstructionDTO, String> commandColumn;
+    @FXML
+    private TableColumn<InstructionDTO, Integer> cyclesColumn;
 
     // History table (bottom table for instruction chain)
-    @FXML private TableView<InstructionDTO> instructionTable1;
-    @FXML private TableColumn<InstructionDTO, Integer> numberColumn1;
-    @FXML private TableColumn<InstructionDTO, Character> typeColumn1;
-    @FXML private TableColumn<InstructionDTO, String> labelColumn1;
-    @FXML private TableColumn<InstructionDTO, String> commandColumn1;
-    @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn1;
+    @FXML
+    private TableView<InstructionDTO> instructionTable1;
+    @FXML
+    private TableColumn<InstructionDTO, Integer> numberColumn1;
+    @FXML
+    private TableColumn<InstructionDTO, Character> typeColumn1;
+    @FXML
+    private TableColumn<InstructionDTO, String> labelColumn1;
+    @FXML
+    private TableColumn<InstructionDTO, String> commandColumn1;
+    @FXML
+    private TableColumn<InstructionDTO, Integer> cyclesColumn1;
 
     // ==================== DATA COLLECTIONS ====================
 
@@ -121,6 +137,18 @@ public class InstructionsController {
             summary.setEditable(false);
             summary.setPromptText("Select an instruction to see details and statistics");
         }
+
+        // Add selection listener with animation
+        instructionTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                // Animate when instruction is selected
+                if (AnimationManager.areAnimationsEnabled()) {
+                    int rowIndex = instructionData.indexOf(newSelection);
+                    AnimationManager.animateTableHighlight(instructionTable, rowIndex);
+                }
+                showInstructionChain(newSelection);
+            }
+        });
     }
 
     // ==================== ROW HIGHLIGHTING ====================
@@ -306,6 +334,11 @@ public class InstructionsController {
             return;
         }
 
+        // Animate the table when highlighting starts
+        if (AnimationManager.areAnimationsEnabled()) {
+            AnimationManager.animateTableHighlight(instructionTable, -1); // -1 means highlight whole table
+        }
+
         // Determine highlight type and extract target
         if (selectedItem.startsWith("Label: ")) {
             this.selectedHighlightOption = "Label";
@@ -376,21 +409,62 @@ public class InstructionsController {
      * Highlight specific instruction by number (for external use)
      */
     public void highlightInstruction(int instructionNumber) {
-        instructionTable.getSelectionModel().select(instructionNumber-1);
-        instructionTable.scrollTo(instructionNumber-1);
-        /*for (int i = 0; i < instructionData.size(); i++) {
+        // Clear previous selection first
+        instructionTable.getSelectionModel().clearSelection();
+
+        // Find and select the instruction
+        for (int i = 0; i < instructionData.size(); i++) {
             if (instructionData.get(i).getNumber() == instructionNumber) {
                 instructionTable.getSelectionModel().select(i);
                 instructionTable.scrollTo(i);
+
+                // Add small delay then animate if animations are enabled
+                Platform.runLater(() -> {
+                    if (AnimationManager.areAnimationsEnabled()) {
+                        AnimationManager.animateTableHighlight(instructionTable, instructionNumber);
+                    }
+                });
                 break;
             }
-        }*/
+        }
     }
 
-    // ==================== FUTURE IMPLEMENTATIONS ====================
+    /**
+     * Highlight specific instruction by number with animation
+     */
+    public void highlightInstructionWithAnimation(int instructionNumber) {
+        // First animate the table highlight
+        AnimationManager.animateTableHighlight(instructionTable, instructionNumber);
 
-    // TODO: Implement program context selection (main program vs functions)
-    // TODO: Implement advanced filtering options
-    // TODO: Implement instruction search functionality
-    // TODO: Add export functionality for instruction data
+        // Then select and scroll to the instruction
+        highlightInstruction(instructionNumber);
+    }
+
+    /**
+     * Public method to trigger instruction execution animation
+     * This should be called when program execution moves to next instruction
+     */
+    public void animateCurrentExecution(int currentInstructionNumber) {
+        if (!AnimationManager.areAnimationsEnabled()) {
+            return;
+        }
+
+        System.out.println("🎬 Animating current execution at instruction " + currentInstructionNumber);
+
+        // Highlight the current instruction
+        highlightInstruction(currentInstructionNumber);
+
+        // Add execution-specific animation
+        Platform.runLater(() -> {
+            AnimationManager.animateTableHighlight(instructionTable, currentInstructionNumber);
+        });
+    }
+
+    /**
+     * Get the instructions table for external animation access
+     */
+    public TableView<InstructionDTO> getTableForAnimation() {
+        return instructionTable;
+    }
+
 }

@@ -70,7 +70,7 @@
                 </TextField>
 
                 <!-- Animation Control -->
-                <CheckBox fx:id="animationsToggle" selected="true" text="🎬 Animations"
+                <CheckBox fx:id="animationsToggle" selected="false" text="🎬 Animations"
                           styleClass="animation-checkbox" />
 
                 <!-- Control Buttons -->
