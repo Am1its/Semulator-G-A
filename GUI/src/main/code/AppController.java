@@ -135,7 +135,7 @@ public class AppController implements Initializable {
 
                 // Update Instructions Table
                 if (instructionsPaneController != null) {
-                    instructionsPaneController.updateInstructions(program.getInstructionsDTO());
+                   instructionsPaneController.updateInstructions(program.getInstructionsDTO());
                 }
 
                 // Update UI state
@@ -186,9 +186,12 @@ public class AppController implements Initializable {
             return;
         }
 
+
         try {
             System.out.println("Expanding program to degree: " + degree);
 
+           if(degree< headerPaneController.getCurrentDegree())
+               headerPaneController.clearExpand();
             ProgramDTO expanded = engine.getExpandedProgram(degree);
 
             // Update Instructions display
@@ -232,7 +235,6 @@ public class AppController implements Initializable {
                 debugPaneController.setupInputs(f.getInputVariables());
             }
         });
-
 
     }
 

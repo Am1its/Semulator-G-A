@@ -66,7 +66,7 @@ public class InstructionParser {
                         String fname = fEl.getAttribute("name");
                         String userStr = fEl.getAttribute("user-string"); // אופציונלי
 
-                        Function f = new Function(fname, userStr);
+                        Function f = new Function(fname, userStr, program);
 
                         Element fInstrs = findDirectChild(fEl, "S-Instructions");
                         if (fInstrs != null) {
@@ -79,7 +79,7 @@ public class InstructionParser {
 
                                     Element instrEl = (Element) in;
                                     // מעבירים את ה-Function כ-context כדי ש-addInputVariable יירשם בפונקציה
-                                    Instruction ins = parseInstructionElement(instrEl, program, fnInstrNum++);
+                                    Instruction ins = parseInstructionElement(instrEl, f, fnInstrNum++);
                                     if (ins != null) {
                                         f.addInstruction(ins);
                                     }

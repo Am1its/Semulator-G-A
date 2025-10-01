@@ -14,18 +14,23 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import static all.logic.filemanagement.InstructionParser.parseVariable;
+
 public class Function implements Program {
     private final String name;
     private final List<Instruction> instructions= new ArrayList<>();
     private final LinkedHashSet<String> inputVariables = new LinkedHashSet<>();
     private final LinkedHashSet<String> labels = new LinkedHashSet<>();
     private final String userString;
+    private final ProgramImpl OwnerProgram;
 
 
 
-    public Function(String name, String userString) {
+    public Function(String name, String userString, ProgramImpl OwnerProgram) {
+
         this.name = name;
         this.userString = userString;
+        this.OwnerProgram = OwnerProgram;
     }
 
     @Override
@@ -97,25 +102,27 @@ public class Function implements Program {
     return userString;}
     @Override
     public List<Function> getFunctions(){
-        List<Function> functions = new ArrayList<>();
-        functions.add(this);
-        return functions;
+        return OwnerProgram.getFunctions();
     }
 
     public long run(Long... inputs){
-
+        //System.out.println(getName());
         ExecutionContext context = new ExecutionContext();
-        // System.out.println(functionName+ " dsss");
-        List<Instruction> instructions = new ArrayList<>();
 
-        /*if(function.getInputVariables()!=null)
-            for(int i=0;i<inputs.size();i++) {
-                context.addInputVariable(inputs.get(i));
-                //   context.updateVariable(parseVariable(function.getInputVariables().get(i)),progCon.getVariableValue(inputs.get(i)));
-            }*/
+        List<Instruction> instructions = new ArrayList<>();
+        instructions = this.getInstructions();
+        int i=0;
+
+        if(getInputVariables().size()>0)
+            for(long value : inputs) {
+                context.updateVariable(parseVariable(getInputVariables().get(i)),value);
+                //System.out.println(getInputVariables().get(i)+"="+value);
+                i++;
+            }
 
         int currIndex = 0;
         int totalCycles = 0;
+
         Instruction currentInstruction = instructions.get(currIndex);
         Label nextLabel;
         do {
@@ -137,11 +144,17 @@ public class Function implements Program {
                 if(currentInstruction==null)
                 {break;}
             }
-            System.out.println(currentInstruction.getName());
+            //System.out.println(currentInstruction.getName());
         } while (nextLabel != FixedLabel.EXIT);
         // InstructionData.QUOTE.setCycles(totalCycles);
         System.out.println("Total Cycles: " + totalCycles);
         //System.exit(0);
         return context.getVariableValue(Variable.RESULT);
     }
+
+    public ProgramImpl getOwnerProgram() {
+        return OwnerProgram;
+    }
+
+
 }

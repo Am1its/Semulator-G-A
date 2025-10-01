@@ -55,6 +55,7 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         List<Instruction> instructions = new ArrayList<>();
 
         usedWorkVars.add(getVariable());
+        //usedLabels.add(getLabel());
         // יצירת משתנה עבודה z1 לשמירת תוצאת הפונקציה
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);

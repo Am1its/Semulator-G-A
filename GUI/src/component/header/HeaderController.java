@@ -83,8 +83,8 @@ public class HeaderController {
      */
     private void setupControls() {
         // Setup expand/collapse combo boxes with persistent prompt text
-        setupComboBoxWithPersistentPrompt(expand, "Expand");
-        setupComboBoxWithPersistentPrompt(collapse, "Collapse");
+      //  setupComboBoxWithPersistentPrompt(expand, "");
+        //setupComboBoxWithPersistentPrompt(collapse, "");
 
 
         // Add initial items for expand/collapse
@@ -357,7 +357,7 @@ public class HeaderController {
 
         // Clear and rebuild highlight options
         highlight.getItems().clear();
-        highlight.getItems().add("None");
+        highlight.getItems().add("-");
 
         // Add labels with prefix
         for (String label : usedLabels) {
@@ -378,7 +378,7 @@ public class HeaderController {
                 highlight.getItems().contains(currentSelectedHighlight)) {
             highlight.setValue(currentSelectedHighlight);
         } else {
-            highlight.setValue("None");
+            highlight.setValue("-");
         }
 
         System.out.println("Updated highlight ComboBox: " + usedLabels.size() +
@@ -490,7 +490,10 @@ public class HeaderController {
     public void clearSelector()
     {
         selector.getItems().clear();
+    }
 
+    public void clearExpand(){
+        expand.setValue(null);
     }
 
 

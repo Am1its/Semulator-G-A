@@ -162,7 +162,9 @@ public class Engine {
         runNum++;
 
         endValues = runner.getVariableValues();
+
         return endValues;
+
     }
 
 
@@ -176,7 +178,6 @@ public class Engine {
             num++;
             p.addInstruction(instruction);
         }
-
         return num;
     }
 
