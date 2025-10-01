@@ -34,9 +34,9 @@ public class ThemeManager {
      * Initialize available themes
      */
     private void initializeThemes() {
-        themeFiles.put("🎨 Default", "/styles/default.css");
-        themeFiles.put("🌙 Dark", "/styles/dark.css");
-        themeFiles.put("🌿 Green", "/styles/green.css");
+        themeFiles.put("🎨 Default", "/resources/styles/default.css");
+        themeFiles.put("🌙 Dark", "/resources/styles/dark.css");
+        themeFiles.put("🌿 Green", "/resources/styles/green.css");
     }
 
     /**
@@ -82,7 +82,7 @@ public class ThemeManager {
      */
     private void applyDefaultTheme() {
         try {
-            String cssResource = getClass().getResource("/styles/default.css").toExternalForm();
+            String cssResource = getClass().getResource("/resources/styles/default.css").toExternalForm();
             currentScene.getStylesheets().add(cssResource);
             currentTheme = "🎨 Default";
             System.out.println("Applied default theme as fallback");

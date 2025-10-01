@@ -1,4 +1,3 @@
-
 package all.logic.instruction;
 
 import all.logic.execution.Execution;
@@ -12,7 +11,7 @@ import java.util.Set;
 
 public class JumpEqualFunction extends AbstractInstruction implements SyntheticInstruction {
 
-
+    private static final int INITIALIZE = 0;
     private Label jumpLabel;
     private final String functionName;
     private final String functionArguments;
@@ -40,10 +39,15 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
 
     @Override
     public Label execute(Execution context) {
+        // ביצוע הפונקציה והשוואה
+        Function function = findFunction(functionName);
+        if (function != null) {
+            Quote tempQuote = new Quote(getVariable(), functionName, functionArguments, this, 0, program);
+            long functionResult = tempQuote.RunHandler(context, tempQuote.toList());
+            long variableValue = context.getVariableValue(getVariable());
 
-          for(Function f : program.getFunctions()) {
-            if(f.getName().equals(functionName)) {
-                //f.run;
+            if (variableValue == functionResult) {
+                return jumpLabel;
             }
         }
         return FixedLabel.EMPTY;
@@ -53,30 +57,48 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
     public List<Instruction> expand(Set<Variable> usedWorkVars, Set<Label> usedLabels,
                                     LabelFactory labelFactory, VariableFactory variableFactory) {
         List<Instruction> instructions = new ArrayList<>();
-
         usedWorkVars.add(getVariable());
-        //usedLabels.add(getLabel());
+
         // יצירת משתנה עבודה z1 לשמירת תוצאת הפונקציה
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+
+        // וידוא שתווית הקפיצה נמצאת בשימוש
+        if (jumpLabel != FixedLabel.EMPTY && jumpLabel != FixedLabel.EXIT) {
+            usedLabels.add(jumpLabel);
+        }
 
         // שלב 1: ביצוע ציטוט הפונקציה ושמירת התוצאה ב-z1
         if (getLabel() != FixedLabel.EMPTY) {
             usedLabels.add(getLabel());
             instructions.add(new Quote(z1, getLabel(), functionName, functionArguments, this, INITIALIZE, program));
         } else {
-            instructions.add(new Quote(z1, functionName, functionArguments, this, INITIALIZE,program));
+            instructions.add(new Quote(z1, functionName, functionArguments, this, INITIALIZE, program));
         }
 
         // שלב 2: השוואה בין V ל-z1 וקפיצה אם שווים
         instructions.add(new JumpEqualVariable(getVariable(), jumpLabel, z1, this, INITIALIZE));
 
+        // הגדרת הורה לכל ההוראות
+        for (Instruction instruction : instructions) {
+            instruction.setParent(this);
+        }
+
         return instructions;
+    }
+
+    private Function findFunction(String functionName) {
+        for (Function f : program.getFunctions()) {
+            if (f.getName().equals(functionName)) {
+                return f;
+            }
+        }
+        return null;
     }
 
     @Override
     public int getDegree() {
-        return 4;
+        return 4; // מדרגה גבוהה יותר כי זה כולל ציטוט
     }
 
     @Override
@@ -84,32 +106,28 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         StringBuilder sb = new StringBuilder();
         sb.append("IF ").append(getVariable().getRepresentation()).append(" = (");
         sb.append(functionName);
-       /*if (!functionArguments.isEmpty()) {
-            sb.append(",");
-            for (int i = 0; i < functionArguments.size(); i++) {
-                if (i > 0) sb.append(",");
-                sb.append(functionArguments.get(i).getRepresentation());
-            }
-        }*/
-       sb.append(") GOTO ").append(jumpLabel.getLabelRepresentation());
-
+        if (functionArguments != null && !functionArguments.trim().isEmpty()) {
+            sb.append(",").append(functionArguments);
+        }
+        sb.append(") GOTO ").append(jumpLabel.getLabelRepresentation());
         return sb.toString();
     }
-
 
     public String getFunctionName() {
         return functionName;
     }
 
-
+    public String getFunctionArguments() {
+        return functionArguments;
+    }
 
     @Override
     public Label getJumpLabel() {
         return jumpLabel;
     }
+
     @Override
     public void setJumpLabel(Label label) {
         jumpLabel = label;
     }
 }
-

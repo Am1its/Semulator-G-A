@@ -7,6 +7,8 @@ import javafx.stage.Stage;
 import javafx.scene.layout.BorderPane;
 import utils.ThemeManager;
 
+import java.net.URL;
+
 public class MainController extends Application {
 
     @Override
@@ -15,21 +17,14 @@ public class MainController extends Application {
         BorderPane root = loader.load();
 
         // Create scene with larger initial size
-        Scene scene = new Scene(root, 1100, 750);
+        Scene scene = new Scene(root, 1200, 800);
 
         // Initialize ThemeManager and apply default theme
         ThemeManager themeManager = ThemeManager.getInstance();
         themeManager.setScene(scene);
 
-        // Apply CSS directly if resource exists
-        try {
-            String cssResource = getClass().getResource("/resources/styles/default.css").toExternalForm();
-            System.out.println(cssResource);
-            scene.getStylesheets().add(cssResource);
-            System.out.println("CSS loaded successfully");
-        } catch (Exception e) {
-            System.out.println("CSS file not found, using default styling: " + e.getMessage());
-        }
+        // Apply CSS stylesheets in order
+        applyCSSStyles(scene);
 
         // Configure stage
         primaryStage.setScene(scene);
@@ -37,10 +32,49 @@ public class MainController extends Application {
         primaryStage.setResizable(true);
         primaryStage.setMinWidth(900);
         primaryStage.setMinHeight(650);
-
         primaryStage.show();
 
         System.out.println("S-Emulator started successfully");
+    }
+
+    private void applyCSSStyles(Scene scene) {
+        // List of CSS files to load in order
+        String[] cssFiles = {
+                "/resources/styles/main-styles.css",
+                "/resources/styles/header-styles.css",
+                "/resources/styles/debug-styles.css",
+                "/resources/styles/history-styles.css",
+                "/resources/styles/instructions-styles.css"
+        };
+
+        System.out.println("Loading CSS styles...");
+
+        for (String cssFile : cssFiles) {
+            try {
+                URL cssResource = getClass().getResource(cssFile);
+                if (cssResource != null) {
+                    scene.getStylesheets().add(String.valueOf(cssResource));
+                    System.out.println("✓ Loaded: " + cssFile);
+                } else {
+                    System.out.println("✗ Not found: " + cssFile);
+                }
+            } catch (Exception e) {
+                System.out.println("✗ Error loading " + cssFile + ": " + e.getMessage());
+            }
+        }
+
+        // Try to load default.css as fallback
+        try {
+            URL defaultCss = getClass().getResource("/resources/styles/default.css");
+            if (defaultCss != null) {
+                scene.getStylesheets().add(String.valueOf(defaultCss));
+                System.out.println("✓ Loaded default.css as fallback");
+            }
+        } catch (Exception e) {
+            System.out.println("No default.css found - using built-in JavaFX styling");
+        }
+
+        System.out.println("CSS loading completed. Total stylesheets: " + scene.getStylesheets().size());
     }
 
     public static void main(String[] args) {
