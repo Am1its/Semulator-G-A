@@ -121,6 +121,11 @@ public class AppController implements Initializable {
     private void loadFile(String filePath) {
         try {
 
+            // 🆕 נקה את ה-UI לפני טעינת קובץ חדש
+            if (headerPaneController != null) {
+                headerPaneController.clearSelector();
+                headerPaneController.clearHighlight();
+            }
             //System.out.println("Loading file: " + filePath);
 
             // Use Engine to load the program
@@ -162,9 +167,13 @@ public class AppController implements Initializable {
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
 
-        headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
-        headerPaneController.setSelector(engine.getProgramImpl().getName(), engine.getProgramImpl().getFunctions());
-        setupInputs();
+        // 🆕 עדכן ComboBoxes רק אחרי טעינה מוצלחת
+        if (engine.hasProgramLoaded()) {
+            headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+            headerPaneController.setSelector(engine.getProgramImpl().getName(),
+                    engine.getProgramImpl().getFunctions());
+            setupInputs();
+        }
         //runProgram(debugPaneController.collectInputs(),0);
 
     }
@@ -214,35 +223,62 @@ public class AppController implements Initializable {
                     "Program expanded to degree " + degree + "\n" +
                             "Total instructions: " + expanded.getInstructionsDTO().size());*/
 
+            headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+
+            setNewRun();
+
         } catch (Exception e) {
             System.err.println("Error expanding program: " + e.getMessage());
             e.printStackTrace();
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
-        headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
 
-        //runProgram(debugPaneController.collectInputs(), degree);
-        setNewRun();
     }
 
     /**
      * Handle highlighting selection from header
      */
     private void handleHighlighting(String option) {
+        if (option == null) {
+            // User selected "Highlight" - clear all highlighting
+            if (instructionsPaneController != null) {
+                instructionsPaneController.clearHighlighting();
+            }
+            return;
+        }
         if (instructionsPaneController != null) {
             instructionsPaneController.highlightByType(option);
         }
     }
 
     private void handleSelector(String option) {
-      engine.getFunctions().forEach(f -> {
-            if(f.getName().equals(option)) {
+        if (option == null) {
+            // User selected "Program Selector" - show full program but KEEP current degree
+            if (instructionsPaneController != null) {
+                int currentDegree = headerPaneController.getCurrentDegree();
+
+                // חזור לתצוגה המלאה עם הרחבה הנוכחית
+                ProgramDTO program = engine.getExpandedProgram(currentDegree);
+                if (program != null) {
+                    instructionsPaneController.updateInstructions(program.getInstructionsDTO());
+
+                    // עדכן את הInputs לתוכנית המלאה
+                    List<String> mainInputs = new ArrayList<>(engine.getProgram().getInputVariables());
+                    debugPaneController.setupInputs(mainInputs);
+                }
+            }
+            return;
+        }
+
+        // טיפול בבחירת פונקציה ספציפית - שומר על הרחבה הנוכחית
+        engine.getFunctions().forEach(f -> {
+            if (f.getName().equals(option)) {
                 instructionsPaneController.updateInstructions(f.getInstructionsDTO());
                 debugPaneController.setupInputs(f.getInputVariables());
             }
         });
-
     }
+
 
     // ==================== EXECUTION OPERATIONS ====================
 
@@ -505,6 +541,7 @@ public class AppController implements Initializable {
     private void animateButtonPress(Button button) {
         AnimationManager.animateButtonPress(button);
     }
+
 
     // ==================== GETTERS ====================
 

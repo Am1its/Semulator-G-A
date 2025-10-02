@@ -73,6 +73,10 @@ public class HeaderController {
     private int currentDegree = 0;
     private String currentSelectedHighlight = null;
 
+    // Placeholders for default values
+    private static final String DEFAULT_SELECTOR = "Program Selector";
+    private static final String DEFAULT_HIGHLIGHT = "Highlight";
+
     // ==================== INITIALIZATION ====================
     @FXML
     public void initialize() throws Exception {
@@ -122,7 +126,9 @@ public class HeaderController {
         // Add initial items for expand/collapse
         expand.getItems().addAll(0, 1, 2, 3, 4);
         collapse.getItems().addAll(0, 1, 2, 3);
-        selector.getItems().addAll("cds", "dsf");
+
+        // Setup selector with placeholder - START WITH EMPTY STATE
+        selector.getItems().clear();
 
         // Setup theme selector
         setupThemeSelector();
@@ -136,6 +142,9 @@ public class HeaderController {
 
         // Initialize degree display
         currDegree.setText("0/0");
+
+        // Setup highlight with placeholder - START WITH EMPTY STATE
+        highlight.getItems().clear();
     }
 
     /**
@@ -173,19 +182,29 @@ public class HeaderController {
             }
         });
 
-        // Program selector handler
+        // FIXED Program selector handler - handle default selection
         selector.setOnAction(event -> {
             String selectedFile = selector.getValue();
-            if (selectedFile != null && onSelector != null) {
+            if (selectedFile != null && !DEFAULT_SELECTOR.equals(selectedFile) && onSelector != null) {
                 onSelector.accept(selectedFile);
+            } else if (DEFAULT_SELECTOR.equals(selectedFile)) {
+                // User selected "Program Selector" - show default full program
+                if (onSelector != null) {
+                    onSelector.accept(null); // Pass null to indicate "show all"
+                }
             }
         });
 
-        // Highlight selection handler
+        // FIXED Highlight selection handler - handle default selection
         highlight.setOnAction(event -> {
             String selectedOption = highlight.getValue();
-            if (selectedOption != null && onHighlightAction != null) {
+            if (selectedOption != null && !DEFAULT_HIGHLIGHT.equals(selectedOption) && onHighlightAction != null) {
                 onHighlightAction.accept(selectedOption);
+            } else if (DEFAULT_HIGHLIGHT.equals(selectedOption)) {
+                // User selected "Highlight" - clear all highlighting
+                if (onHighlightAction != null) {
+                    onHighlightAction.accept(null); // Pass null to clear highlighting
+                }
             }
         });
     }
@@ -398,7 +417,7 @@ public class HeaderController {
     }
 
     /**
-     * Update highlight ComboBox with labels and variables, preserving current selection
+     * FIXED: Update highlight ComboBox with labels and variables, with proper default
      */
     public void setHighlight(List<String> usedLabels, List<String> usedVariables) {
         // Preserve current selection
@@ -406,7 +425,7 @@ public class HeaderController {
 
         // Clear and rebuild highlight options
         highlight.getItems().clear();
-        highlight.getItems().add("-");
+        highlight.getItems().add(DEFAULT_HIGHLIGHT); // Add default first
 
         // Add labels with prefix
         for (String label : usedLabels) {
@@ -422,26 +441,28 @@ public class HeaderController {
             }
         }
 
-        // Try to restore previous selection, otherwise set to "None"
-        if (currentSelectedHighlight != null &&
-                highlight.getItems().contains(currentSelectedHighlight)) {
-            highlight.setValue(currentSelectedHighlight);
-        } else {
-            highlight.setValue("-");
-        }
+        // Set to default (no highlighting) initially
+        highlight.setValue(DEFAULT_HIGHLIGHT);
 
         System.out.println("Updated highlight ComboBox: " + usedLabels.size() +
                 " labels, " + usedVariables.size() + " variables");
     }
 
+    /**
+     * FIXED: Update selector ComboBox with functions, with proper default
+     */
     public void setSelector(String name, List<Function> functions) {
         selector.getItems().clear();
-        selector.getItems().add(name);
+        selector.getItems().add(DEFAULT_SELECTOR); // Add default first
+
         if (!functions.isEmpty()) {
             for (Function f : functions) {
                 selector.getItems().add(f.getName());
             }
         }
+
+        // Set to default (show all program) initially
+        selector.setValue(DEFAULT_SELECTOR);
     }
 
     /**
@@ -453,6 +474,9 @@ public class HeaderController {
             maxDegree = 0;
             currentDegree = 0;
             currFile.clear();
+            // Clear ComboBoxes to empty state
+            selector.getItems().clear();
+            highlight.getItems().clear();
         }
         updateUIState();
     }
@@ -552,5 +576,9 @@ public class HeaderController {
 
     public void animateButtonPress(Button button) {
         AnimationManager.animateButtonPress(button);
+    }
+
+    public void clearHighlight() {
+        highlight.getItems().clear();
     }
 }

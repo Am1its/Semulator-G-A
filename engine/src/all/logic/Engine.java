@@ -233,3 +233,58 @@ public class Engine {
 }
 
 
+
+/*
+public List<String> getUsedWorkVars() {
+    // אם עדיין לא התחלנו להרחיב - החזר רשימה ריקה או משתנים בסיסיים
+    if (LabelsinWork.isEmpty() && UsedVariables.isEmpty()) {
+        // החזר רשימה ריקה במקום משתנים שעדיין לא נוצרו
+        return new ArrayList<>();
+    }
+
+    Set<String> uniqueVars = new LinkedHashSet<>(UsedVariables);
+    List<String> temp = new ArrayList<>(uniqueVars);
+
+    UsedVariables.clear();
+    return temp;
+}
+
+ public List<String> getUsedLabels() {
+        // אם עדיין לא התחלנו להרחיב - החזר את התוויות הבסיסיות
+        if (LabelsinWork.isEmpty() && UsedVariables.isEmpty()) {
+            return programDTO.getLabels();
+        }
+
+        // אחרת, החזר את התוויות מההרחבה (ללא כפילויות)
+        Set<String> uniqueLabels = new LinkedHashSet<>(LabelsinWork);
+        List<String> temp = new ArrayList<>(uniqueLabels);
+
+        LabelsinWork.clear();
+        return temp;
+    }
+
+
+     public void resetVariablesAndLabels() {
+        UsedVariables.clear();
+        LabelsinWork.clear();
+
+        // FIXED: השתמש ב-Set כדי למנוע כפילויות
+        Set<String> uniqueVars = new HashSet<>();
+        Set<String> uniqueLabels = new HashSet<>();
+
+        for(Variable var : usedWorkVars)
+            uniqueVars.add(var.getRepresentation());
+
+        for(Label label : usedLabels)
+            uniqueLabels.add(label.getLabelRepresentation());
+
+        // המר חזרה לרשימות ללא כפילויות
+        UsedVariables.addAll(uniqueVars);
+        LabelsinWork.addAll(uniqueLabels);
+
+        labelFactory.reset();
+        variableFactory.reset();
+        usedLabels.clear();
+        usedWorkVars.clear();
+    }
+ */

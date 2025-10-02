@@ -329,7 +329,7 @@ public class InstructionsController {
     public void highlightByType(String selectedItem) {
         System.out.println("Highlighting: " + selectedItem);
 
-        if (selectedItem == null || "None".equals(selectedItem)) {
+        if (selectedItem == null || "None".equals(selectedItem) || "Highlight".equals(selectedItem)) {
             clearHighlighting();
             return;
         }
@@ -408,24 +408,44 @@ public class InstructionsController {
     /**
      * Highlight specific instruction by number (for external use)
      */
-    public void highlightInstruction(int instructionNumber) {
-        // Clear previous selection first
-        instructionTable.getSelectionModel().clearSelection();
+    public void highlightInstruction(int index) {
+        Platform.runLater(() -> {
+            try {
+                // FIXED: בדיקה שהאינדקס תקין
+                if (instructionTable == null ||
+                        instructionTable.getItems() == null ||
+                        index < 0 ||
+                        index >= instructionTable.getItems().size()) {
 
-        // Find and select the instruction
-        for (int i = 0; i < instructionData.size(); i++) {
-            if (instructionData.get(i).getNumber() == instructionNumber) {
-                instructionTable.getSelectionModel().select(i);
-                instructionTable.scrollTo(i);
+                    System.err.println("Cannot highlight instruction at index " + index +
+                            ", table size: " + (instructionTable.getItems() != null ?
+                            instructionTable.getItems().size() : "null"));
+                    return;
+                }
 
-                // Add small delay then animate if animations are enabled
-                Platform.runLater(() -> {
-                    if (AnimationManager.areAnimationsEnabled()) {
-                        AnimationManager.animateTableHighlight(instructionTable, instructionNumber);
-                    }
-                });
-                break;
+                // נקה הדגשה קיימת
+                clearInstructionHighlight();
+
+                // הדגש את השורה הנוכחית
+                InstructionDTO instruction = instructionTable.getItems().get(index);
+                if (instruction != null) {
+                    instructionTable.getSelectionModel().select(index);
+                    instructionTable.scrollTo(index);
+                }
+
+            } catch (Exception e) {
+                System.err.println("Error highlighting instruction: " + e.getMessage());
             }
+        });
+    }
+
+    private void clearInstructionHighlight() {
+        try {
+            if (instructionTable != null && instructionTable.getSelectionModel() != null) {
+                instructionTable.getSelectionModel().clearSelection();
+            }
+        } catch (Exception e) {
+            System.err.println("Error clearing instruction highlight: " + e.getMessage());
         }
     }
 
