@@ -296,6 +296,7 @@ public class AppController implements Initializable {
     }
 
     private void setNewRun() {
+        instructionsPaneController.updateInstructionStatistics();
         currIndex=0;
         totalCycles=0;
         debugPaneController.handleNewRun();
