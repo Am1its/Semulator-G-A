@@ -197,6 +197,10 @@ public class Engine {
         variableFactory.reset();
         usedLabels.clear();
         usedWorkVars.clear();
+        for (String l : this.program.getLabels()) {
+            usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
+        }
+
     }
 
     public List<String> getUsedLabels() {
