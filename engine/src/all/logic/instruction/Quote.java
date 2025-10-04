@@ -341,6 +341,8 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     @Override
     public String toString() {
+        print(toList());
+        boolean close=false;
         StringBuilder sb = new StringBuilder();
         sb.append(getVariable().getRepresentation()).append(" ← (");
         for (Function f : program.getFunctions()) {
@@ -351,149 +353,41 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         //sb.append(functionName); // change to user-string
         if (!functionArguments.isEmpty()) {
             //sb.append(",");
-            for (int i = 0; i < functionArguments.length(); i++) {
+           /* for (int i = 0; i < functionArguments.length(); i++) {
                 char c = functionArguments.charAt(i);
                 sb.append(c);
 
 
-            }
-        }
+            }*/
+
+            for(ArgumentsHandler arg: toList()){
+                if(!arg.getFunctionName().equals("")) {
+                    sb.append("(");
+                    close=true;
+                    sb.append(findFunction(arg.getFunctionName()).getUserString());
+                }
+
+                sb.append("(");
+                boolean first = true;
+                for(pair x:arg.getArgument())
+                {   if(!first)
+                      sb.append(",");
+                       first = false;
+                    if(x.isFunction())
+                        sb.append(findFunction(x.getName()).getUserString());
+                    else
+                        sb.append(x.getName());
+
+                }
+        }}
+        if(close)
+            sb.append(")");
         sb.append(")");
         return sb.toString();
     }
 
 
 
-    /*public void manageRun(Execution context,List<pair> strings )
-    {
-        String fName = "";
-        String fName2 = "";
-        boolean isFunction = false;
-        boolean isArgument = false;
-        boolean take2 =false;
-        List<Variable> vars = new ArrayList<>();
-
-        for (int i = 0; i < strings.size(); i++) {
-            pair curr = strings.get(i);
-            pair next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
-            if( next == null){
-                break;
-            }
-            if(curr.isFunction() && next.isFunction()){ // function inside function
-                fName = curr.getName();
-                fName2 = next.getName();
-                take2 = true;
-
-            }
-            if(curr.isFunction() && !next.isFunction() ){// function and after Variables
-                if(!take2)
-                  fName = curr.getName();
-                while(!next.isFunction())
-                {
-                    vars.add(parseVariable(next.getName()));
-                    i+=1;
-                    curr=next;
-                    next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
-                    if(next == null)
-                        break;
-                }
-                if(take2){
-
-                    long result = run(context ,findFunction(fName2),vars);
-                    for(String s: findFunction(fName).getInputVariables()) {
-                        context.updateVariable(parseVariable(s), result);
-                        vars.clear();
-                        vars.add(parseVariable(s));
-                    }
-                   run(context ,findFunction(fName),vars);
-                }
-                if(!take2){
-
-                    //findFunction(fName).run();
-                    run(context,findFunction(fName),vars);
-
-                }
-                take2=false;
-            }
-            else if(curr.isFunction() && next==null){  // function with out Variables
-                run(context,findFunction(curr.getName()),vars);
-            }
-            else if(!curr.isFunction() && !next.isFunction()){// just arguments
-                vars.add(parseVariable(curr.getName()));
-                while(!next.isFunction())
-                {
-                    vars.add(parseVariable(next.getName()));
-                    i+=1;
-                    curr=next;
-                    next = (i + 1 < strings.size()) ? strings.get(i + 1) : null;
-                    if(next == null)
-                        break;
-                }
-                run(context,findFunction(this.functionName),vars);
-                break;
-
-            }
-
-        }
-    }*/
-
-    /*public List<pair> toList(){
-
-        boolean isFunction = false;
-        boolean isArgument = false;
-//        (Bigger_Equal_Than,z3,x2),(NOT,(EQUAL,z3,(CONST0)))
-        //(bigger,x1),(const)
-
-//        (Smaller_Equal_Than,x1,x2),(Smaller_Equal_Than,x2,x1)
-//        x1,x2
-//        (Smaller_Equal_Than,x1,x2),(NOT,(EQUAL,x2,x1))
-//        (Smaller_Than,x1,x2)
-        List<pair> strings = new ArrayList<>();
-        String functionName = "";
-        String argument = "";
-
-
-        for(char c : functionArguments.toCharArray()){
-            if(c=='('){
-                isFunction = true;
-            }
-            else if(c==')'){
-                //strings.add(new pair)
-            }
-            else if(c==')'|| c==',' || c=='\n'){
-                isFunction = false;
-
-                if(argument.length()>0){
-                    strings.add(new pair(argument,false));
-                    argument = "";
-                }
-                else if(functionName.length()>0) {
-                    strings.add(new pair(functionName,true));
-                    functionName = "";
-                }
-            }
-            else if(isFunction) {
-                functionName += c;
-            }
-            else{
-                argument += c;
-
-            }
-        }
-        if (!argument.isEmpty()) {
-            strings.add(new pair(argument, false));
-        } else if (!functionName.isEmpty()) {
-            strings.add(new pair(functionName, true));
-        }
-
-        strings.add(new pair("END", false));
-
-        System.out.println("FuAr: " + functionArguments);
-        for(pair pair : strings){
-             System.out.println(" "+pair.getName());
-        }
-        return strings;
-    }*/
 
 
     public Function findFunction(String functionName) {
@@ -863,6 +757,17 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         return program;
     }
 
+    public void print(List<ArgumentsHandler> s){
+        for(ArgumentsHandler h : s){
+            System.out.println(h.getFunctionName());
+            for(pair x: h.getArgument()){
+                if(x.isFunction())
+                    System.out.println("F: "+x);
+                else
+                    System.out.println("S: "+x);
+        }}
+
+    }
 }
 
 

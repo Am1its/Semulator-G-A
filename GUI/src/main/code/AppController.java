@@ -76,6 +76,7 @@ public class AppController implements Initializable {
      * Setup event handlers connecting GUI components to logic
      */
     private void setupEventHandlers() {
+        instructionsPaneController.updateInstructionStatistics();
         // Header Controller Events
         if (headerPaneController != null) {
             headerPaneController.setOnLoadFile(this::loadFile);
@@ -95,6 +96,7 @@ public class AppController implements Initializable {
             debugPaneController.setOnNewRun(this::setNewRun);
             debugPaneController.setStepOver(this::stepOver);
             debugPaneController.setOnResume(this::resumeExecution);
+
             //debugPaneController.setOnDebug(this::debugProgram);
             //debugPaneController.setupInputs(this::setUpInputs);
         }
@@ -120,7 +122,9 @@ public class AppController implements Initializable {
      */
     private void loadFile(String filePath) {
         try {
-
+                setNewRun();
+                engine = new Engine();
+                historyPaneController.clearHistory();
             // 🆕 נקה את ה-UI לפני טעינת קובץ חדש
             if (headerPaneController != null) {
                 headerPaneController.clearSelector();
@@ -292,12 +296,14 @@ public class AppController implements Initializable {
     }
 
     private void setNewRun() {
+        instructionsPaneController.updateInstructionStatistics();
         currIndex=0;
         totalCycles=0;
         debugPaneController.handleNewRun();
     }
 
     private void runProgram(List<Long> inputs, int degree) {
+        instructionsPaneController.updateInstructionStatistics();
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
             return;
@@ -412,6 +418,7 @@ public class AppController implements Initializable {
         //setupInputs();
         setInputs(debugPaneController.collectInputs());
         instructions = engine.getProgramImpl().getInstructions();
+        instructionsPaneController.updateInstructionStatistics();
         //debugPaneController.createTableColumns();
         //instructionDTOs=engine.getProgram().getInstructionsDTO();
         //showInfo("Debug Mode", "Debug mode not yet implemented");

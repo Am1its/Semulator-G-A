@@ -13,6 +13,8 @@ import org.w3c.dom.*;
 
 import java.io.File;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * InstructionParser
@@ -123,7 +125,7 @@ public class InstructionParser {
         Map<String, String> argsByName = readArgs(instr);
 
         // הוספת משתני קלט x* ל-context (תוכנית או פונקציה)
-        for (String v : argsByName.values()) {
+        /*for (String v : argsByName.values()) {
             for (String tok : splitTopLevelArgs(v)) {
                 String t = tok.trim();
                 if (t.startsWith("(")) continue;   // ביטוי מקונן – לא נתמך כרגע
@@ -132,6 +134,14 @@ public class InstructionParser {
                     if (inputVar != null) {
                         programContext.addInputVariable(inputVar);
                     }
+                }
+            }
+        }*/
+        for (String val : argsByName.values()) {
+            for (String xName : extractInputVarNamesDeep(val)) {
+                Variable inputVar = parseVariable(xName);
+                if (inputVar != null) {
+                    programContext.addInputVariable(inputVar);
                 }
             }
         }
@@ -262,8 +272,8 @@ public class InstructionParser {
                 String jefFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
 
-               /* List<Variable> jefInputs = new ArrayList<>();
-                for (String tok : splitTopLevelArgs(spec)) {
+                List<Variable> jefInputs = new ArrayList<>();
+                /*for (String tok : splitTopLevelArgs(spec)) {
                     //if (!tok.startsWith("(")) { // מקונן? מדלגים כרגע
                         Variable v = parseVariable(tok);
                         if (v != null) jefInputs.add(v);
@@ -389,5 +399,16 @@ public class InstructionParser {
         String t = val.trim();
         if ("EXIT".equalsIgnoreCase(t)) return FixedLabel.EXIT;
         return parseLabel(t);
+    }
+
+    private static List<String> extractInputVarNamesDeep(String spec) {
+        LinkedHashSet<String> ordered = new LinkedHashSet<>();
+        if (spec == null || spec.isBlank()) return new ArrayList<>();
+        Pattern p = Pattern.compile("\\b(x\\d+)\\b");
+        Matcher m = p.matcher(spec);
+        while (m.find()) {
+            ordered.add(m.group(1));
+        }
+        return new ArrayList<>(ordered);
     }
 }

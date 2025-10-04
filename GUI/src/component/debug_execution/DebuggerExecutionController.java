@@ -300,7 +300,8 @@ public class DebuggerExecutionController {
                 inputsContainer.getChildren().add(inputRow);
                 inputFields.add(inputField);
             }
-        } else {
+        }
+        else {
             Label noInputsLabel = new Label("No inputs required");
             inputsContainer.getChildren().add(noInputsLabel);
         }
