@@ -30,8 +30,8 @@ public class MainController extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("S-Emulator - Advanced S-Language Emulator");
         primaryStage.setResizable(true);
-        primaryStage.setMinWidth(900);
-        primaryStage.setMinHeight(650);
+        primaryStage.setMinWidth(400);
+        primaryStage.setMinHeight(300);
         primaryStage.show();
 
         System.out.println("S-Emulator started successfully");
