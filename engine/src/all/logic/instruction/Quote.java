@@ -826,7 +826,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                         : new JumpEqualVariable(v,      target, rhs, parent, num);
             }
 
-         /*   case "JUMP_EQUAL_FUNCTION": {
+            case "JUMP_EQUAL_FUNCTION": {
                 JumpEqualFunction s = (JumpEqualFunction) inst;
                 Label target = s.getJumpLabel();
                 String fname = s.getFunctionName();
@@ -835,7 +835,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 return hasLabel
                         ? new JumpEqualFunction(v, lbl, target, fname, fargs, parent, num, prog)
                         : new JumpEqualFunction(v,      target, fname, fargs, parent, num, prog);
-            }*/
+            }
 
             case "QUOTE": {
                 Quote s = (Quote) inst;

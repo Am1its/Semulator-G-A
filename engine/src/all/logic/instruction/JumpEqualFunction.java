@@ -130,4 +130,8 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
     public void setJumpLabel(Label label) {
         jumpLabel = label;
     }
+
+    public Program getProgram() {
+        return program;
+    }
 }
