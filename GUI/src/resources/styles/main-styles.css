@@ -866,4 +866,157 @@ css
         width: var(--space-12);
         height: var(--space-12);
     }
+
+    /* הוספה לקובץ ה-CSS הקיים שלך */
+
+    /* Responsive SplitPanes - גמישות מלאה */
+    .main-split {
+        background-color: transparent;
+        /* הסרת מגבלות גודל */
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    .right-split {
+        background-color: transparent;
+        /* הסרת מגבלות גודל */
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    /* SplitPane Dividers - גמישות מקסימלית */
+    .split-pane .split-pane-divider {
+        -fx-padding: 0 1px 0 1px;
+        -fx-background-color: var(--color-border);
+        -fx-background-clip: padding-box;
+        -fx-min-width: 1px;
+        -fx-max-width: 10px;
+        -fx-pref-width: 2px;
+    }
+
+    .split-pane:vertical .split-pane-divider {
+        -fx-padding: 1px 0 1px 0;
+        -fx-min-height: 1px;
+        -fx-max-height: 10px;
+        -fx-pref-height: 2px;
+    }
+
+    /* גמישות מלאה לכל הקומפוננטים */
+    .root {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    /* BorderPane responsive */
+    .border-pane {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    /* ScrollPanes responsive */
+    .scroll-pane {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+        -fx-fit-to-width: true;
+        -fx-fit-to-height: true;
+    }
+
+    /* TableView responsive */
+    .table-view {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    /* VBox/HBox responsive */
+    .vbox, .hbox {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+    }
+
+    /* Buttons responsive */
+    .button {
+        -fx-min-width: 30px;  /* מינימום קטן מאוד */
+        -fx-min-height: 20px; /* מינימום קטן מאוד */
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+        -fx-pref-width: Region.USE_COMPUTED_SIZE;
+        -fx-pref-height: Region.USE_COMPUTED_SIZE;
+    }
+
+    /* ComboBox responsive */
+    .combo-box {
+        -fx-min-width: 50px;
+        -fx-min-height: 20px;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+        -fx-pref-width: Region.USE_COMPUTED_SIZE;
+    }
+
+    /* TextField responsive */
+    .text-field {
+        -fx-min-width: 30px;
+        -fx-min-height: 20px;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+        -fx-pref-width: Region.USE_COMPUTED_SIZE;
+    }
+
+    /* Label responsive */
+    .label {
+        -fx-min-width: 0;
+        -fx-min-height: 0;
+        -fx-max-width: Infinity;
+        -fx-max-height: Infinity;
+        -fx-pref-width: Region.USE_COMPUTED_SIZE;
+        -fx-pref-height: Region.USE_COMPUTED_SIZE;
+    }
+
+    /* Ultra-responsive breakpoints */
+    @media (max-width: 300px) {
+        .root {
+            -fx-font-size: 8px;
+        }
+
+        .button {
+            -fx-min-width: 20px;
+            -fx-min-height: 15px;
+            -fx-padding: 2px;
+        }
+
+        .combo-box {
+            -fx-min-width: 30px;
+        }
+
+        .text-field {
+            -fx-min-width: 20px;
+        }
+    }
+
+    @media (min-width: 2000px) {
+        .root {
+            -fx-font-size: 16px;
+        }
+    }
+
+    /* העולם אחרי 4K */
+    @media (min-width: 3840px) {
+        .root {
+            -fx-font-size: 20px;
+        }
+    }
+
 }

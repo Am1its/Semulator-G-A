@@ -11,91 +11,93 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox minHeight="120.0" prefHeight="120.0" minWidth="800.0"
-      styleClass="header-container" spacing="8"
+<VBox minHeight="130.0" prefHeight="140.0" minWidth="900.0" prefWidth="1000.0"
+      styleClass="header-container" spacing="12"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="component.header.HeaderController">
 
     <children>
-        <!-- Top Row: File Operations and Title -->
-        <HBox alignment="CENTER_LEFT" spacing="15" prefHeight="50.0" minHeight="50.0">
+        <!-- Top Row: Enhanced File Operations and Branding -->
+        <HBox alignment="CENTER_LEFT" spacing="20" prefHeight="60.0" minHeight="55.0">
             <children>
                 <!-- Left Section: File Operations -->
-                <VBox spacing="6" minWidth="180.0" prefWidth="180.0" styleClass="file-section">
+                <VBox spacing="8" minWidth="200.0" prefWidth="220.0" styleClass="file-section">
                     <children>
-                        <Button fx:id="loadFile" prefHeight="32.0" prefWidth="170.0"
-                                text="📁 Load File" styleClass="load-button" />
-                        <ComboBox fx:id="selector" prefHeight="28.0" prefWidth="170.0"
-                                  promptText="📋 Program Selector" styleClass="combo-modern" />
+                        <Button fx:id="loadFile" prefHeight="38.0" prefWidth="200.0"
+                                text="📁 Load S-Program File" styleClass="modern-button, load-button" />
+                        <ComboBox fx:id="selector" prefHeight="32.0" prefWidth="200.0"
+                                  promptText="📋 Select Program/Function" styleClass="modern-combo, selector-combo" />
                     </children>
                 </VBox>
 
-                <!-- Center Section: Title + File Path -->
-                <VBox alignment="CENTER" spacing="4" styleClass="title-section">
+                <!-- Center Section: Enhanced Branding -->
+                <VBox alignment="CENTER" spacing="6" styleClass="branding-section">
                     <HBox.hgrow>
                         <Priority fx:constant="ALWAYS" />
                     </HBox.hgrow>
                     <children>
-                        <Text text="S-Emulator" styleClass="main-title">
+                        <Text text="S-Emulator" styleClass="app-title">
                             <font>
-                                <Font name="System Bold" size="24.0" />
+                                <Font name="System Bold" size="28.0" />
                             </font>
                         </Text>
-                        <Label text="Advanced S-Language Emulator" styleClass="subtitle" />
+                        <Label text="Advanced S-Language Program Emulator" styleClass="app-subtitle" />
                     </children>
                 </VBox>
 
-                <!-- Right Section: Theme + Degree -->
-                <VBox spacing="6" alignment="CENTER_RIGHT" minWidth="150.0" prefWidth="150.0"
-                      styleClass="control-section">
+                <!-- Right Section: Theme and Status -->
+                <VBox spacing="8" alignment="CENTER_RIGHT" minWidth="180.0" prefWidth="200.0"
+                      styleClass="settings-section">
                     <children>
-                        <ComboBox fx:id="themeSelector" prefHeight="28.0" prefWidth="140.0"
-                                  promptText="🎨 Theme" styleClass="combo-theme" />
-                        <Label fx:id="currDegree" text="🎯 Degree: 0/0" styleClass="degree-label" />
+                        <ComboBox fx:id="themeSelector" prefHeight="32.0" prefWidth="180.0"
+                                  promptText="🎨 Select Theme" styleClass="modern-combo, theme-combo" />
+                        <Label fx:id="currDegree" text="🎯 Expansion Level: 0/0"
+                               styleClass="status-label, degree-label" />
                     </children>
                 </VBox>
             </children>
         </HBox>
 
-        <!-- Bottom Row: File Path + Controls -->
-        <HBox alignment="CENTER_LEFT" spacing="15" prefHeight="45.0" minHeight="45.0">
+        <!-- Bottom Row: File Status and Enhanced Controls -->
+        <HBox alignment="CENTER_LEFT" spacing="20" prefHeight="50.0" minHeight="45.0">
             <children>
-                <!-- File Path -->
-                <TextField fx:id="currFile" prefHeight="32.0"
-                           promptText="🗂️ Currently Loaded File Path"
-                           editable="false" styleClass="file-path-field">
+                <!-- File Path Display -->
+                <TextField fx:id="currFile" prefHeight="38.0"
+                           promptText="🗂️ No file loaded - Click 'Load S-Program File' to begin"
+                           editable="false" styleClass="file-display">
                     <HBox.hgrow>
                         <Priority fx:constant="ALWAYS" />
                     </HBox.hgrow>
                 </TextField>
 
-                <!-- Animation Control -->
-                <CheckBox fx:id="animationsToggle" selected="false" text="🎬 Animations"
-                          styleClass="animation-checkbox" />
+                <!-- Animation & Display Control -->
+                <CheckBox fx:id="animationsToggle" selected="false" text="🎬 Enable Animations"
+                          styleClass="modern-checkbox" prefHeight="30.0" />
 
-                <!-- Control Buttons -->
-                <HBox spacing="8" alignment="CENTER_RIGHT" minWidth="200.0" prefWidth="200.0">
+                <!-- Enhanced Program Controls -->
+                <HBox spacing="12" alignment="CENTER_RIGHT" minWidth="240.0" prefWidth="260.0"
+                      styleClass="program-controls">
                     <children>
-                        <VBox alignment="CENTER" spacing="2">
+                        <VBox alignment="CENTER" spacing="3" styleClass="control-group">
                             <children>
-                                <ComboBox fx:id="collapse" prefHeight="24.0" prefWidth="55.0"
-                                          promptText="⬇️" styleClass="control-combo" />
+                                <ComboBox fx:id="collapse" prefHeight="28.0" prefWidth="70.0"
+                                          promptText="⬇️" styleClass="modern-combo, control-combo" />
                                 <Label text="Collapse" styleClass="control-label" />
                             </children>
                         </VBox>
 
-                        <VBox alignment="CENTER" spacing="2">
+                        <VBox alignment="CENTER" spacing="3" styleClass="control-group">
                             <children>
-                                <ComboBox fx:id="expand" prefHeight="24.0" prefWidth="55.0"
-                                          promptText="⬆️" styleClass="control-combo" />
+                                <ComboBox fx:id="expand" prefHeight="28.0" prefWidth="70.0"
+                                          promptText="⬆️" styleClass="modern-combo, control-combo" />
                                 <Label text="Expand" styleClass="control-label" />
                             </children>
                         </VBox>
 
-                        <VBox alignment="CENTER" spacing="2">
+                        <VBox alignment="CENTER" spacing="3" styleClass="control-group">
                             <children>
-                                <ComboBox fx:id="highlight" prefHeight="24.0" prefWidth="55.0"
-                                          promptText="🎯" styleClass="control-combo" />
+                                <ComboBox fx:id="highlight" prefHeight="28.0" prefWidth="70.0"
+                                          promptText="🎯" styleClass="modern-combo, control-combo" />
                                 <Label text="Highlight" styleClass="control-label" />
                             </children>
                         </VBox>

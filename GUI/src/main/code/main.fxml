@@ -3,7 +3,8 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="main.code.AppController">
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="main.code.AppController">
 
     <top>
         <!-- Header Section - Always at top -->
@@ -11,17 +12,14 @@
     </top>
 
     <center>
-        <!-- Main Content with Horizontal Split -->
-        <SplitPane dividerPositions="0.65" prefHeight="500.0" prefWidth="1200.0"
-                   minHeight="400.0" minWidth="800.0" styleClass="main-split">
+        <!-- Main Content with Horizontal Split - הסרת מגבלות קבועות -->
+        <SplitPane dividerPositions="0.65" styleClass="main-split">
             <items>
-                <!-- Left Side: Instructions Tables -->
+                <!-- Left Side: Instructions Tables - הסרת מגבלות -->
                 <fx:include fx:id="instructionsPane" source="../../component/instructions/Instructions.fxml" />
 
-                <!-- Right Side: Debug/Execution + History -->
-                <SplitPane dividerPositions="0.6" orientation="VERTICAL"
-                           prefHeight="500.0" prefWidth="420.0" minWidth="300.0"
-                           styleClass="right-split">
+                <!-- Right Side: Debug/Execution + History - הסרת מגבלות -->
+                <SplitPane dividerPositions="0.6" orientation="VERTICAL" styleClass="right-split">
                     <items>
                         <!-- Top Right: Debug/Execution -->
                         <fx:include fx:id="debugPane" source="../../component/debug_execution/Debug_Execution.fxml" />
