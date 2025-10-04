@@ -289,9 +289,19 @@ public class HeaderController {
 
                 Thread.sleep(200);
 
-                // Actually load the file
-                if (onLoadFileAction != null) {
-                    Platform.runLater(() -> onLoadFileAction.accept(filePath));
+
+                // Actually load the file - זה המקום שבו תיתפס השגיאה
+                Engine tempEngine = new Engine(); // יצירת Engine זמני לבדיקה
+                try {
+                    tempEngine.programLoad(filePath); // זה עכשיו יכשל עם הודעה ברורה
+
+                    // אם הגענו לכאן - הקובץ תקין, אפשר לטעון באמת
+                    if (onLoadFileAction != null) {
+                        Platform.runLater(() -> onLoadFileAction.accept(filePath));
+                    }
+                } catch (Exception e) {
+                    // השגיאה מ-Engine תכלול הודעה מפורטת
+                    throw e;
                 }
 
                 Platform.runLater(() -> {
@@ -313,7 +323,7 @@ public class HeaderController {
             });
         });
 
-        // Handle task failure
+        // Handle task failure - עכשיו יכלול את השגיאות החדשות
         loadTask.setOnFailed(e -> {
             Platform.runLater(() -> {
                 progressDialog.hide();

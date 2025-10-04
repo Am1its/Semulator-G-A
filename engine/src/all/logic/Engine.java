@@ -11,6 +11,8 @@ import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
 import all.logic.instruction.Instruction;
+import all.logic.instruction.JumpEqualFunction;
+import all.logic.instruction.Quote;
 import all.logic.instruction.SyntheticInstruction;
 import all.logic.label.LabelImpl;
 import all.logic.program.*;
@@ -51,7 +53,6 @@ public class Engine {
 
     public void programLoad(String filename) throws Exception {
         File file = new File(filename);
-
         if (!file.exists()) {
             throw new FileNotFoundException("File does not exist: " + filename);
         }
@@ -89,19 +90,115 @@ public class Engine {
             throw new Exception("Failed to load program from file.");
         }
 
+        // **NEW: בדיקות תקינות הפניות פונקציות**
+        validateFunctionReferences(loadedProgram);
+
         this.program = loadedProgram;
         this.expandProgram = loadedProgram;
-
         usedLabels.clear();
         for (String l : this.program.getLabels()) {
             usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
         }
 
-
-
         this.programLoaded = true;
         System.out.println("Program '" + res.getProgramName() + "' loaded successfully. Inputs: " + this.program.getInputVariables().size() + ", Instructions: " + this.program.getInstructions().size());
     }
+
+    /**
+     * בדיקות תקינות הפניות פונקציות
+     */
+    private void validateFunctionReferences(ProgramImpl program) throws Exception {
+        // איסוף שמות הפונקציות המוגדרות
+        Set<String> definedFunctions = new HashSet<>();
+        for (Function f : program.getFunctions()) {
+            definedFunctions.add(f.getName());
+        }
+
+        // בדיקה 1: אין הפניה לפונקציה שאינה מוגדרת בתוכנית הראשית
+        validateInstructionsForFunctionReferences(program.getInstructions(), definedFunctions, "main program");
+
+        // בדיקה 2: אין הפניה לפונקציה שאינה מוגדרת במסגרת הפונקציות
+        for (Function f : program.getFunctions()) {
+            validateInstructionsForFunctionReferences(f.getInstructions(), definedFunctions,
+                    "function '" + f.getName() + "'");
+        }
+    }
+
+    /**
+     * בדיקת הוראות עבור הפניות פונקציות לא תקינות
+     */
+    private void validateInstructionsForFunctionReferences(List<Instruction> instructions,
+                                                           Set<String> definedFunctions,
+                                                           String context) throws Exception {
+        for (Instruction instr : instructions) {
+            if (instr instanceof Quote) {
+                Quote quote = (Quote) instr;
+                String functionName = quote.getFunctionName();
+                if (!definedFunctions.contains(functionName)) {
+                    throw new Exception("Function reference error in " + context + ": " +
+                            "Function '" + functionName + "' is referenced but not defined. " +
+                            "Available functions: " + String.join(", ", definedFunctions));
+                }
+
+                // בדיקת פונקציות בתוך ארגומנטים של Quote
+                validateFunctionArgumentsInString(quote.getFunctionArguments(), definedFunctions, context);
+
+            } else if (instr instanceof JumpEqualFunction) {
+                JumpEqualFunction jef = (JumpEqualFunction) instr;
+                String functionName = jef.getFunctionName();
+                if (!definedFunctions.contains(functionName)) {
+                    throw new Exception("Function reference error in " + context + ": " +
+                            "Function '" + functionName + "' is referenced but not defined. " +
+                            "Available functions: " + String.join(", ", definedFunctions));
+                }
+
+                // בדיקת פונקציות בתוך ארגומנטים של JumpEqualFunction
+                validateFunctionArgumentsInString(jef.getFunctionArguments(), definedFunctions, context);
+            }
+        }
+    }
+
+    /**
+     * בדיקת פונקציות שמוזכרות בתוך מחרוזת ארגומנטים
+     */
+    private void validateFunctionArgumentsInString(String functionArguments,
+                                                   Set<String> definedFunctions,
+                                                   String context) throws Exception {
+        if (functionArguments == null || functionArguments.trim().isEmpty()) {
+            return;
+        }
+
+        // חיפוש פונקציות בתוך הארגומנטים - פשוט אבל יעיל
+        // מחפש מילים שמתחילות באות גדולה ובודק אם הן פונקציות
+        String[] tokens = functionArguments.replaceAll("[(),]", " ").split("\\s+");
+
+        for (String token : tokens) {
+            token = token.trim();
+            // אם המילה מתחילה באות גדולה ואינה משתנה (x/z/y) - ככל הנראה פונקציה
+            if (!token.isEmpty() &&
+                    Character.isUpperCase(token.charAt(0)) &&
+                    !token.matches("^[xyz]\\d*$") &&
+                    !token.equals("EXIT") &&
+                    !token.startsWith("CONST")) { // CONST הוא סוג של פונקציה מיוחדת
+
+                if (!definedFunctions.contains(token)) {
+                    throw new Exception("Function reference error in " + context + ": " +
+                            "Function '" + token + "' is referenced in arguments but not defined. " +
+                            "Available functions: " + String.join(", ", definedFunctions));
+                }
+            }
+
+            // בדיקה מיוחדת עבור פונקציות CONST (הן מתחילות בCONST)
+            if (token.startsWith("CONST") && token.length() > 5) {
+                if (!definedFunctions.contains(token)) {
+                    throw new Exception("Function reference error in " + context + ": " +
+                            "Function '" + token + "' is referenced in arguments but not defined. " +
+                            "Available functions: " + String.join(", ", definedFunctions));
+                }
+            }
+        }
+    }
+
 
 
     public ProgramDTO getProgram() {
