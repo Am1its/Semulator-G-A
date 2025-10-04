@@ -106,7 +106,7 @@ public class Function implements Program {
     }
 
     public long run(Long... inputs){
-        //System.out.println(getName());
+
         ExecutionContext context = new ExecutionContext();
 
         List<Instruction> instructions = new ArrayList<>();
@@ -116,7 +116,6 @@ public class Function implements Program {
         if(getInputVariables().size()>0)
             for(long value : inputs) {
                 context.updateVariable(parseVariable(getInputVariables().get(i)),value);
-                //System.out.println(getInputVariables().get(i)+"="+value);
                 i++;
             }
 

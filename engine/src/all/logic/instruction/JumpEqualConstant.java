@@ -89,4 +89,8 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     public void setJumpLabel(Label label) {
         jumpLabel = label;
     }
+
+    public long getConstantValue() {
+        return constantValue;
+    }
 }

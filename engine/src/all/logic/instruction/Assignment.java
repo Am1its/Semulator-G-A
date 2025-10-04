@@ -40,6 +40,9 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
 
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
+
+
+
         if(getLabel()!=FixedLabel.EMPTY)
         {
             usedLabels.add(getLabel());
@@ -47,9 +50,9 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         }else
             instructions.add(new ZeroVariable(getVariable(),this,this.getInstructionNumber()));
 
+
         Label label1 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label1);
-
 
         Label label2 = labelFactory.nextFreeLabel(usedLabels);
         usedLabels.add(label2);

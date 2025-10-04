@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ArgumentsHandler {
-    private String functionName;
-    private List<pair> argument;
+    private final String functionName;
+    private final List<pair> argument;
 
     public ArgumentsHandler(String functionName, List<pair> argument) {
         this.functionName = functionName;
