@@ -99,7 +99,7 @@ public class InstructionsController {
         instructionTable.getSelectionModel().selectedItemProperty().addListener(
                 (obs, oldSelection, newSelection) -> {
                     if (newSelection != null) {
-                        showInstructionChain(newSelection);
+                        showInstructionChain(newSelection);//this row
                     }
                 }
         );
@@ -298,7 +298,9 @@ public class InstructionsController {
     /**
      * Update summary with instruction statistics
      */
-    private void updateInstructionStatistics() {
+    public void updateInstructionStatistics() {
+        clearInstructionHighlight();
+        historyChainData.clear();
         if (summary != null) {
             int basicCount = 0;
             int syntheticCount = 0;

@@ -119,6 +119,7 @@ public class Function implements Program {
                 i++;
             }
 
+
         int currIndex = 0;
         int totalCycles = 0;
 
