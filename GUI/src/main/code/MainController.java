@@ -32,6 +32,8 @@ public class MainController extends Application {
         primaryStage.setResizable(true);
         primaryStage.setMinWidth(400);
         primaryStage.setMinHeight(300);
+        primaryStage.setMaxWidth(Double.MAX_VALUE);
+        primaryStage.setMaxHeight(Double.MAX_VALUE);
         primaryStage.show();
 
         System.out.println("S-Emulator started successfully");
