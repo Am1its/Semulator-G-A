@@ -3,10 +3,9 @@ package main.code;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
 import javafx.stage.Stage;
-import javafx.scene.layout.BorderPane;
 import utils.ThemeManager;
-
 import java.net.URL;
 
 public class MainController extends Application {
@@ -14,10 +13,10 @@ public class MainController extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("main.fxml"));
-        BorderPane root = loader.load();
+        ScrollPane root = (ScrollPane) loader.load(); // שינוי מ-BorderPane ל-ScrollPane
 
         // Create scene with larger initial size
-        Scene scene = new Scene(root, 1000, 720);
+        Scene scene = new Scene(root, 1200, 800);
 
         // Initialize ThemeManager and apply default theme
         ThemeManager themeManager = ThemeManager.getInstance();
@@ -30,24 +29,21 @@ public class MainController extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("S-Emulator - Advanced S-Language Emulator");
         primaryStage.setResizable(true);
-        primaryStage.setMinWidth(200);
-        primaryStage.setMinHeight(150);
-        primaryStage.setMaxWidth(Double.MAX_VALUE);
-        primaryStage.setMaxHeight(Double.MAX_VALUE);
-        primaryStage.setMaximized(false);
+        //primaryStage.setMinWidth(300);
+        //primaryStage.setMinHeight(150);
         primaryStage.show();
 
-        System.out.println("S-Emulator started successfully");
+        System.out.println("S-Emulator started successfully!");
     }
 
     private void applyCSSStyles(Scene scene) {
         // List of CSS files to load in order
         String[] cssFiles = {
-                "/resources/styles/main-styles.css",
-                "/resources/styles/header-styles.css",
-                "/resources/styles/debug-styles.css",
-                "/resources/styles/history-styles.css",
-                "/resources/styles/instructions-styles.css"
+                "resources/styles/main-styles.css",
+                "resources/styles/header-styles.css",
+                "resources/styles/debug-styles.css",
+                "resources/styles/history-styles.css",
+                "resources/styles/instructions-styles.css"
         };
 
         System.out.println("Loading CSS styles...");
@@ -68,7 +64,7 @@ public class MainController extends Application {
 
         // Try to load default.css as fallback
         try {
-            URL defaultCss = getClass().getResource("/resources/styles/default.css");
+            URL defaultCss = getClass().getResource("resources/styles/default.css");
             if (defaultCss != null) {
                 scene.getStylesheets().add(String.valueOf(defaultCss));
                 System.out.println("✓ Loaded default.css as fallback");
