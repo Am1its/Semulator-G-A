@@ -295,7 +295,12 @@ public class Engine {
         labelFactory.reset();
         variableFactory.reset();
         usedLabels.clear();
-         usedWorkVars.clear();
+        usedWorkVars.clear();
+        /*for(String s : this.program.getInputVariables())
+            usedWorkVars.add(parseVariable(s));
+        for(Function s :this.getFunctions())
+          for(String v :s.getInputVariables())
+              usedWorkVars.add(parseVariable(v));*/
         for (String l : this.program.getLabels()) {
             usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
         }

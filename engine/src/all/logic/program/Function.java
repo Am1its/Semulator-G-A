@@ -8,6 +8,7 @@ import all.logic.instruction.SyntheticInstruction;
 import all.logic.label.FixedLabel;
 import all.logic.label.Label;
 import all.logic.variable.Variable;
+import all.logic.variable.VariableImpl;
 import all.logic.variable.VariableType;
 
 import java.util.ArrayList;
@@ -105,53 +106,46 @@ public class Function implements Program {
         return OwnerProgram.getFunctions();
     }
 
-    public long run(Long... inputs){
-
+    public long run(Long... inputs) {
         ExecutionContext context = new ExecutionContext();
 
-        List<Instruction> instructions = new ArrayList<>();
-        instructions = this.getInstructions();
-        int i=0;
+        for (int i = 0; i < inputs.length; i++) {
+            Variable xi = new VariableImpl(VariableType.INPUT, i + 1);
+            context.addInputVariable(xi);
+            context.updateVariable(xi, inputs[i]);
+        }
 
-        if(getInputVariables().size()>0)
-            for(long value : inputs) {
-                context.updateVariable(parseVariable(getInputVariables().get(i)),value);
-                i++;
-            }
-
+        List<Instruction> instructions = this.getInstructions();
+        if (instructions.isEmpty()) return 0L;
 
         int currIndex = 0;
         int totalCycles = 0;
 
-        Instruction currentInstruction = instructions.get(currIndex);
-        Label nextLabel;
-        do {
-            nextLabel = currentInstruction.execute(context);
-            totalCycles += currentInstruction.cycles();
-            if (nextLabel == FixedLabel.EMPTY) {
-                currIndex += 1;
-                if (currIndex >= instructions.size()) {
-                    break;}
+        while (currIndex >= 0 && currIndex < instructions.size()) {
+            Instruction current = instructions.get(currIndex);
+            Label next = current.execute(context);
+            totalCycles += current.cycles();
 
-                currentInstruction = instructions.get(currIndex);
-            } else if (nextLabel != FixedLabel.EXIT) {
-                Label labelToFind = nextLabel;
-                currentInstruction = instructions.stream()
-                        .filter(instr -> instr.getLabel() != null && instr.getLabel().equals(labelToFind))
-                        .findFirst()
-                        .orElse( null);
-                currIndex = instructions.indexOf(currentInstruction);
-                if(currentInstruction==null)
-                {break;}
+            if (next == FixedLabel.EMPTY) {
+                currIndex++;
+            } else if (next == FixedLabel.EXIT) {
+                break;
+            } else {
+                // קפיצה ללייבל
+                int idx = -1;
+                for (int k = 0; k < instructions.size(); k++) {
+                    Label lbl = instructions.get(k).getLabel();
+                    if (lbl != null && lbl.equals(next)) { idx = k; break; }
+                }
+                if (idx == -1) break;
+                currIndex = idx;
             }
-            //System.out.println(currentInstruction.getName());
-        } while (nextLabel != FixedLabel.EXIT);
-        // InstructionData.QUOTE.setCycles(totalCycles);
-        //System.out.println("Total Cycles: " + totalCycles);
-        //System.exit(0);
+        }
+
         getOwnerProgram().setAddedCycles(totalCycles);
         return context.getVariableValue(Variable.RESULT);
     }
+
 
     public ProgramImpl getOwnerProgram() {
         return OwnerProgram;

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public class Assignment extends AbstractInstruction implements SyntheticInstruction {
-    private Variable assignedVariable;
+    private Variable assignedVariable =null;
 
     public Assignment(Variable variable, Label label, Variable assignedVariable,Instruction parent, int instructionNumber) {
         super(InstructionData.ASSIGNMENT, variable, label, parent, instructionNumber);
