@@ -24,6 +24,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
     private final String functionName;
     private String functionArguments;
     private final Program program;
+    public String QS="";
 
     public Quote(Variable variable, Label label, String functionName,
                  String functionArguments, Instruction parent, int instructionNumber, Program program) {
@@ -69,8 +70,34 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         //usedLabels.add(getLabel());
         List<Instruction> instructions = new ArrayList<>();
         List<Instruction> quotedInstructions = new ArrayList<>();
-        // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
 
+        // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
+       /* if(functionArguments != "") {
+            List<ArgumentsHandler> args = new ArrayList<>();
+            args = toList();
+            System.out.println("QS: "+ QS);
+
+          for(ArgumentsHandler arg : args) {
+              if(arg.getFunctionName().equals("")) {
+                  continue;
+              }
+              for (pair p: arg.getArgument()){
+                  System.out.println("arg: "+ arg.getFunctionName());
+                  System.out.println("p: "+ p.getName());
+               quotedInstructions.add(new Quote(parseVariable(p.getName()),getLabel(),arg.getFunctionName(),p.getName(),this,INITIALIZE,program));
+          }}
+
+
+            *//*for(ArgumentsHandler arg: args) {
+                StringBuilder sb = new StringBuilder();
+                String arguments = "";
+                for (pair p : arg.getArgument())
+                    sb.append(p.getName());
+
+             arguments = sb.toString();
+                quotedInstructions.add(new Quote( getVariable(),getLabel(),arg.getFunctionName(),arguments, this,INITIALIZE,program));
+            }*//*
+        }*/
         program.getFunctions().forEach(f -> {
             if (f.getName().equals(functionName)) {
                 for (Instruction instruction : f.getInstructions()) {
@@ -81,8 +108,9 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 }
             }
         });
+
         for (Instruction qInstruction : quotedInstructions) {
-            System.out.println(qInstruction.getName() + " " + qInstruction.getLabel().getLabelRepresentation() + " " + qInstruction.toString());
+           // System.out.println(qInstruction.getName() + " " + qInstruction.getLabel().getLabelRepresentation() + " " + qInstruction.toString());
         }
 
         if (quotedInstructions == null || quotedInstructions.isEmpty()) {
@@ -111,7 +139,9 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         // Variable zy = variableFactory.nextFreeWorkVariable(usedWorkVars);
         // usedWorkVars.add(zy);
 
-        zy = variableMapping.get(qInputVariables.get(0));
+
+       zy = variableMapping.get(qInputVariables.get(0));
+        //zy=variableMapping.get(getVariable());
         usedWorkVars.add(zy);
 
         //   variableMapping.put(, zy);
@@ -175,7 +205,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         instructions.add(new Assignment(getVariable(), zy, this, INITIALIZE));
 
         for (Instruction i : instructions) {
-            System.out.println(i.getName() + " " + i.getLabel().getLabelRepresentation() + " " + i.toString());
+            //System.out.println(i.getName() + " " + i.getLabel().getLabelRepresentation() + " " + i.toString());
             i.setParent(this);
         }
         return instructions;
@@ -350,38 +380,53 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 sb.append(f.getUserString());
             }
         }
+        boolean happened = false;
         //sb.append(functionName); // change to user-string
         if (!functionArguments.isEmpty()) {
-            //sb.append(",");
+            sb.append(",");
            /* for (int i = 0; i < functionArguments.length(); i++) {
                 char c = functionArguments.charAt(i);
                 sb.append(c);
 
 
             }*/
+            boolean firstArg = true;
 
             for(ArgumentsHandler arg: toList()){
+                if(!firstArg)
+                    sb.append(",");
                 if(!arg.getFunctionName().equals("")) {
                     sb.append("(");
                     close=true;
                     sb.append(findFunction(arg.getFunctionName()).getUserString());
-                }
+                    sb.append(",");
 
-                sb.append("(");
+                }else
+                   sb.append("(");
+
                 boolean first = true;
                 for(pair x:arg.getArgument())
                 {   if(!first)
                       sb.append(",");
+                    if(close && first && x.isFunction()) {
+                        sb.append("(");
+                        happened=true;
+                    }
                        first = false;
+
                     if(x.isFunction())
                         sb.append(findFunction(x.getName()).getUserString());
                     else
                         sb.append(x.getName());
 
                 }
+                firstArg = false;
+                sb.append(")");
+
         }}
-        if(close)
+        if(close&& happened)
             sb.append(")");
+
         sb.append(")");
         return sb.toString();
     }
@@ -497,6 +542,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         //String InsideFunction = "";
         String FuncArgument = "";
         String argument = "";
+        String fa= "";
 
         List<Long> inputs = new ArrayList<>();
         List<Long> InsideInputs = new ArrayList<>();
@@ -512,7 +558,9 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
             if (c == '(' && FuncName.equals("")) {
                 isFunction = true;
                 counter++;
+
             } else if (c == '(') {
+                isFunction = false;
                 counter++;
                 InsideFunction = true;
             } else if (c == ')') {
@@ -527,6 +575,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 }
                 //System.out.println(counter);
                 if (counter == 0) {
+                    QS = fa;
                     A.add(new ArgumentsHandler(FuncName, new ArrayList<>(arguments)));
                     //System.out.println(FuncName+" this is function");
                     FuncName = "";
@@ -553,6 +602,10 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 FuncArgument += c;
             } else {
                 argument += c;
+            }
+
+            if(!isFunction){
+                fa += c;
             }
         }
         if (!argument.isEmpty()) {
@@ -758,7 +811,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
     }
 
     public void print(List<ArgumentsHandler> s){
-        for(ArgumentsHandler h : s){
+     /*   for(ArgumentsHandler h : s){
             System.out.println(h.getFunctionName());
             for(pair x: h.getArgument()){
                 if(x.isFunction())
@@ -766,7 +819,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                 else
                     System.out.println("S: "+x);
         }}
-
+*/
     }
 }
 

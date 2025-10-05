@@ -15,6 +15,7 @@ public class ProgramImpl implements Program{
     private final LinkedHashSet<String> inputVariables = new LinkedHashSet<>();
     private final LinkedHashSet<String> labels = new LinkedHashSet<>();
     private final Map<String, Function> functions = new HashMap<>();
+    private int addedCycles=0;
 
 
     public ProgramImpl(String name) {
@@ -84,7 +85,15 @@ public class ProgramImpl implements Program{
     }
 
     public void addFunction(Function f) { functions.put(f.getName(), f); }
-    public Function getFunction(String name) { return functions.get(name); }
+   public void setAddedCycles(int addedCycles) {
+        this.addedCycles += addedCycles;
+   }
+   public int getAddedCycles() {
+        return addedCycles;
+   }
+   public void resetAddedCycles() {
+        addedCycles = 0;
+   }
     @Override
     public List<Function> getFunctions() {
         return new ArrayList<>(functions.values());

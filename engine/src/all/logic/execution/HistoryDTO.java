@@ -8,7 +8,7 @@ public final class HistoryDTO {
     private final int degree;
     private final List<String> inputs;
     private final long resultY;
-    private final int totalCycles;
+    private int totalCycles;
 
     public HistoryDTO(int runNum, int degree, List<String> inputs, long resultY, int totalCycles) {
         this.runNum = runNum;
@@ -24,5 +24,8 @@ public final class HistoryDTO {
     public List<String> getInputs() { return inputs; }
     public long getResultY() { return resultY; }
     public int getTotalCycles() { return totalCycles; }
+    public void addCycle(int cycles) {
+        this.totalCycles+=cycles;
+    }
 }
 

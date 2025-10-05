@@ -147,8 +147,9 @@ public class Function implements Program {
             //System.out.println(currentInstruction.getName());
         } while (nextLabel != FixedLabel.EXIT);
         // InstructionData.QUOTE.setCycles(totalCycles);
-        System.out.println("Total Cycles: " + totalCycles);
+        //System.out.println("Total Cycles: " + totalCycles);
         //System.exit(0);
+        getOwnerProgram().setAddedCycles(totalCycles);
         return context.getVariableValue(Variable.RESULT);
     }
 

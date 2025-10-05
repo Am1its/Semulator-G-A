@@ -199,6 +199,7 @@ public class AppController implements Initializable {
      * Expand program to specified degree
      */
     private void expandProgram(int degree) {
+        engine.getProgramImpl().resetAddedCycles();
 
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
@@ -296,13 +297,15 @@ public class AppController implements Initializable {
     }
 
     private void setNewRun() {
-        instructionsPaneController.updateInstructionStatistics();
+
         currIndex=0;
         totalCycles=0;
         debugPaneController.handleNewRun();
+        instructionsPaneController.updateInstructionStatistics();
     }
 
     private void runProgram(List<Long> inputs, int degree) {
+        engine.getProgramImpl().resetAddedCycles();
         instructionsPaneController.updateInstructionStatistics();
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
@@ -330,6 +333,7 @@ public class AppController implements Initializable {
 
             if (!history.isEmpty()) {
                 HistoryDTO lastRun = history.get(history.size() - 1);
+                lastRun.addCycle(engine.getProgramImpl().getAddedCycles());
 
                 List<DebuggerExecutionController.VariableRow> snapshot = new ArrayList<>();
                 for (var row : debugPaneController.getVariableData()) {
@@ -410,6 +414,7 @@ public class AppController implements Initializable {
 
 
     private void debugProgram() {
+        instructionsPaneController.updateInstructionStatistics();
         context = new ExecutionContext();
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");

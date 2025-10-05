@@ -2,6 +2,7 @@ package component.instructions;
 
 import all.logic.execution.HistoryDTO;
 import all.logic.instruction.InstructionDTO;
+import all.logic.instruction.Quote;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -10,6 +11,8 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.cell.PropertyValueFactory;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Queue;
+
 import utils.AnimationManager;
 
 
@@ -411,6 +414,7 @@ public class InstructionsController {
      * Highlight specific instruction by number (for external use)
      */
     public void highlightInstruction(int index) {
+        clearInstructionHighlight();
         Platform.runLater(() -> {
             try {
                 // FIXED: בדיקה שהאינדקס תקין
