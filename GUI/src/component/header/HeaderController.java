@@ -11,6 +11,8 @@ import javafx.stage.Stage;
 import javafx.concurrent.Task;
 import javafx.application.Platform;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -430,35 +432,100 @@ public class HeaderController {
      * FIXED: Update highlight ComboBox with labels and variables, with proper default
      */
     public void setHighlight(List<String> usedLabels, Set<String> usedVariables) {
-        // Preserve current selection
+        // שמירת הבחירה הנוכחית (אם תרצה להשתמש בה אח"כ)
         currentSelectedHighlight = highlight.getValue();
 
-        // Clear and rebuild highlight options
-        highlight.getItems().clear();
-        highlight.getItems().add(DEFAULT_HIGHLIGHT); // Add default first
+        // להכין רשימות עבודה בטוחות
+        List<String> labels = new ArrayList<>();
+        if (usedLabels != null) labels.addAll(usedLabels);
+        labels.sort(Comparator.comparingInt(this::parseLabelNum)); // L1,L2,...
 
-        // Add labels with prefix
-        if(usedLabels != null) {
-        for (String label : usedLabels) {
+        List<String> vars = new ArrayList<>();
+        if (usedVariables != null) vars.addAll(usedVariables);
+
+        // חלוקה לקבוצות: y, x*, z*
+        List<String> yVars = new ArrayList<>();
+        List<String> xVars = new ArrayList<>();
+        List<String> zVars = new ArrayList<>();
+        for (String v : vars) {
+            if (v == null || v.isBlank()) continue;
+            char c = Character.toLowerCase(v.charAt(0));
+            if (c == 'y') {
+                // y יחיד
+                yVars.add("y");
+            } else if (c == 'x') {
+                xVars.add(v);
+            } else if (c == 'z') {
+                zVars.add(v);
+            }
+        }
+
+        // מיון מספרי בתוך כל קבוצה
+        Comparator<String> byIndex = Comparator.comparingInt(this::parseVarIndex);
+        xVars.sort(byIndex);
+        zVars.sort(byIndex);
+        // y לא צריך מיון
+
+        // בנייה מחדש של הרשימה בקומבו
+        highlight.getItems().clear();
+        highlight.getItems().add(DEFAULT_HIGHLIGHT);
+
+        // קודם Labels
+        for (String label : labels) {
             if (label != null && !label.trim().isEmpty()) {
                 highlight.getItems().add("Label: " + label);
             }
-        }}
-
-        // Add variables with prefix
-        if(usedVariables != null) {
-            for (String variable : usedVariables) {
-                if (variable != null && !variable.trim().isEmpty()) {
-                    highlight.getItems().add("Var: " + variable);
-                }
-            }
         }
-        // Set to default (no highlighting) initially
+        // אחר כך y
+        for (String y : yVars) {
+            highlight.getItems().add("Var: " + y);
+        }
+        // אחר כך x*
+        for (String x : xVars) {
+            highlight.getItems().add("Var: " + x);
+        }
+        // ולבסוף z*
+        for (String z : zVars) {
+            highlight.getItems().add("Var: " + z);
+        }
+
+        // ברירת מחדל – ללא הדגשה
         highlight.setValue(DEFAULT_HIGHLIGHT);
 
-        System.out.println("Updated highlight ComboBox: " + usedLabels.size() +
-                " labels, " + usedVariables.size() + " variables");
+        System.out.println("Updated highlight ComboBox: " +
+                (usedLabels == null ? 0 : usedLabels.size()) + " labels, " +
+                (usedVariables == null ? 0 : usedVariables.size()) + " variables");
     }
+
+// ===== עזרות =====
+
+    // מחלץ את המספר מתוך "L12" → 12; אם אין/שגוי מחזיר MAX_VALUE כדי שיילך לסוף
+    private int parseLabelNum(String l) {
+        if (l == null) return Integer.MAX_VALUE;
+        String s = l.trim();
+        if (s.length() >= 2 && (s.charAt(0) == 'L' || s.charAt(0) == 'l')) {
+            try {
+                return Integer.parseInt(s.substring(1));
+            } catch (NumberFormatException ignore) {
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    // מחלץ את האינדקס מתוך משתנה "x10"/"z3"; y → 0 כדי ש־y יבוא ראשון בקבוצתו (אבל אנחנו ממקמים אותו ידנית ממילא)
+    private int parseVarIndex(String v) {
+        if (v == null) return Integer.MAX_VALUE;
+        String s = v.trim();
+        if (s.length() == 1 && (s.equalsIgnoreCase("y"))) return 0;
+        if (s.length() >= 2) {
+            try {
+                return Integer.parseInt(s.substring(1));
+            } catch (NumberFormatException ignore) {
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+
 
     /**
      * FIXED: Update selector ComboBox with functions, with proper default
