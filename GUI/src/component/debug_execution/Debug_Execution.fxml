@@ -57,7 +57,7 @@
                     </HBox.hgrow>
                     <children>
                         <Label text="📊 Variable States" styleClass="subsection-title" />
-                        <TableView fx:id="variablesTable" prefHeight="140.0" minHeight="120.0"
+                        <TableView fx:id="variablesTable" prefHeight="250.0" minHeight="120.0"
                                    styleClass="modern-table, variables-table">
                             <columns>
                                 <TableColumn fx:id="variableNameColumn" prefWidth="90.0" text="Variable"
