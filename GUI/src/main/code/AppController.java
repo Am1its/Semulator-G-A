@@ -173,7 +173,7 @@ public class AppController implements Initializable {
 
         // 🆕 עדכן ComboBoxes רק אחרי טעינה מוצלחת
         if (engine.hasProgramLoaded()) {
-            headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+            headerPaneController.setHighlight(engine.getUsedLabels(), instructionsPaneController.getVariables());
             headerPaneController.setSelector(engine.getProgramImpl().getName(),
                     engine.getProgramImpl().getFunctions());
             setupInputs();
@@ -200,6 +200,7 @@ public class AppController implements Initializable {
      */
     private void expandProgram(int degree) {
         engine.getProgramImpl().resetAddedCycles();
+        headerPaneController.setHighlight(engine.getUsedLabels(), instructionsPaneController.getVariables());
 
         if (!isProgramLoaded) {
             showError("No Program", "Please load a program first");
@@ -228,7 +229,7 @@ public class AppController implements Initializable {
                     "Program expanded to degree " + degree + "\n" +
                             "Total instructions: " + expanded.getInstructionsDTO().size());*/
 
-            headerPaneController.setHighlight(engine.getUsedLabels(), engine.getUsedWorkVars());
+            headerPaneController.setHighlight(instructionsPaneController.getLabels(), instructionsPaneController.getVariables());
 
             setNewRun();
 

@@ -9,9 +9,8 @@ import javafx.scene.control.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.control.cell.PropertyValueFactory;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Queue;
+
+import java.util.*;
 
 import utils.AnimationManager;
 
@@ -369,6 +368,47 @@ public class InstructionsController {
         refreshHighlighting();
     }
 
+    public Set<String> getVariables() {
+        boolean variableFound = false;
+        char varType=' ';
+        Set<String> variables = new HashSet<>();
+        for(InstructionDTO instruction : instructionData) {
+            char[] chars = instruction.getCommand().toCharArray();
+            for (int i = 0; i < chars.length; i++) {
+                if (chars[i] == 'x' || chars[i] == 'y' || chars[i] == 'z') {
+                    varType = chars[i];
+                    variableFound = true;
+                    continue;
+                }
+                if (variableFound) {
+                    if (Character.isDigit(chars[i])) {
+                        if(i<chars.length-1)
+                        if (Character.isDigit(chars[i + 1])) {
+                            String p = String.format("%c%c%c", varType, chars[i++], chars[i + 1]);
+                            variables.add(p);
+                            continue;
+                        }
+                        if (varType == 'y')
+                            variables.add("y");
+                        else {
+                            String s = String.format("%c%c", varType, chars[i]);
+                            variables.add(s);
+                        }
+                        variableFound = false;
+                    }
+                }
+            }
+        }
+        return variables;
+    }
+
+    public List<String> getLabels() {
+        List<String> usedLabels = new ArrayList<>();
+        for(InstructionDTO instruction : instructionData) {
+            usedLabels.add(instruction.getLabel().getLabelRepresentation());
+        }
+        return usedLabels;
+    }
     /**
      * Refresh highlighting display
      */

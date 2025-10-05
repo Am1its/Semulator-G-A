@@ -429,7 +429,7 @@ public class HeaderController {
     /**
      * FIXED: Update highlight ComboBox with labels and variables, with proper default
      */
-    public void setHighlight(List<String> usedLabels, List<String> usedVariables) {
+    public void setHighlight(List<String> usedLabels, Set<String> usedVariables) {
         // Preserve current selection
         currentSelectedHighlight = highlight.getValue();
 
@@ -438,19 +438,21 @@ public class HeaderController {
         highlight.getItems().add(DEFAULT_HIGHLIGHT); // Add default first
 
         // Add labels with prefix
+        if(usedLabels != null) {
         for (String label : usedLabels) {
             if (label != null && !label.trim().isEmpty()) {
                 highlight.getItems().add("Label: " + label);
             }
-        }
+        }}
 
         // Add variables with prefix
-        for (String variable : usedVariables) {
-            if (variable != null && !variable.trim().isEmpty()) {
-                highlight.getItems().add("Var: " + variable);
+        if(usedVariables != null) {
+            for (String variable : usedVariables) {
+                if (variable != null && !variable.trim().isEmpty()) {
+                    highlight.getItems().add("Var: " + variable);
+                }
             }
         }
-
         // Set to default (no highlighting) initially
         highlight.setValue(DEFAULT_HIGHLIGHT);
 
