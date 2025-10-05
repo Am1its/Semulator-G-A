@@ -72,7 +72,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         List<Instruction> quotedInstructions = new ArrayList<>();
 
         // שלב 1: טעינת התוכנית Q (במימוש מלא יש לטעון מה-XML)
-       /* if(functionArguments != "") {
+       if (functionArguments != "") {
             List<ArgumentsHandler> args = new ArrayList<>();
             args = toList();
             System.out.println("QS: "+ QS);
@@ -88,7 +88,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
           }}
 
 
-            *//*for(ArgumentsHandler arg: args) {
+            /*for(ArgumentsHandler arg: args) {
                 StringBuilder sb = new StringBuilder();
                 String arguments = "";
                 for (pair p : arg.getArgument())
@@ -96,8 +96,8 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
              arguments = sb.toString();
                 quotedInstructions.add(new Quote( getVariable(),getLabel(),arg.getFunctionName(),arguments, this,INITIALIZE,program));
-            }*//*
-        }*/
+            }*/
+        }
         program.getFunctions().forEach(f -> {
             if (f.getName().equals(functionName)) {
                 for (Instruction instruction : f.getInstructions()) {
@@ -140,12 +140,14 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         // usedWorkVars.add(zy);
 
 
-         zy = variableMapping.get(qInputVariables.get(0));
-        //zy=variableMapping.get(getVariable());
+       //  zy = variableMapping.get(qInputVariables.get(0));
+        //usedWorkVars.add(zy);
+
+
+        //  variableMapping.put(, zy);
+        zy=variableFactory.nextFreeWorkVariable(usedWorkVars);
+        variableMapping.put(Variable.RESULT, zy);
         usedWorkVars.add(zy);
-
-        //   variableMapping.put(, zy);
-
         // יצירת משתנה עבודה לy של Q
         // Variable qYVariable = variableFactory.nextFreeWorkVariable(usedWorkVars);
         //usedWorkVars.add(qYVariable);
@@ -202,7 +204,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         //
 
         // שלב 8: הוראה אחרונה - V <- zy
-        instructions.add(new Assignment(getVariable(), zy, this, INITIALIZE));
+        instructions.add(new Assignment(getVariable(), variableMapping.get(Variable.RESULT), this, INITIALIZE));
 
         for (Instruction i : instructions) {
             //System.out.println(i.getName() + " " + i.getLabel().getLabelRepresentation() + " " + i.toString());
