@@ -16,7 +16,7 @@ public class MainController extends Application {
         ScrollPane root = (ScrollPane) loader.load(); // שינוי מ-BorderPane ל-ScrollPane
 
         // Create scene with larger initial size
-        Scene scene = new Scene(root, 1200, 800);
+        Scene scene = new Scene(root, 905, 655);
 
         // Initialize ThemeManager and apply default theme
         ThemeManager themeManager = ThemeManager.getInstance();

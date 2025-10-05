@@ -11,7 +11,7 @@
             fx:controller="main.code.AppController">
 
     <content>
-        <BorderPane minWidth="1000.0" minHeight="600.0" prefWidth="1200.0" prefHeight="800.0">
+        <BorderPane minWidth="800.0" minHeight="600.0" prefWidth="900.0" prefHeight="650.0">
 
             <top>
                 <!-- Header Section - Always at top -->
