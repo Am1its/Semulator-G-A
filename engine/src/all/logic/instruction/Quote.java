@@ -140,7 +140,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         // usedWorkVars.add(zy);
 
 
-       zy = variableMapping.get(qInputVariables.get(0));
+         zy = variableMapping.get(qInputVariables.get(0));
         //zy=variableMapping.get(getVariable());
         usedWorkVars.add(zy);
 
