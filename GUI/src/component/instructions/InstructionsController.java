@@ -370,16 +370,21 @@ public class InstructionsController {
                                 variables.add(p);
                                 continue;
                             }
-                            if (varType == 'y')
-                                variables.add("y");
                             else {
                                 String s = String.format("%c%c", varType, chars[i]);
                                 variables.add(s);
-                            }
-                            variableFound = false;
+                            }}
+
+                        else {
+                            String s = String.format("%c%c", varType, chars[i]);
+                            variables.add(s);
                         }
+                        variableFound = false;
+
                     }
-                }
+                    else if(chars[i]==' '){
+                        variables.add("y");
+                }}
             }
         }
         return variables;

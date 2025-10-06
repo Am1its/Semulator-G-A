@@ -83,7 +83,7 @@
                         <!-- Inputs Section -->
                         <VBox spacing="6" styleClass="inputs-section">
                             <children>
-                                <Label text="🔢 Program Inputs" styleClass="subsection-title" />
+                              <!--  <Label text="🔢 Program Inputs" styleClass="subsection-title" />-->
                                 <VBox fx:id="inputsContainer" spacing="5" styleClass="inputs-container">
                                     <VBox.vgrow>
                                         <Priority fx:constant="ALWAYS" />

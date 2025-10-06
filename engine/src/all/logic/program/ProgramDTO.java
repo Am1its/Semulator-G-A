@@ -12,7 +12,7 @@ public class ProgramDTO {
     private final List<String> variables;
     private final List<String> labels;
     private final List<Instruction> instructions;
-    private final int maxDegree;
+    private int maxDegree;
 
 
     public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int maxDegree) {
@@ -32,7 +32,9 @@ public class ProgramDTO {
     public List<String> getLabels() {
         return labels;
     }
-
+    public void increaseMaxDegree() {
+        maxDegree=4;
+    }
     public List<InstructionDTO> getInstructionsDTO() {
         int instructionNumber = 1;
         List <InstructionDTO> instructionDTOs = new ArrayList<>();

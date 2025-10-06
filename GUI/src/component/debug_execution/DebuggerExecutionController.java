@@ -321,6 +321,12 @@ public class DebuggerExecutionController {
         return inputs;
     }
 
+
+
+    public void setDisable(){
+        startDebug.setDisable(true);
+        startExecution.setDisable(true);
+    }
     /**
      * Clear input fields
      */
@@ -451,6 +457,26 @@ public class DebuggerExecutionController {
         if (statusLabel != null && debugging) {
             statusLabel.setText("Debugging...");
         }
+    }
+
+    public void setSelector(boolean mainSelector) {
+        if(statusLabel != null) {
+            if(mainSelector) {
+            statusLabel.setText("⚠️Not Supported");
+            setDisable();
+            statusLabel.setStyle(
+                    "-fx-font-weight: bold;" +
+                            "-fx-text-fill: #b71c1c;" +
+                            "-fx-background-color: #ffebee;" +
+                            "-fx-border-color: #b71c1c;" +
+                            "-fx-border-radius: 6;" +
+                            "-fx-background-radius: 6;" +
+                            "-fx-padding: 6 10;"
+            );}
+            else{
+                statusLabel.setStyle("");
+                setReadyState();
+        }}
     }
 
     private void setReadyState() {

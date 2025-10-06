@@ -111,7 +111,13 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
             usedLabels.add(getLabel());
             instructions.add(new Neutral(getVariable(), getLabel(), this, INITIALIZE));
         }
-
+       int count=0;
+        for(Variable var: inputVariables) {
+            if(count <program.getInputVariables().size()) {
+                count++;
+                instructions.add(new Assignment(var,var,this,INITIALIZE));
+            }
+        }
         int i=0;
         if (functionArguments != "" && inputVariables.size() > 0) {
             List<ArgumentsHandler> args;

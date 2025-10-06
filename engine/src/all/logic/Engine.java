@@ -10,10 +10,7 @@ import all.logic.execution.ProgramExecutorImpl;
 import all.logic.filemanagement.ProgramLoader;
 import all.logic.filemanagement.XMLAnalyzer;
 import all.logic.filemanagement.XMLResult;
-import all.logic.instruction.Instruction;
-import all.logic.instruction.JumpEqualFunction;
-import all.logic.instruction.Quote;
-import all.logic.instruction.SyntheticInstruction;
+import all.logic.instruction.*;
 import all.logic.label.LabelImpl;
 import all.logic.program.*;
 import all.logic.variable.Variable;
@@ -191,6 +188,13 @@ public class Engine {
     }
 
     public int getMaxDegree() {
+        for(Instruction instr : program.getInstructions()) {
+            if(instr.getName().equals("QUOTE")) {
+                     programDTO.increaseMaxDegree();
+                return programDTO.getMaxDegree();
+            }
+
+        }
         return programDTO.getMaxDegree();
     }
 
@@ -227,6 +231,8 @@ public class Engine {
         return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
 
     }
+
+
 
     public Map<Variable, Long> run(int degree, List<Long> inputs) {
         for (String l : program.getLabels())

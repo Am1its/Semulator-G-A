@@ -400,6 +400,7 @@ public class HeaderController {
 
         // Update degree display only
         currDegree.setText(currentDegree + "/" + maxDegree);
+        expand.setValue(degree);
     }
 
     /**
@@ -444,6 +445,7 @@ public class HeaderController {
         }
         for (String y : yVars) {
             highlight.getItems().add("Var: " + y);
+            break;
         }
         for (String x : xVars) {
             highlight.getItems().add("Var: " + x);
@@ -488,8 +490,8 @@ public class HeaderController {
      */
     public void setSelector(String name, List<Function> functions) {
         selector.getItems().clear();
-        selector.getItems().add(DEFAULT_SELECTOR); // Add default first
 
+        selector.getItems().add(name);
         if (!functions.isEmpty()) {
             for (Function f : functions) {
                 selector.getItems().add(f.getName());

@@ -22,6 +22,7 @@ import utils.AnimationManager;
 
 import java.net.URL;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Main Application Controller - Connects GUI components to Logic Engine
@@ -221,6 +222,8 @@ public class AppController implements Initializable {
     }
 
     private void handleSelector(String option) {
+        setNewRun();
+        headerPaneController.setCurrentDegree(0);
         if (option == null) {
             // User selected "Program Selector"
             if (instructionsPaneController != null) {
@@ -236,13 +239,20 @@ public class AppController implements Initializable {
             }
             return;
         }
-
+        AtomicBoolean func= new AtomicBoolean(false);
         engine.getFunctions().forEach(f -> {
             if (f.getName().equals(option)) {
                 instructionsPaneController.updateInstructions(f.getInstructionsDTO());
                 debugPaneController.setupInputs(f.getInputVariables());
+                func.set(true);
             }
         });
+        if(!func.get()) {
+            instructionsPaneController.updateInstructions(engine.getProgram().getInstructionsDTO());
+           debugPaneController.setupInputs(engine.getProgram().getInputVariables());
+        }
+
+        debugPaneController.setSelector(func.get());
     }
 
 
@@ -414,6 +424,7 @@ public class AppController implements Initializable {
             }
 
             debugPaneController.fillInputs(inputs);
+
 
     }
 
