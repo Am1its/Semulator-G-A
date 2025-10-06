@@ -3,7 +3,6 @@ package utils;
 import javafx.animation.*;
 import javafx.scene.Node;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.Button;
 import javafx.util.Duration;
 
@@ -21,7 +20,6 @@ public class AnimationManager {
      */
     public static void setAnimationsEnabled(boolean enabled) {
         animationsEnabled = enabled;
-        System.out.println("🎬 Animations " + (enabled ? "enabled" : "disabled"));
     }
 
     public static boolean areAnimationsEnabled() {
@@ -34,7 +32,6 @@ public class AnimationManager {
      */
     public static void animateExecutionStart(Node executionPanel) {
         if (!animationsEnabled || executionPanel == null) {
-            System.out.println("⚠️ Execution animation skipped (disabled or null node)");
             return;
         }
 
@@ -62,7 +59,6 @@ public class AnimationManager {
         SequentialTransition fadeSequence = new SequentialTransition(fadeOut, fadeIn);
         ParallelTransition parallel = new ParallelTransition(fadeSequence, scale);
 
-        parallel.setOnFinished(e -> System.out.println("✅ Execution animation completed"));
         parallel.play();
     }
 
@@ -72,11 +68,9 @@ public class AnimationManager {
      */
     public static void animateFileLoading(Node loadButton) {
         if (!animationsEnabled || loadButton == null) {
-            System.out.println("⚠️ File loading animation skipped (disabled or null node)");
             return;
         }
 
-        System.out.println("🎬 Starting file loading animation...");
 
         // Enhanced rotation - more rotations for visibility
         RotateTransition rotate = new RotateTransition(Duration.millis(1500), loadButton);
@@ -105,7 +99,6 @@ public class AnimationManager {
         SequentialTransition pulseSequence = new SequentialTransition(pulse1, pulse2);
         ParallelTransition parallel = new ParallelTransition(rotate, pulseSequence);
 
-        parallel.setOnFinished(e -> System.out.println("✅ File loading animation completed"));
         parallel.play();
     }
 
@@ -115,11 +108,9 @@ public class AnimationManager {
      */
     public static void animateTableHighlight(TableView<?> table, int rowIndex) {
         if (!animationsEnabled || table == null || rowIndex < 0) {
-            System.out.println("⚠️ Table highlight animation skipped (disabled, null table, or invalid row)");
             return;
         }
 
-        System.out.println("🎬 Starting table highlight animation for row " + rowIndex);
 
         // Try to get the actual table row (this is a simplified approach)
         Node targetNode = table;
@@ -141,86 +132,7 @@ public class AnimationManager {
         fade.setAutoReverse(true);
 
         ParallelTransition parallel = new ParallelTransition(scale, fade);
-        parallel.setOnFinished(e -> System.out.println("✅ Table highlight animation completed"));
         parallel.play();
     }
 
-    /**
-     * Animation 4: Button press feedback - quick and snappy
-     */
-    public static void animateButtonPress(Button button) {
-        if (!animationsEnabled || button == null) return;
-
-        ScaleTransition press = new ScaleTransition(Duration.millis(80), button);
-        press.setFromX(1.0);
-        press.setFromY(1.0);
-        press.setToX(0.95);
-        press.setToY(0.95);
-
-        ScaleTransition release = new ScaleTransition(Duration.millis(120), button);
-        release.setFromX(0.95);
-        release.setFromY(0.95);
-        release.setToX(1.0);
-        release.setToY(1.0);
-
-        SequentialTransition sequence = new SequentialTransition(press, release);
-        sequence.play();
-    }
-
-    /**
-     * Animation 5: Success feedback for successful operations
-     */
-    public static void animateSuccess(Node node) {
-        if (!animationsEnabled || node == null) return;
-
-        System.out.println("🎬 Playing success animation");
-
-        // Green glow simulation with scale
-        ScaleTransition success = new ScaleTransition(Duration.millis(300), node);
-        success.setFromX(1.0);
-        success.setFromY(1.0);
-        success.setToX(1.05);
-        success.setToY(1.05);
-        success.setCycleCount(2);
-        success.setAutoReverse(true);
-
-        success.setOnFinished(e -> System.out.println("✅ Success animation completed"));
-        success.play();
-    }
-
-    /**
-     * Animation 6: Error feedback for failed operations
-     */
-    public static void animateError(Node node) {
-        if (!animationsEnabled || node == null) return;
-
-        System.out.println("🎬 Playing error animation");
-
-        // Shake effect for errors
-        TranslateTransition shake = new TranslateTransition(Duration.millis(50), node);
-        shake.setFromX(0);
-        shake.setToX(10);
-        shake.setCycleCount(6);
-        shake.setAutoReverse(true);
-
-        shake.setOnFinished(e -> {
-            node.setTranslateX(0); // Reset position
-            System.out.println("✅ Error animation completed");
-        });
-        shake.play();
-    }
-
-    /**
-     * Stop all running animations (utility method)
-     */
-    public static void stopAllAnimations() {
-        System.out.println("⏹️ All animations stopped/disabled");
-    }
-
-    /**
-     * Helper method to check if a node is valid for animation
-     */
-    private static boolean isValidNode(Node node) {
-        return node != null && node.getScene() != null;
-    }
 }

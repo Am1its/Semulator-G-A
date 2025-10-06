@@ -11,7 +11,6 @@ import java.util.Map;
  * Handles theme switching and CSS loading
  */
 public class ThemeManager {
-    public static String Theme;
     private static ThemeManager instance;
     private Scene currentScene;
     private String currentTheme = "🎨 Default";
@@ -51,7 +50,6 @@ public class ThemeManager {
      */
     public void applyTheme(String themeName) {
         if (currentScene == null) {
-            System.err.println("Scene not set in ThemeManager");
             return;
         }
 
@@ -65,14 +63,11 @@ public class ThemeManager {
                 String cssResource = getClass().getResource(cssFile).toExternalForm();
                 currentScene.getStylesheets().add(cssResource);
                 currentTheme = themeName;
-                System.out.println("Applied theme: " + themeName);
             } catch (Exception e) {
-                System.err.println("Failed to load theme: " + themeName + " - " + e.getMessage());
                 // Fallback to default theme
                 applyDefaultTheme();
             }
         } else {
-            System.err.println("Unknown theme: " + themeName);
             applyDefaultTheme();
         }
     }
@@ -85,10 +80,8 @@ public class ThemeManager {
             String cssResource = getClass().getResource("/resources/styles/default.css").toExternalForm();
             currentScene.getStylesheets().add(cssResource);
             currentTheme = "🎨 Default";
-            System.out.println("Applied default theme as fallback");
         } catch (Exception e) {
             System.err.println("Failed to load default theme: " + e.getMessage());
-            System.out.println("Running without CSS styling");
         }
     }
 
@@ -106,12 +99,4 @@ public class ThemeManager {
         return themeFiles.keySet().toArray(new String[0]);
     }
 
-    public void debugCSSFiles() {
-        System.out.println("=== CSS Debug ===");
-        for (Map.Entry<String, String> entry : themeFiles.entrySet()) {
-            String cssFile = entry.getValue();
-            URL resource = getClass().getResource(cssFile);
-            System.out.println("File: " + cssFile + " -> " + (resource != null ? "FOUND" : "NOT FOUND"));
-        }
-    }
 }
