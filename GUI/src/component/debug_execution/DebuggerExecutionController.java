@@ -1,6 +1,5 @@
 package component.debug_execution;
 
-import all.logic.instruction.Instruction;
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -20,7 +19,7 @@ import utils.AnimationManager;
 
 
 /**
- * Controller for Debug/Execution component
+ * Controller for Debug/Execution Component
  * Manages program execution, debugging, and variable display
  */
 public class DebuggerExecutionController {
@@ -43,12 +42,12 @@ public class DebuggerExecutionController {
     @FXML private TableColumn<VariableRow, String> variableNameColumn;
     @FXML private TableColumn<VariableRow, Long> variableValueColumn;
 
-    // Results display
+    // Results Display
     @FXML private Label resultLabel;
     @FXML private Label cyclesLabel;
     @FXML private Label statusLabel;
 
-    // Event handlers (callbacks to AppController)
+    // Event handlers
     private BiConsumer<List<Long>, Integer> onExecutionAction;
     private Runnable onDebugAction;
     private Runnable onStopAction;
@@ -61,9 +60,8 @@ public class DebuggerExecutionController {
     private boolean isDebugging = false;
     private boolean isRunning = false;
     private boolean isExecuted = false;
-    private List<TextField> inputFields = new ArrayList<>();
-    private ObservableList<VariableRow> variableData = FXCollections.observableArrayList();
-    private List<Instruction> instructions = new ArrayList<>();
+    private final List<TextField> inputFields = new ArrayList<>();
+    private final ObservableList<VariableRow> variableData = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -74,7 +72,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Setup initial control states
+     *  Set up initial control states
      */
     private void setupControls() {
 
@@ -160,7 +158,7 @@ public class DebuggerExecutionController {
     // ==================== EVENT HANDLERS ====================
 
     /**
-     * Handle Start Execution button
+     * Handle Start Execution Button
      */
     @FXML
     private void handleStartExecution() {
@@ -173,7 +171,7 @@ public class DebuggerExecutionController {
 
 
         List<Long> inputs = collectInputs();
-        int degree = -1; // Default degree - can be made configurable
+        int degree = -1; // Default degree
         if (onExecutionAction != null) {
             isExecuted = true;
             setRunningState(true);
@@ -183,7 +181,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Handle Start Debug button
+     * Handle Start Debug Button
      */
     @FXML
     private void handleStartDebug() {
@@ -196,7 +194,6 @@ public class DebuggerExecutionController {
         AnimationManager.animateExecutionStart(this.startDebug.getParent());
 
 
-
         if (onDebugAction != null) {
             setDebuggingState(true);
             onDebugAction.run();
@@ -205,7 +202,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Handle Stop Execution button
+     * Handle Stop Execution Button
      */
     @FXML
     private void handleStopExecution() {
@@ -217,12 +214,8 @@ public class DebuggerExecutionController {
     }
 
 
-
-
-
-
     /**
-     * Handle Resume Execution button
+     * Handle Resume Execution Button
      */
     @FXML
     public void handleResumeExecution() {
@@ -230,22 +223,18 @@ public class DebuggerExecutionController {
         onResumeAction.run();
         setDebuggingState(false);
         setRunningState(false);
-        //newRun.setDisable(false);
         startDebug.setDisable(true);
         stopExecution.setDisable(true);
         resumeExecution.setDisable(true);
         stepOver.setDisable(true);
-        //showAlert("Resume", "Resume functionality not yet implemented");
     }
 
     /**
-     * Handle Step Over button
+     * Handle Step Over Button
      */
     @FXML
     private void handleStepOver() {
        onStepOverAction.run();
-       //setDebuggingState(true);
-       // showAlert("Step Over", "Step over functionality not yet implemented");
     }
 
 
@@ -261,13 +250,6 @@ public class DebuggerExecutionController {
         setDebuggingState(false);
         setReadyState();
         stepOver.setDisable(true);
-
-     /*  if(onNewRunAction != null) {
-           onNewRunAction.run();
-       }
-        if (statusLabel != null) {
-            statusLabel.setText("Ready for new run");
-        }*/
     }
 
     // ==================== INPUT MANAGEMENT ====================
@@ -314,6 +296,7 @@ public class DebuggerExecutionController {
             inputFields.get(i).setText(values.get(i)); // לא setPromptText
         }
     }
+
     /**
      * Collect inputs from input fields
      */
@@ -362,7 +345,7 @@ public class DebuggerExecutionController {
             rows.add(row);
 
             if ("y".equalsIgnoreCase(row.getName())) {
-                yRow = row; // שמירה של Y
+                yRow = row; // Store 'y' row
             }
 
         }
@@ -381,36 +364,25 @@ public class DebuggerExecutionController {
             boolean isZ1 = n1.startsWith("z");
             boolean isZ2 = n2.startsWith("z");
 
-            // אם שניהם X – מיון מספרי
             if (isX1 && isX2) {
                 return compareNumericSuffix(n1, n2);
             }
-            // אם שניהם Z – מיון מספרי
             if (isZ1 && isZ2) {
                 return compareNumericSuffix(n1, n2);
             }
 
-            // X תמיד לפני Z
             if (isX1 && !isX2) return -1;
             if (isX2 && !isX1) return 1;
 
-            // Z אחרי X אבל לפני כל היתר
             if (isZ1 && !isZ2) return -1;
             if (isZ2 && !isZ1) return 1;
 
-            // אחרת – אלפביתי רגיל
             return n1.compareTo(n2);
         });
 
         variableData.addAll(rows);
 
-        // Update result if 'y' variable exists
-
-       // if ( yRow.getValue() != null && resultLabel != null ) {
-         //   resultLabel.setText("Result: y = " + yRow.getValue());
-        //}
     }
-
 
 
     /**
@@ -427,7 +399,6 @@ public class DebuggerExecutionController {
         }
 
         isExecuted = true;
-        //setRunningState(false);
     }
 
     /**
@@ -459,7 +430,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Set running state
+     * Set Running State
      */
     private void setRunningState(boolean running) {
         this.isRunning = running;
@@ -471,7 +442,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Set debugging state
+     * Set Debugging State
      */
     private void setDebuggingState(boolean debugging) {
         this.isDebugging = debugging;
@@ -495,7 +466,7 @@ public class DebuggerExecutionController {
     }
 
     /**
-     * Update UI state based on current state
+     * Update UI state based on Current State
      */
     private void updateUIState() {
         // Enable/disable buttons based on state
@@ -557,7 +528,7 @@ public class DebuggerExecutionController {
     // ==================== UTILITY METHODS ====================
 
     /**
-     * Show simple alert dialog
+     * Show Simple Alert Dialog
      */
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -584,10 +555,8 @@ public class DebuggerExecutionController {
         }
 
         public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
 
         public Long getValue() { return value; }
-        public void setValue(Long value) { this.value = value; }
     }
 
     private int compareNumericSuffix(String s1, String s2) {
@@ -603,40 +572,5 @@ public class DebuggerExecutionController {
     public ObservableList<VariableRow> getVariableData() {
         return variableData;
     }
-
-
-
-    /**
-     * Handle successful execution completion
-     */
-    public void onExecutionSuccess() {
-        // Animate success when execution completes successfully
-        AnimationManager.animateSuccess(this.resultLabel);
-        System.out.println("🎉 Execution completed successfully!");
-    }
-
-    /**
-     * Handle execution error
-     */
-    public void onExecutionError(String errorMessage) {
-        // Animate error when execution fails
-        AnimationManager.animateError(this.statusLabel);
-        if (statusLabel != null) {
-            statusLabel.setText("Error: " + errorMessage);
-        }
-        System.out.println("❌ Execution error: " + errorMessage);
-    }
-
-    /**
-     * Get the main execution panel for animations
-     */
-    public Node getExecutionPanel() {
-        // Return the parent container for better animation visibility
-        if (startExecution != null && startExecution.getParent() != null) {
-            return startExecution.getParent();
-        }
-        return startExecution;
-    }
-
 
 }

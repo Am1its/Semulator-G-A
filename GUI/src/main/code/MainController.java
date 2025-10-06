@@ -13,12 +13,12 @@ public class MainController extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("main.fxml"));
-        ScrollPane root = (ScrollPane) loader.load(); // שינוי מ-BorderPane ל-ScrollPane
+        ScrollPane root =  loader.load();
 
-        // Create scene with larger initial size
+        // Create Scene with larger initial size
         Scene scene = new Scene(root, 905, 655);
 
-        // Initialize ThemeManager and apply default theme
+        // Initialize ThemeManager and apply Default Theme
         ThemeManager themeManager = ThemeManager.getInstance();
         themeManager.setScene(scene);
 
@@ -29,11 +29,8 @@ public class MainController extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("S-Emulator - Advanced S-Language Emulator");
         primaryStage.setResizable(true);
-        //primaryStage.setMinWidth(300);
-        //primaryStage.setMinHeight(150);
         primaryStage.show();
 
-        System.out.println("S-Emulator started successfully!");
     }
 
     private void applyCSSStyles(Scene scene) {
@@ -46,7 +43,6 @@ public class MainController extends Application {
                 "resources/styles/instructions-styles.css"
         };
 
-        System.out.println("Loading CSS styles...");
 
         for (String cssFile : cssFiles) {
             try {
@@ -62,21 +58,15 @@ public class MainController extends Application {
             }
         }
 
-        // Try to load default.css as fallback
+        // Try to load default.css
         try {
             URL defaultCss = getClass().getResource("resources/styles/default.css");
             if (defaultCss != null) {
                 scene.getStylesheets().add(String.valueOf(defaultCss));
-                System.out.println("✓ Loaded default.css as fallback");
             }
         } catch (Exception e) {
             System.out.println("No default.css found - using built-in JavaFX styling");
         }
-
         System.out.println("CSS loading completed. Total stylesheets: " + scene.getStylesheets().size());
-    }
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }
