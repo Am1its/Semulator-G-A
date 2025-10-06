@@ -285,7 +285,6 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
 
     @Override
     public String toString() {
-        print(toList());
         boolean close=false;
         StringBuilder sb = new StringBuilder();
         sb.append(getVariable().getRepresentation()).append(" ← (");
@@ -372,7 +371,6 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         List<ArgumentsHandler> A = new ArrayList<>();
         List<Pair> arguments = new ArrayList<>();
         if (functionArguments.isEmpty()) {
-            System.out.println("functionArguments is empty");
             return A;
         }
         for (char c : functionArguments.toCharArray()) {
@@ -461,22 +459,17 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
                     inputs.add(context.getVariableValue(parseVariable(x.getName())));
                 } else if (x.isFunction()) {
                     inputs.add(findFunction(x.getName()).run());
-                    System.out.println("run " + x.getName());
                 }
             }
             if (funcName.length() > 0) {
                 insideFunction = findFunction(funcName).run(inputs.toArray(new Long[0]));
-                System.out.println("run " +funcName);
                 bigInputs.add(findFunction(arg.getFunctionName()).run(insideFunction));
 
             } else if (!justVariables) {
                 bigInputs.add(findFunction(arg.getFunctionName()).run(inputs.toArray(new Long[0])));
-                System.out.println("run " + arg.getFunctionName());
             }
         }
         result = findFunction(functionName).run(bigInputs.toArray(new Long[0]));
-        System.out.println("run " + functionName);
-
         return result;
     }
 
@@ -608,17 +601,7 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         return program;
     }
 
-    public void print(List<ArgumentsHandler> s){
-       for(ArgumentsHandler h : s){
-            System.out.println(h.getFunctionName());
-            for(Pair x: h.getArgument()){
-                if(x.isFunction())
-                    System.out.println("F: "+x);
-                else
-                    System.out.println("S: "+x);
-        }
-       }
-    }
+
 }
 
 

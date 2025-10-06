@@ -18,7 +18,6 @@ public class XMLAnalyzer {
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             File file = new File(fileName);
-            System.out.println("Trying to open: " + file.getAbsolutePath());
             Document doc = builder.parse(file);
 
 

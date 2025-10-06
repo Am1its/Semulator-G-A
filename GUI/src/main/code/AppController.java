@@ -51,7 +51,6 @@ public class AppController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        System.out.println("AppController initializing...");
 
         // Initialize the S-Emulator engine
         engine = new Engine();
@@ -275,8 +274,6 @@ public class AppController implements Initializable {
         }if(degree == -1)
             degree = headerPaneController.getCurrentDegree();
         try {
-            System.out.println("Running program with inputs: " + inputs + ", degree: " + degree);
-
             // Run the program
             Map<Variable, Long> results = engine.run(degree, inputs);
             List<HistoryDTO> history = engine.getHistory();

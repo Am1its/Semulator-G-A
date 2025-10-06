@@ -62,7 +62,7 @@ public class Engine {
         }
 
         if (!filename.toLowerCase().endsWith(".xml")) {
-            System.out.println("Warning: The file does not have a .xml extension.");
+            throw new Exception("Warning: The file does not have a .xml extension.");
         }
 
         XMLAnalyzer analyzer = new XMLAnalyzer(filename);
@@ -78,7 +78,7 @@ public class Engine {
         }
 
         if (!res.isSchemaEndsWithXsd()) {
-            System.out.println("Warning: XML schema missing or does not end with .xsd");
+            throw new Exception("Warning: XML schema missing or does not end with .xsd");
         }
 
         if (res.getProgramName() == null || res.getProgramName().trim().isEmpty()) {
@@ -100,7 +100,6 @@ public class Engine {
         }
 
         this.programLoaded = true;
-        System.out.println("Program '" + res.getProgramName() + "' loaded successfully. Inputs: " + this.program.getInputVariables().size() + ", Instructions: " + this.program.getInstructions().size());
     }
 
 

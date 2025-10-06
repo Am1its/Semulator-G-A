@@ -144,7 +144,6 @@ public class HeaderController {
             String selectedTheme = themeSelector.getValue();
             if (selectedTheme != null) {
                 themeManager.applyTheme(selectedTheme);
-                System.out.println("Theme changed to: " + selectedTheme);
             }
         });
 
@@ -455,9 +454,6 @@ public class HeaderController {
 
         highlight.setValue(DEFAULT_HIGHLIGHT);
 
-        System.out.println("Updated highlight ComboBox: " +
-                (usedLabels == null ? 0 : usedLabels.size()) + " labels, " +
-                (usedVariables == null ? 0 : usedVariables.size()) + " variables");
     }
 
 

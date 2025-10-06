@@ -35,8 +35,6 @@ public class AnimationManager {
             return;
         }
 
-        System.out.println("🎬 Starting execution animation...");
-
         // Fade out and back in with scale
         FadeTransition fadeOut = new FadeTransition(Duration.millis(200), executionPanel);
         fadeOut.setFromValue(1.0);

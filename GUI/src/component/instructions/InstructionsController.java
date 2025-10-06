@@ -314,7 +314,6 @@ public class InstructionsController {
      */
 
     public void highlightByType(String selectedItem) {
-        System.out.println("Highlighting: " + selectedItem);
 
         if (selectedItem == null || "None".equals(selectedItem) || "Highlight".equals(selectedItem)) {
             clearHighlighting();
