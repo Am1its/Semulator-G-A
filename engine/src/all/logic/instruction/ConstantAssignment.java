@@ -62,9 +62,7 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
         return FixedLabel.EMPTY;
     }
     @Override
-    public void setJumpLabel(Label label) {
-        return;
-    }
+    public void setJumpLabel(Label label) {}
     public long getConstantValue() {
         return constantValue;
     }

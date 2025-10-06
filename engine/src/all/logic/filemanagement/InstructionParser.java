@@ -16,14 +16,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * InstructionParser
- * - קורא S-Program XML
- * - הוראות ראשיות מה-<S-Instructions> העליון (ילדים ישירים)
- * - פונקציות מ-<S-Functions> (ילדים ישירים), לכל פונקציה הוראותיה
- * - תמיכה בגרסאות v1/v2 לשמות ארגומנטים
- * - functionArguments מפוצל ברמת-על; ביטויים מקוננים מדולגים (ללא AST)
- */
+
 public class InstructionParser {
 
     private static final Instruction INITIALIZE = null;
@@ -36,7 +29,6 @@ public class InstructionParser {
             Document doc = builder.parse(new File(inputFile));
             Element root = doc.getDocumentElement(); // <S-Program>
 
-            // ===== הוראות ראשיות: רק ה-S-Instructions הישיר מתחת ל-root =====
             Element topInstr = findDirectChild(root, "S-Instructions");
             if (topInstr != null) {
                 int instructionNumber = 1;
@@ -55,7 +47,6 @@ public class InstructionParser {
                 }
             }
 
-            // ===== פונקציות =====
             Element funcsEl = findDirectChild(root, "S-Functions");
             if (funcsEl != null) {
                 NodeList fnChildren = funcsEl.getChildNodes();
@@ -65,22 +56,21 @@ public class InstructionParser {
                             "S-Function".equals(((Element) fnNode).getTagName())) {
 
                         Element fEl = (Element) fnNode;
-                        String fname = fEl.getAttribute("name");
-                        String userStr = fEl.getAttribute("user-string"); // אופציונלי
+                        String fName = fEl.getAttribute("name");
+                        String userStr = fEl.getAttribute("user-string");
 
-                        Function f = new Function(fname, userStr, program);
+                        Function f = new Function(fName, userStr, program);
 
-                        Element fInstrs = findDirectChild(fEl, "S-Instructions");
-                        if (fInstrs != null) {
+                        Element fInstrc = findDirectChild(fEl, "S-Instructions");
+                        if (fInstrc != null) {
                             int fnInstrNum = 1;
-                            NodeList finKids = fInstrs.getChildNodes();
+                            NodeList finKids = fInstrc.getChildNodes();
                             for (int j = 0; j < finKids.getLength(); j++) {
                                 Node in = finKids.item(j);
                                 if (in.getNodeType() == Node.ELEMENT_NODE &&
                                         "S-Instruction".equals(((Element) in).getTagName())) {
 
                                     Element instrEl = (Element) in;
-                                    // מעבירים את ה-Function כ-context כדי ש-addInputVariable יירשם בפונקציה
                                     Instruction ins = parseInstructionElement(instrEl, f, fnInstrNum++);
                                     if (ins != null) {
                                         f.addInstruction(ins);
@@ -90,7 +80,6 @@ public class InstructionParser {
                         }
 
 
-                        // הוספה לתוכנית
                         program.addFunction(f);
                     }
                 }
@@ -101,11 +90,9 @@ public class InstructionParser {
         }
     }
 
-    // ===== ליבת פירסור של הוראה בודדת; programContext יכול להיות ProgramImpl או Function =====
     private static Instruction parseInstructionElement(Element instr, Program programContext, int instructionNumber) {
         String instrName = instr.getAttribute("name");
 
-        // Variable יחיד (אם קיים)
         Variable variable = null;
         Element varEl = findDirectChild(instr, "S-Variable");
         if (varEl != null) {
@@ -113,7 +100,6 @@ public class InstructionParser {
             variable = parseVariable(text);
         }
 
-        // Label יחיד (אם קיים)
         Label label = null;
         Element labelEl = findDirectChild(instr, "S-Label");
         if (labelEl != null) {
@@ -121,22 +107,9 @@ public class InstructionParser {
             label = parseLabel(text);
         }
 
-        // ארגומנטים לפי שם (name="...") → value="..."
         Map<String, String> argsByName = readArgs(instr);
 
-        // הוספת משתני קלט x* ל-context (תוכנית או פונקציה)
-        /*for (String v : argsByName.values()) {
-            for (String tok : splitTopLevelArgs(v)) {
-                String t = tok.trim();
-                if (t.startsWith("(")) continue;   // ביטוי מקונן – לא נתמך כרגע
-                if (t.startsWith("x")) {
-                    Variable inputVar = parseVariable(t);
-                    if (inputVar != null) {
-                        programContext.addInputVariable(inputVar);
-                    }
-                }
-            }
-        }*/
+
         for (String val : argsByName.values()) {
             for (String xName : extractInputVarNamesDeep(val)) {
                 Variable inputVar = parseVariable(xName);
@@ -146,12 +119,10 @@ public class InstructionParser {
             }
         }
 
-        // מטרות עזר
         Label labelTarget = null;
         Variable vari = null;
         int constValue = 0;
 
-        // חילוץ מקרים נפוצים לפי שמות ארגומנט
         String valJNZ  = argsByName.getOrDefault("JNZLabel", null);
         String valJZ   = argsByName.getOrDefault("JZLabel", null);
         String valGoto = argsByName.getOrDefault("gotoLabel", null);
@@ -164,7 +135,6 @@ public class InstructionParser {
         if (valAssigned != null) vari = parseVariable(valAssigned);
         if (valConst != null && valConst.matches("\\d+")) constValue = Integer.parseInt(valConst);
 
-        // ===== בניית Instruction לפי instrName =====
         Instruction instruction = null;
 
         switch (instrName) {
@@ -224,8 +194,8 @@ public class InstructionParser {
 
             case "JUMP_EQUAL_CONSTANT": {
                 String lbl = firstNonNull(
-                        argsByName.get("JEConstantLabel"), // v1
-                        argsByName.get("JECLabel"),        // וריאציות אחרות
+                        argsByName.get("JEConstantLabel"),
+                        argsByName.get("JECLabel"),
                         argsByName.get("JZLabel"),
                         argsByName.get("JNZLabel")
                 );
@@ -240,10 +210,9 @@ public class InstructionParser {
             }
 
             case "JUMP_EQUAL_VARIABLE": {
-                // תמיכה ב-v1: JEVariableLabel + variableName
                 String lbl = firstNonNull(
-                        argsByName.get("JEVariableLabel"), // v1
-                        argsByName.get("JEVLabel"),        // וריאציות אפשריות
+                        argsByName.get("JEVariableLabel"),
+                        argsByName.get("JEVLabel"),
                         argsByName.get("JEVarLabel"),
                         argsByName.get("JZLabel"),
                         argsByName.get("JNZLabel")
@@ -272,13 +241,7 @@ public class InstructionParser {
                 String jefFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
 
-                List<Variable> jefInputs = new ArrayList<>();
-                /*for (String tok : splitTopLevelArgs(spec)) {
-                    //if (!tok.startsWith("(")) { // מקונן? מדלגים כרגע
-                        Variable v = parseVariable(tok);
-                        if (v != null) jefInputs.add(v);
 
-                }*/
 
                 instruction = (label != null)
                         ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, spec, INITIALIZE, instructionNumber,  programContext)
@@ -289,15 +252,8 @@ public class InstructionParser {
                 String quoteFunctionName = argsByName.getOrDefault("functionName", "");
                 String spec = argsByName.get("functionArguments");
 
-            /*
-                List<Variable> quoteInputs = new ArrayList<>();
-                for (String tok : splitTopLevelArgs(spec)) {
-                    if (!tok.startsWith("(")) { // אם מקונן – מדלגים כרגע
-                        Variable v = parseVariable(tok);
-                        if (v != null) quoteInputs.add(v);
-                    }
-                }
-*/
+
+
                 instruction = (label != null)
                         ? new Quote(variable, label, quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext)
                         : new Quote(variable,        quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext);
@@ -305,14 +261,12 @@ public class InstructionParser {
             }
 
             default:
-                // לא מזוהה – מתעלמים
                 break;
         }
 
         return instruction;
     }
 
-    // ===== עזרים =====
 
     private static Element findDirectChild(Element parent, String tag) {
         NodeList nl = parent.getChildNodes();
@@ -341,28 +295,6 @@ public class InstructionParser {
         return m;
     }
 
-    /**
-     * פיצול רשימת ארגומנטים ברמת־על (מתחשב בסוגריים).
-     * דוגמאות:
-     *  "z3,x2"                → ["z3","x2"]
-     *  "(Minus,x1,x2)"        → ["(Minus,x1,x2)"]
-     *  "(A,x),(B,(C,y))"      → ["(A,x)","(B,(C,y))"]
-     */
-    private static List<String> splitTopLevelArgs(String s) {
-        List<String> out = new ArrayList<>();
-        if (s == null || s.isBlank()) return out;
-        int depth = 0;
-        StringBuilder cur = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c == '(') { depth++; cur.append(c); }
-            else if (c == ')') { depth--; cur.append(c); }
-            else if (c == ',' && depth == 0) { out.add(cur.toString().trim()); cur.setLength(0); }
-            else { cur.append(c); }
-        }
-        if (cur.length() > 0) out.add(cur.toString().trim());
-        return out;
-    }
 
     private static String firstNonNull(String... opts) {
         if (opts == null) return null;

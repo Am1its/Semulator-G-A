@@ -19,8 +19,6 @@ import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.label.Label;
 
-import static all.logic.filemanagement.InstructionParser.parseVariable;
-
 public class Engine {
     private boolean programLoaded = false;
     private static int runNum = 1;
@@ -31,8 +29,8 @@ public class Engine {
     private final LabelFactory labelFactory = new LabelFactory();
     private final VariableFactory variableFactory = new VariableFactory();
     private final Set<Variable> usedWorkVars;
-    private final List<String> UsedVariables;
-    private final List<String> LabelsinWork;
+    private final List<String> usedVariables;
+    private final List<String> labelsInWork;
     private Map<Variable, Long> endValues;
     private final Set<Label> usedLabels;
     private final List<HistoryDTO> history;
@@ -42,8 +40,8 @@ public class Engine {
         runNum = 1;
         usedWorkVars = new HashSet<>();
         usedLabels = new HashSet<>();
-        UsedVariables = new ArrayList<>();
-        LabelsinWork = new ArrayList<>();
+        usedVariables = new ArrayList<>();
+        labelsInWork = new ArrayList<>();
         endValues = new HashMap<>();
     }
 
@@ -92,7 +90,6 @@ public class Engine {
             throw new Exception("Failed to load program from file.");
         }
 
-        // **NEW: בדיקות תקינות הפניות פונקציות**
         validateFunctionReferences(loadedProgram);
 
         this.program = loadedProgram;
@@ -106,29 +103,22 @@ public class Engine {
         System.out.println("Program '" + res.getProgramName() + "' loaded successfully. Inputs: " + this.program.getInputVariables().size() + ", Instructions: " + this.program.getInstructions().size());
     }
 
-    /**
-     * בדיקות תקינות הפניות פונקציות
-     */
+
     private void validateFunctionReferences(ProgramImpl program) throws Exception {
-        // איסוף שמות הפונקציות המוגדרות
         Set<String> definedFunctions = new HashSet<>();
         for (Function f : program.getFunctions()) {
             definedFunctions.add(f.getName());
         }
 
-        // בדיקה 1: אין הפניה לפונקציה שאינה מוגדרת בתוכנית הראשית
         validateInstructionsForFunctionReferences(program.getInstructions(), definedFunctions, "main program");
 
-        // בדיקה 2: אין הפניה לפונקציה שאינה מוגדרת במסגרת הפונקציות
         for (Function f : program.getFunctions()) {
             validateInstructionsForFunctionReferences(f.getInstructions(), definedFunctions,
                     "function '" + f.getName() + "'");
         }
     }
 
-    /**
-     * בדיקת הוראות עבור הפניות פונקציות לא תקינות
-     */
+
     private void validateInstructionsForFunctionReferences(List<Instruction> instructions,
                                                            Set<String> definedFunctions,
                                                            String context) throws Exception {
@@ -142,7 +132,6 @@ public class Engine {
                             "Available functions: " + String.join(", ", definedFunctions));
                 }
 
-                // בדיקת פונקציות בתוך ארגומנטים של Quote
                 validateFunctionArgumentsInString(quote.getFunctionArguments(), definedFunctions, context);
 
             } else if (instr instanceof JumpEqualFunction) {
@@ -154,15 +143,12 @@ public class Engine {
                             "Available functions: " + String.join(", ", definedFunctions));
                 }
 
-                // בדיקת פונקציות בתוך ארגומנטים של JumpEqualFunction
                 validateFunctionArgumentsInString(jef.getFunctionArguments(), definedFunctions, context);
             }
         }
     }
 
-    /**
-     * בדיקת פונקציות שמוזכרות בתוך מחרוזת ארגומנטים
-     */
+
     private void validateFunctionArgumentsInString(String functionArguments,
                                                    Set<String> definedFunctions,
                                                    String context) throws Exception {
@@ -170,18 +156,15 @@ public class Engine {
             return;
         }
 
-        // חיפוש פונקציות בתוך הארגומנטים - פשוט אבל יעיל
-        // מחפש מילים שמתחילות באות גדולה ובודק אם הן פונקציות
         String[] tokens = functionArguments.replaceAll("[(),]", " ").split("\\s+");
 
         for (String token : tokens) {
             token = token.trim();
-            // אם המילה מתחילה באות גדולה ואינה משתנה (x/z/y) - ככל הנראה פונקציה
             if (!token.isEmpty() &&
                     Character.isUpperCase(token.charAt(0)) &&
                     !token.matches("^[xyz]\\d*$") &&
                     !token.equals("EXIT") &&
-                    !token.startsWith("CONST")) { // CONST הוא סוג של פונקציה מיוחדת
+                    !token.startsWith("CONST")) {
 
                 if (!definedFunctions.contains(token)) {
                     throw new Exception("Function reference error in " + context + ": " +
@@ -190,7 +173,6 @@ public class Engine {
                 }
             }
 
-            // בדיקה מיוחדת עבור פונקציות CONST (הן מתחילות בCONST)
             if (token.startsWith("CONST") && token.length() > 5) {
                 if (!definedFunctions.contains(token)) {
                     throw new Exception("Function reference error in " + context + ": " +
@@ -286,33 +268,29 @@ public class Engine {
 
 
     public void resetVariablesAndLabels() {
-        UsedVariables.clear();
-        LabelsinWork.clear();
+        usedVariables.clear();
+        labelsInWork.clear();
         for(Variable var :usedWorkVars)
-            UsedVariables.add(var.getRepresentation());
+            usedVariables.add(var.getRepresentation());
         for(Label label :usedLabels)
-            LabelsinWork.add(label.getLabelRepresentation());
+            labelsInWork.add(label.getLabelRepresentation());
         labelFactory.reset();
         variableFactory.reset();
         usedLabels.clear();
         usedWorkVars.clear();
-        /*for(String s : this.program.getInputVariables())
-            usedWorkVars.add(parseVariable(s));
-        for(Function s :this.getFunctions())
-          for(String v :s.getInputVariables())
-              usedWorkVars.add(parseVariable(v));*/
+
         for (String l : this.program.getLabels()) {
             usedLabels.add(new LabelImpl(Integer.parseInt(l.substring(1))));
         }
     }
 
     public List<String> getUsedLabels() {
-        if(LabelsinWork.isEmpty())
+        if(labelsInWork.isEmpty())
             return programDTO.getLabels();
         List<String> temp = new ArrayList<>();
-        for(String label:LabelsinWork)
+        for(String label: labelsInWork)
             temp.add(label);
-        LabelsinWork.clear();
+        labelsInWork.clear();
         return temp;
     }
 
@@ -323,14 +301,14 @@ public class Engine {
     }
 
     public List<String> getUsedWorkVars() {
-        if(LabelsinWork.isEmpty()) {
+        if(labelsInWork.isEmpty()) {
             for(Variable var : endValues.keySet())
-                UsedVariables.add(var.getRepresentation());
+                usedVariables.add(var.getRepresentation());
         }
         List<String> temp = new ArrayList<>();
-        for(String var:UsedVariables)
+        for(String var: usedVariables)
             temp.add(var);
-        UsedVariables.clear();
+        usedVariables.clear();
         return temp;
     }
 
@@ -339,59 +317,3 @@ public class Engine {
     }
 }
 
-
-
-/*
-public List<String> getUsedWorkVars() {
-    // אם עדיין לא התחלנו להרחיב - החזר רשימה ריקה או משתנים בסיסיים
-    if (LabelsinWork.isEmpty() && UsedVariables.isEmpty()) {
-        // החזר רשימה ריקה במקום משתנים שעדיין לא נוצרו
-        return new ArrayList<>();
-    }
-
-    Set<String> uniqueVars = new LinkedHashSet<>(UsedVariables);
-    List<String> temp = new ArrayList<>(uniqueVars);
-
-    UsedVariables.clear();
-    return temp;
-}
-
- public List<String> getUsedLabels() {
-        // אם עדיין לא התחלנו להרחיב - החזר את התוויות הבסיסיות
-        if (LabelsinWork.isEmpty() && UsedVariables.isEmpty()) {
-            return programDTO.getLabels();
-        }
-
-        // אחרת, החזר את התוויות מההרחבה (ללא כפילויות)
-        Set<String> uniqueLabels = new LinkedHashSet<>(LabelsinWork);
-        List<String> temp = new ArrayList<>(uniqueLabels);
-
-        LabelsinWork.clear();
-        return temp;
-    }
-
-
-     public void resetVariablesAndLabels() {
-        UsedVariables.clear();
-        LabelsinWork.clear();
-
-        // FIXED: השתמש ב-Set כדי למנוע כפילויות
-        Set<String> uniqueVars = new HashSet<>();
-        Set<String> uniqueLabels = new HashSet<>();
-
-        for(Variable var : usedWorkVars)
-            uniqueVars.add(var.getRepresentation());
-
-        for(Label label : usedLabels)
-            uniqueLabels.add(label.getLabelRepresentation());
-
-        // המר חזרה לרשימות ללא כפילויות
-        UsedVariables.addAll(uniqueVars);
-        LabelsinWork.addAll(uniqueLabels);
-
-        labelFactory.reset();
-        variableFactory.reset();
-        usedLabels.clear();
-        usedWorkVars.clear();
-    }
- */

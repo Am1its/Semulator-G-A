@@ -1,8 +1,6 @@
 package component.instructions;
 
-import all.logic.execution.HistoryDTO;
 import all.logic.instruction.InstructionDTO;
-import all.logic.instruction.Quote;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -24,41 +22,28 @@ public class InstructionsController {
     // ==================== FXML COMPONENTS ====================
 
     // Main instruction table
-    @FXML
-    private TableView<InstructionDTO> instructionTable;
-    @FXML
-    private TextField summary;
+    @FXML private TableView<InstructionDTO> instructionTable;
+    @FXML private TextField summary;
 
     // Main table columns
-    @FXML
-    private TableColumn<InstructionDTO, Integer> numberColumn;
-    @FXML
-    private TableColumn<InstructionDTO, Character> typeColumn;
-    @FXML
-    private TableColumn<InstructionDTO, String> labelColumn;
-    @FXML
-    private TableColumn<InstructionDTO, String> commandColumn;
-    @FXML
-    private TableColumn<InstructionDTO, Integer> cyclesColumn;
+    @FXML private TableColumn<InstructionDTO, Integer> numberColumn;
+    @FXML private TableColumn<InstructionDTO, Character> typeColumn;
+    @FXML private TableColumn<InstructionDTO, String> labelColumn;
+    @FXML private TableColumn<InstructionDTO, String> commandColumn;
+    @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
 
-    // History table (bottom table for instruction chain)
-    @FXML
-    private TableView<InstructionDTO> instructionTable1;
-    @FXML
-    private TableColumn<InstructionDTO, Integer> numberColumn1;
-    @FXML
-    private TableColumn<InstructionDTO, Character> typeColumn1;
-    @FXML
-    private TableColumn<InstructionDTO, String> labelColumn1;
-    @FXML
-    private TableColumn<InstructionDTO, String> commandColumn1;
-    @FXML
-    private TableColumn<InstructionDTO, Integer> cyclesColumn1;
+    // History table
+    @FXML private TableView<InstructionDTO> instructionTable1;
+    @FXML private TableColumn<InstructionDTO, Integer> numberColumn1;
+    @FXML private TableColumn<InstructionDTO, Character> typeColumn1;
+    @FXML private TableColumn<InstructionDTO, String> labelColumn1;
+    @FXML private TableColumn<InstructionDTO, String> commandColumn1;
+    @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn1;
 
     // ==================== DATA COLLECTIONS ====================
 
-    private ObservableList<InstructionDTO> instructionData = FXCollections.observableArrayList();
-    private ObservableList<InstructionDTO> historyChainData = FXCollections.observableArrayList();
+    private final ObservableList<InstructionDTO> instructionData = FXCollections.observableArrayList();
+    private final ObservableList<InstructionDTO> historyChainData = FXCollections.observableArrayList();
 
     // ==================== HIGHLIGHTING STATE ====================
 
@@ -197,10 +182,8 @@ public class InstructionsController {
         } else if (selectedHighlightOption.startsWith("Var")) {
             // Light blue background for variables
             return "-fx-background-color: #81d4fa; -fx-font-weight: bold;";
-        } else {
-            // Default yellow background
-            return "-fx-background-color: #ffeb3b; -fx-font-weight: bold;";
         }
+        return "";
     }
 
     /**
@@ -244,7 +227,7 @@ public class InstructionsController {
         InstructionDTO current = instruction;
 
         while (current != null) {
-            chain.add(0, current); // Add at beginning - oldest first
+            chain.add(0, current);
             current = current.getParent();
         }
 
@@ -281,7 +264,7 @@ public class InstructionsController {
      */
     public void updateInstructions(List<InstructionDTO> instructions) {
         instructionData.clear();
-        historyChainData.clear(); // Clear history chain as well
+        historyChainData.clear();
 
         if (instructions != null) {
             instructionData.addAll(instructions);
@@ -308,11 +291,11 @@ public class InstructionsController {
             int syntheticCount = 0;
 
             for (InstructionDTO instruction : instructionData) {
-                char type = instruction.getType(); // Get char directly
+                char type = instruction.getType();
 
-                if (type == 'B') {  // Compare char directly
+                if (type == 'B') {
                     basicCount++;
-                } else if (type == 'S') {  // Compare char directly
+                } else if (type == 'S') {
                     syntheticCount++;
                 }
             }
@@ -382,19 +365,20 @@ public class InstructionsController {
                 }
                 if (variableFound) {
                     if (Character.isDigit(chars[i])) {
-                        if(i<chars.length-1)
-                        if (Character.isDigit(chars[i + 1])) {
-                            String p = String.format("%c%c%c", varType, chars[i++], chars[i + 1]);
-                            variables.add(p);
-                            continue;
+                        if (i < chars.length - 1) {
+                            if (Character.isDigit(chars[i + 1])) {
+                                String p = String.format("%c%c%c", varType, chars[i], chars[i + 1]);
+                                variables.add(p);
+                                continue;
+                            }
+                            if (varType == 'y')
+                                variables.add("y");
+                            else {
+                                String s = String.format("%c%c", varType, chars[i]);
+                                variables.add(s);
+                            }
+                            variableFound = false;
                         }
-                        if (varType == 'y')
-                            variables.add("y");
-                        else {
-                            String s = String.format("%c%c", varType, chars[i]);
-                            variables.add(s);
-                        }
-                        variableFound = false;
                     }
                 }
             }
@@ -418,37 +402,7 @@ public class InstructionsController {
         }
     }
 
-    // ==================== GETTERS ====================
 
-    /**
-     * Get currently selected instruction
-     */
-    public InstructionDTO getSelectedInstruction() {
-        return instructionTable.getSelectionModel().getSelectedItem();
-    }
-
-    /**
-     * Get instruction chain for selected instruction
-     */
-    public List<InstructionDTO> getSelectedInstructionChain() {
-        return FXCollections.unmodifiableObservableList(historyChainData);
-    }
-
-    /**
-     * Get total number of instructions
-     */
-    public int getInstructionCount() {
-        return instructionData.size();
-    }
-
-    /**
-     * Get reference to instruction table
-     */
-    public TableView<InstructionDTO> getInstructionTable() {
-        return instructionTable;
-    }
-
-    // ==================== UTILITY METHODS ====================
 
     /**
      * Highlight specific instruction by number (for external use)
@@ -457,7 +411,6 @@ public class InstructionsController {
         clearInstructionHighlight();
         Platform.runLater(() -> {
             try {
-                // FIXED: בדיקה שהאינדקס תקין
                 if (instructionTable == null ||
                         instructionTable.getItems() == null ||
                         index < 0 ||
@@ -469,10 +422,8 @@ public class InstructionsController {
                     return;
                 }
 
-                // נקה הדגשה קיימת
                 clearInstructionHighlight();
 
-                // הדגש את השורה הנוכחית
                 InstructionDTO instruction = instructionTable.getItems().get(index);
                 if (instruction != null) {
                     instructionTable.getSelectionModel().select(index);
@@ -494,43 +445,4 @@ public class InstructionsController {
             System.err.println("Error clearing instruction highlight: " + e.getMessage());
         }
     }
-
-    /**
-     * Highlight specific instruction by number with animation
-     */
-    public void highlightInstructionWithAnimation(int instructionNumber) {
-        // First animate the table highlight
-        AnimationManager.animateTableHighlight(instructionTable, instructionNumber);
-
-        // Then select and scroll to the instruction
-        highlightInstruction(instructionNumber);
-    }
-
-    /**
-     * Public method to trigger instruction execution animation
-     * This should be called when program execution moves to next instruction
-     */
-    public void animateCurrentExecution(int currentInstructionNumber) {
-        if (!AnimationManager.areAnimationsEnabled()) {
-            return;
-        }
-
-        System.out.println("🎬 Animating current execution at instruction " + currentInstructionNumber);
-
-        // Highlight the current instruction
-        highlightInstruction(currentInstructionNumber);
-
-        // Add execution-specific animation
-        Platform.runLater(() -> {
-            AnimationManager.animateTableHighlight(instructionTable, currentInstructionNumber);
-        });
-    }
-
-    /**
-     * Get the instructions table for external animation access
-     */
-    public TableView<InstructionDTO> getTableForAnimation() {
-        return instructionTable;
-    }
-
 }

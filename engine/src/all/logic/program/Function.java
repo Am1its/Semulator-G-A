@@ -1,6 +1,5 @@
 package all.logic.program;
 
-import all.logic.execution.Execution;
 import all.logic.execution.ExecutionContext;
 import all.logic.instruction.Instruction;
 import all.logic.instruction.InstructionDTO;
@@ -15,23 +14,21 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import static all.logic.filemanagement.InstructionParser.parseVariable;
-
 public class Function implements Program {
     private final String name;
     private final List<Instruction> instructions= new ArrayList<>();
     private final LinkedHashSet<String> inputVariables = new LinkedHashSet<>();
     private final LinkedHashSet<String> labels = new LinkedHashSet<>();
     private final String userString;
-    private final ProgramImpl OwnerProgram;
+    private final ProgramImpl ownerProgram;
 
 
 
-    public Function(String name, String userString, ProgramImpl OwnerProgram) {
+    public Function(String name, String userString, ProgramImpl ownerProgram) {
 
         this.name = name;
         this.userString = userString;
-        this.OwnerProgram = OwnerProgram;
+        this.ownerProgram = ownerProgram;
     }
 
     @Override
@@ -103,7 +100,7 @@ public class Function implements Program {
     return userString;}
     @Override
     public List<Function> getFunctions(){
-        return OwnerProgram.getFunctions();
+        return ownerProgram.getFunctions();
     }
 
     public long run(Long... inputs) {
@@ -115,14 +112,14 @@ public class Function implements Program {
             context.updateVariable(xi, inputs[i]);
         }
 
-        List<Instruction> instructions = this.getInstructions();
-        if (instructions.isEmpty()) return 0L;
+        List<Instruction> instructionList = this.getInstructions();
+        if (instructionList.isEmpty()) return 0L;
 
         int currIndex = 0;
         int totalCycles = 0;
 
-        while (currIndex >= 0 && currIndex < instructions.size()) {
-            Instruction current = instructions.get(currIndex);
+        while (currIndex >= 0 && currIndex < instructionList.size()) {
+            Instruction current = instructionList.get(currIndex);
             Label next = current.execute(context);
             totalCycles += current.cycles();
 
@@ -133,8 +130,8 @@ public class Function implements Program {
             } else {
                 // קפיצה ללייבל
                 int idx = -1;
-                for (int k = 0; k < instructions.size(); k++) {
-                    Label lbl = instructions.get(k).getLabel();
+                for (int k = 0; k < instructionList.size(); k++) {
+                    Label lbl = instructionList.get(k).getLabel();
                     if (lbl != null && lbl.equals(next)) { idx = k; break; }
                 }
                 if (idx == -1) break;
@@ -148,7 +145,7 @@ public class Function implements Program {
 
 
     public ProgramImpl getOwnerProgram() {
-        return OwnerProgram;
+        return ownerProgram;
     }
 
 

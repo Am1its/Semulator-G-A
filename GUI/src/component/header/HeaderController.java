@@ -2,7 +2,6 @@ package component.header;
 
 import all.logic.Engine;
 import all.logic.program.Function;
-import all.logic.variable.Variable;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -16,7 +15,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import javafx.stage.Stage;
 import javafx.scene.Scene;
 import utils.AnimationManager;
 import utils.ThemeManager;
@@ -28,38 +26,20 @@ import utils.ThemeManager;
 public class HeaderController {
 
     // ==================== FXML COMPONENTS ====================
-    @FXML
-    private Button loadFile;
-
-    @FXML
-    private ComboBox<String> selector;
-
-    @FXML
-    private ComboBox<Integer> expand;
-
-    @FXML
-    private ComboBox<Integer> collapse;
-
-    @FXML
-    private ComboBox<String> highlight;
-
-    @FXML
-    private Label currDegree;
-
-    @FXML
-    private TextField currFile;
-
-    @FXML
-    private ComboBox<String> themeSelector;
-
-    @FXML
-    private CheckBox animationsToggle;
+    @FXML private Button loadFile;
+    @FXML private ComboBox<String> selector;
+    @FXML private ComboBox<Integer> expand;
+    @FXML private ComboBox<Integer> collapse;
+    @FXML private ComboBox<String> highlight;
+    @FXML private Label currDegree;
+    @FXML private TextField currFile;
+    @FXML private ComboBox<String> themeSelector;
+    @FXML private CheckBox animationsToggle;
 
     // Progress Dialog for file loading
     private Dialog<Void> progressDialog;
     private ProgressBar progressBar;
     private Label progressLabel;
-
     private ThemeManager themeManager;
 
     // ==================== CALLBACK HANDLERS ====================
@@ -122,7 +102,7 @@ public class HeaderController {
     }
 
     /**
-     * Setup initial control states and properties
+     * Set up initial control states and properties
      */
     private void setupControls() {
         // Add initial items for expand/collapse
@@ -153,7 +133,7 @@ public class HeaderController {
      * Setup event handlers for all controls
      */
     private void setupEventHandlers() {
-        // Load File button action with Task and ProgressBar
+        // Load File Button Action with Task and ProgressBar
         loadFile.setOnAction(event -> {
             AnimationManager.animateFileLoading(loadFile);
             handleLoadFileWithProgress();
@@ -212,7 +192,7 @@ public class HeaderController {
     }
 
     /**
-     * Handle Load File button click with Task and ProgressBar
+     * Handle Load File Button click with Task and ProgressBar
      */
     private void handleLoadFileWithProgress() {
         FileChooser fileChooser = new FileChooser();
@@ -235,7 +215,7 @@ public class HeaderController {
     }
 
     /**
-     * Load file using JavaFX Task with progress indication
+     * Load File using JavaFX Task with Progress Indication
      */
     private void loadFileWithTask(String filePath) {
         // Create the task for file loading
@@ -292,17 +272,15 @@ public class HeaderController {
                 Thread.sleep(200);
 
 
-                // Actually load the file - זה המקום שבו תיתפס השגיאה
-                Engine tempEngine = new Engine(); // יצירת Engine זמני לבדיקה
+                // Actually load the file
+                Engine tempEngine = new Engine();
                 try {
-                    tempEngine.programLoad(filePath); // זה עכשיו יכשל עם הודעה ברורה
+                    tempEngine.programLoad(filePath);
 
-                    // אם הגענו לכאן - הקובץ תקין, אפשר לטעון באמת
                     if (onLoadFileAction != null) {
                         Platform.runLater(() -> onLoadFileAction.accept(filePath));
                     }
                 } catch (Exception e) {
-                    // השגיאה מ-Engine תכלול הודעה מפורטת
                     throw e;
                 }
 
@@ -321,11 +299,10 @@ public class HeaderController {
         loadTask.setOnSucceeded(e -> {
             Platform.runLater(() -> {
                 progressDialog.hide();
-                System.out.println("File loaded successfully: " + filePath);
             });
         });
 
-        // Handle task failure - עכשיו יכלול את השגיאות החדשות
+        // Handle task failure
         loadTask.setOnFailed(e -> {
             Platform.runLater(() -> {
                 progressDialog.hide();
@@ -340,12 +317,11 @@ public class HeaderController {
         loadTask.setOnCancelled(e -> {
             Platform.runLater(() -> {
                 progressDialog.hide();
-                System.out.println("File loading cancelled by user");
                 showAlert("Cancelled", "File loading was cancelled");
             });
         });
 
-        // Set up cancel button
+        // Set up Cancel Button
         progressDialog.setOnCloseRequest(e -> {
             loadTask.cancel();
         });
@@ -355,7 +331,7 @@ public class HeaderController {
         progressLabel.setText("Starting file load...");
         progressDialog.show();
 
-        // Start the task in background thread
+        // Start the task in Background thread
         Thread loadThread = new Thread(loadTask);
         loadThread.setDaemon(true);
         loadThread.start();
@@ -383,7 +359,6 @@ public class HeaderController {
             animationsToggle.setOnAction(event -> {
                 boolean enabled = animationsToggle.isSelected();
                 AnimationManager.setAnimationsEnabled(enabled);
-                System.out.println("Animations " + (enabled ? "enabled" : "disabled"));
             });
         }
     }
@@ -402,7 +377,7 @@ public class HeaderController {
         currFile.setText(filePath);
         currFile.setTooltip(new Tooltip("Program: " + programName + "\nFile: " + filePath));
 
-        // Update expand combo box with max degree range
+        // Update Expand combo box with max degree range
         expand.getItems().clear();
         for (int i = 0; i <= maxDegree; i++) {
             expand.getItems().add(i);
@@ -414,7 +389,7 @@ public class HeaderController {
     }
 
     /**
-     * Set current degree display without affecting other UI elements
+     * Set Current Degree Display without affecting other UI elements
      */
     public void setCurrentDegree(int degree) {
         this.currentDegree = degree;
@@ -429,21 +404,18 @@ public class HeaderController {
     }
 
     /**
-     * FIXED: Update highlight ComboBox with labels and variables, with proper default
+     * FIXED: Update Highlight ComboBox with labels and variables, with proper default
      */
     public void setHighlight(List<String> usedLabels, Set<String> usedVariables) {
-        // שמירת הבחירה הנוכחית (אם תרצה להשתמש בה אח"כ)
         currentSelectedHighlight = highlight.getValue();
 
-        // להכין רשימות עבודה בטוחות
         List<String> labels = new ArrayList<>();
         if (usedLabels != null) labels.addAll(usedLabels);
-        labels.sort(Comparator.comparingInt(this::parseLabelNum)); // L1,L2,...
+        labels.sort(Comparator.comparingInt(this::parseLabelNum));
 
         List<String> vars = new ArrayList<>();
         if (usedVariables != null) vars.addAll(usedVariables);
 
-        // חלוקה לקבוצות: y, x*, z*
         List<String> yVars = new ArrayList<>();
         List<String> xVars = new ArrayList<>();
         List<String> zVars = new ArrayList<>();
@@ -451,7 +423,6 @@ public class HeaderController {
             if (v == null || v.isBlank()) continue;
             char c = Character.toLowerCase(v.charAt(0));
             if (c == 'y') {
-                // y יחיד
                 yVars.add("y");
             } else if (c == 'x') {
                 xVars.add(v);
@@ -460,36 +431,28 @@ public class HeaderController {
             }
         }
 
-        // מיון מספרי בתוך כל קבוצה
         Comparator<String> byIndex = Comparator.comparingInt(this::parseVarIndex);
         xVars.sort(byIndex);
         zVars.sort(byIndex);
-        // y לא צריך מיון
 
-        // בנייה מחדש של הרשימה בקומבו
         highlight.getItems().clear();
         highlight.getItems().add(DEFAULT_HIGHLIGHT);
 
-        // קודם Labels
         for (String label : labels) {
             if (label != null && !label.trim().isEmpty()) {
                 highlight.getItems().add("Label: " + label);
             }
         }
-        // אחר כך y
         for (String y : yVars) {
             highlight.getItems().add("Var: " + y);
         }
-        // אחר כך x*
         for (String x : xVars) {
             highlight.getItems().add("Var: " + x);
         }
-        // ולבסוף z*
         for (String z : zVars) {
             highlight.getItems().add("Var: " + z);
         }
 
-        // ברירת מחדל – ללא הדגשה
         highlight.setValue(DEFAULT_HIGHLIGHT);
 
         System.out.println("Updated highlight ComboBox: " +
@@ -497,9 +460,7 @@ public class HeaderController {
                 (usedVariables == null ? 0 : usedVariables.size()) + " variables");
     }
 
-// ===== עזרות =====
 
-    // מחלץ את המספר מתוך "L12" → 12; אם אין/שגוי מחזיר MAX_VALUE כדי שיילך לסוף
     private int parseLabelNum(String l) {
         if (l == null) return Integer.MAX_VALUE;
         String s = l.trim();
@@ -512,7 +473,6 @@ public class HeaderController {
         return Integer.MAX_VALUE;
     }
 
-    // מחלץ את האינדקס מתוך משתנה "x10"/"z3"; y → 0 כדי ש־y יבוא ראשון בקבוצתו (אבל אנחנו ממקמים אותו ידנית ממילא)
     private int parseVarIndex(String v) {
         if (v == null) return Integer.MAX_VALUE;
         String s = v.trim();
@@ -539,13 +499,12 @@ public class HeaderController {
                 selector.getItems().add(f.getName());
             }
         }
-
-        // Set to default (show all program) initially
+        // Set to default (show All Program) initially
         selector.setValue(DEFAULT_SELECTOR);
     }
 
     /**
-     * Set program loaded state (for clearing/resetting)
+     * Set Program loaded state (for clearing/resetting)
      */
     public void setProgramLoadedState(boolean loaded) {
         this.programLoaded = loaded;
@@ -561,10 +520,10 @@ public class HeaderController {
     }
 
     /**
-     * Update UI state based on program loaded status
+     * Update UI state based on Program Loaded status
      */
     private void updateUIState() {
-        // Enable/disable controls based on program loaded state
+        // Enable/disable controls based on Program Loaded state
         expand.setDisable(!programLoaded);
         collapse.setDisable(!programLoaded);
         selector.setDisable(!programLoaded);
@@ -599,7 +558,7 @@ public class HeaderController {
     // ==================== UTILITY METHODS ====================
 
     /**
-     * Show simple alert dialog
+     * Show Simple Alert Dialog
      */
     private void showAlert(String title, String message) {
         Platform.runLater(() -> {
@@ -611,22 +570,9 @@ public class HeaderController {
         });
     }
 
-    // ==================== GETTERS ====================
-
-    public Button getLoadFileButton() {
-        return loadFile;
-    }
-
-    public boolean isProgramLoaded() {
-        return programLoaded;
-    }
 
     public int getCurrentDegree() {
         return currentDegree;
-    }
-
-    public int getMaxDegree() {
-        return maxDegree;
     }
 
     public void clearSelector() {
@@ -637,24 +583,8 @@ public class HeaderController {
         expand.setValue(null);
     }
 
-    // ==================== THEME MANAGEMENT ====================
-
     public void setScene(Scene scene) {
         themeManager.setScene(scene);
-    }
-
-    public void applyTheme(String themeName) {
-        themeManager.applyTheme(themeName);
-        themeSelector.setValue(themeName);
-    }
-
-    public void setAnimationsEnabled(boolean enabled) {
-        AnimationManager.setAnimationsEnabled(enabled);
-        animationsToggle.setSelected(enabled);
-    }
-
-    public void animateButtonPress(Button button) {
-        AnimationManager.animateButtonPress(button);
     }
 
     public void clearHighlight() {

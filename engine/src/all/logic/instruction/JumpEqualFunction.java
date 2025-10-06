@@ -39,11 +39,10 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
 
     @Override
     public Label execute(Execution context) {
-        // ביצוע הפונקציה והשוואה
         Function function = findFunction(functionName);
         if (function != null) {
             Quote tempQuote = new Quote(getVariable(), functionName, functionArguments, this, 0, program);
-            long functionResult = tempQuote.RunHandler(context, tempQuote.toList());
+            long functionResult = tempQuote.runHandler(context, tempQuote.toList());
             long variableValue = context.getVariableValue(getVariable());
 
             if (variableValue == functionResult) {
@@ -59,16 +58,13 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         List<Instruction> instructions = new ArrayList<>();
         usedWorkVars.add(getVariable());
 
-        // יצירת משתנה עבודה z1 לשמירת תוצאת הפונקציה
         Variable z1 = variableFactory.nextFreeWorkVariable(usedWorkVars);
         usedWorkVars.add(z1);
 
-        // וידוא שתווית הקפיצה נמצאת בשימוש
         if (jumpLabel != FixedLabel.EMPTY && jumpLabel != FixedLabel.EXIT) {
             usedLabels.add(jumpLabel);
         }
 
-        // שלב 1: ביצוע ציטוט הפונקציה ושמירת התוצאה ב-z1
         if (getLabel() != FixedLabel.EMPTY) {
             usedLabels.add(getLabel());
             instructions.add(new Quote(z1, getLabel(), functionName, functionArguments, this, INITIALIZE, program));
@@ -76,10 +72,8 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
             instructions.add(new Quote(z1, functionName, functionArguments, this, INITIALIZE, program));
         }
 
-        // שלב 2: השוואה בין V ל-z1 וקפיצה אם שווים
         instructions.add(new JumpEqualVariable(getVariable(), jumpLabel, z1, this, INITIALIZE));
 
-        // הגדרת הורה לכל ההוראות
         for (Instruction instruction : instructions) {
             instruction.setParent(this);
         }
@@ -98,7 +92,7 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
 
     @Override
     public int getDegree() {
-        return 4; // מדרגה גבוהה יותר כי זה כולל ציטוט
+        return 4;
     }
 
     @Override

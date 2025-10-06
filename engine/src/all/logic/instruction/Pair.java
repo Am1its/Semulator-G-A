@@ -1,9 +1,9 @@
 package all.logic.instruction;
 
-public class pair {
+public class Pair {
     private  final String name;
     private final  boolean isFunction;
-    public pair(String name,boolean value) {
+    public Pair(String name, boolean value) {
         this.name = name;
         isFunction = value;
     }

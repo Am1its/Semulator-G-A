@@ -64,7 +64,5 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
         return FixedLabel.EMPTY;
     }
     @Override
-    public void setJumpLabel(Label label) {
-        return;
-    }
+    public void setJumpLabel(Label label) {}
 }

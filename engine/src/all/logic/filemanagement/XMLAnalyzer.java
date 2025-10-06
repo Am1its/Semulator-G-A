@@ -22,8 +22,6 @@ public class XMLAnalyzer {
             Document doc = builder.parse(file);
 
 
-
-
             Element root = doc.getDocumentElement();
 
 

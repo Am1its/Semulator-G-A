@@ -41,7 +41,7 @@ public class HistoryController {
     }
 
     /**
-     * Setup the history table
+     * Set up The History Table
      */
     private void setupHistoryTable() {
         if (historyTable != null) {
@@ -64,7 +64,7 @@ public class HistoryController {
             historyTable.setItems(historyData);
             historyTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-            // Add selection listener
+            // Add Selection Listener
             historyTable.getSelectionModel().selectedItemProperty().addListener(
                     (obs, oldSelection, newSelection) -> {
                         updateUIState();
@@ -91,7 +91,7 @@ public class HistoryController {
         resultColumn.setPrefWidth(60);
         cyclesColumn.setPrefWidth(60);
 
-        // Add columns to table
+        // Add columns to Table
         if (historyTable != null) {
             historyTable.getColumns().addAll(
                     runNumberColumn, degreeColumn, inputsColumn, resultColumn, cyclesColumn
@@ -206,13 +206,6 @@ public class HistoryController {
     }
 
     /**
-     * Get selected history item
-     */
-    public HistoryDTO getSelectedItem() {
-        return getSelectedHistoryItem();
-    }
-
-    /**
      * Clear history
      */
     public void clearHistory() {
@@ -223,8 +216,6 @@ public class HistoryController {
         updateUIState();
     }
 
-    // ==================== UTILITY METHODS ====================
-
     /**
      * Show simple alert dialog
      */
@@ -234,15 +225,5 @@ public class HistoryController {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
-    }
-
-    // ==================== GETTERS ====================
-
-    public TableView<HistoryDTO> getHistoryTable() {
-        return historyTable;
-    }
-
-    public int getHistoryCount() {
-        return historyData.size();
     }
 }

@@ -32,15 +32,13 @@ import java.util.*;
 public class AppController implements Initializable {
 
     // FXML Controller References
-    @FXML
-    private HeaderController headerPaneController;
-    @FXML
-    private InstructionsController instructionsPaneController;
-    @FXML
-    private DebuggerExecutionController debugPaneController;
-    @FXML
-    private HistoryController historyPaneController;
+    @FXML private HeaderController headerPaneController;
+    @FXML private InstructionsController instructionsPaneController;
+    @FXML private DebuggerExecutionController debugPaneController;
+    @FXML private HistoryController historyPaneController;
+
     private final Map<Integer, List<DebuggerExecutionController.VariableRow>> historyVariable = new HashMap<>();
+
     // Logic Engine
     private Engine engine;
     private List<Instruction> instructions= new ArrayList<>();
@@ -69,7 +67,6 @@ public class AppController implements Initializable {
         // Disable animations
         AnimationManager.setAnimationsEnabled(false);
 
-        System.out.println("AppController initialized successfully!");
     }
 
     /**
@@ -85,7 +82,6 @@ public class AppController implements Initializable {
             headerPaneController.setOnHighlight(this::handleHighlighting);
             headerPaneController.setOnSelector(this::handleSelector);
 
-
         }
 
         // Debug/Execution Controller Events
@@ -97,8 +93,6 @@ public class AppController implements Initializable {
             debugPaneController.setStepOver(this::stepOver);
             debugPaneController.setOnResume(this::resumeExecution);
 
-            //debugPaneController.setOnDebug(this::debugProgram);
-            //debugPaneController.setupInputs(this::setUpInputs);
         }
 
         // History Controller Events
@@ -125,12 +119,10 @@ public class AppController implements Initializable {
                 setNewRun();
                 engine = new Engine();
                 historyPaneController.clearHistory();
-            // 🆕 נקה את ה-UI לפני טעינת קובץ חדש
             if (headerPaneController != null) {
                 headerPaneController.clearSelector();
                 headerPaneController.clearHighlight();
             }
-            //System.out.println("Loading file: " + filePath);
 
             // Use Engine to load the program
             engine.programLoad(filePath);
@@ -156,42 +148,23 @@ public class AppController implements Initializable {
                 // Update UI state
                 updateProgramLoadedState(true);
 
-              /*  showInfo("File Loaded",
-                        "Program '" + program.getProgramName() + "' loaded successfully!\n" +
-                                "Instructions: " + program.getInstructionsDTO().size() + "\n" +
-                                "Max Degree: " + engine.getMaxDegree());*/
-
-            } else {
-                showError("Load Failed", "Failed to load program from file: " + filePath);
             }
+            else { showError("Load Failed", "Failed to load program from file: " + filePath);}
 
         } catch (Exception e) {
-            System.err.println("Error loading file: " + e.getMessage());
             e.printStackTrace();
             showError("Load Error", "Failed to load program: " + e.getMessage());
         }
 
-        // 🆕 עדכן ComboBoxes רק אחרי טעינה מוצלחת
         if (engine.hasProgramLoaded()) {
             headerPaneController.setHighlight(engine.getUsedLabels(), instructionsPaneController.getVariables());
             headerPaneController.setSelector(engine.getProgramImpl().getName(),
                     engine.getProgramImpl().getFunctions());
             setupInputs();
         }
-        //runProgram(debugPaneController.collectInputs(),0);
 
     }
 
-    /**
-     * Open file chooser and load selected XML file
-     */
-    public void chooseAndLoadFile() {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select S-Program XML File");
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("XML Files", "*.xml")
-        );
-    }
 
     // ==================== PROGRAM OPERATIONS ====================
 
@@ -209,7 +182,6 @@ public class AppController implements Initializable {
 
 
         try {
-            System.out.println("Expanding program to degree: " + degree);
 
            if(degree< headerPaneController.getCurrentDegree())
                headerPaneController.clearExpand();
@@ -224,17 +196,11 @@ public class AppController implements Initializable {
             if (headerPaneController != null) {
                 headerPaneController.setCurrentDegree(degree);
             }
-
-          /*  showInfo("Program Expanded",
-                    "Program expanded to degree " + degree + "\n" +
-                            "Total instructions: " + expanded.getInstructionsDTO().size());*/
-
             headerPaneController.setHighlight(instructionsPaneController.getLabels(), instructionsPaneController.getVariables());
 
             setNewRun();
 
         } catch (Exception e) {
-            System.err.println("Error expanding program: " + e.getMessage());
             e.printStackTrace();
             showError("Expand Error", "Failed to expand program: " + e.getMessage());
         }
@@ -259,16 +225,14 @@ public class AppController implements Initializable {
 
     private void handleSelector(String option) {
         if (option == null) {
-            // User selected "Program Selector" - show full program but KEEP current degree
+            // User selected "Program Selector"
             if (instructionsPaneController != null) {
                 int currentDegree = headerPaneController.getCurrentDegree();
 
-                // חזור לתצוגה המלאה עם הרחבה הנוכחית
                 ProgramDTO program = engine.getExpandedProgram(currentDegree);
                 if (program != null) {
                     instructionsPaneController.updateInstructions(program.getInstructionsDTO());
 
-                    // עדכן את הInputs לתוכנית המלאה
                     List<String> mainInputs = new ArrayList<>(engine.getProgram().getInputVariables());
                     debugPaneController.setupInputs(mainInputs);
                 }
@@ -276,7 +240,6 @@ public class AppController implements Initializable {
             return;
         }
 
-        // טיפול בבחירת פונקציה ספציפית - שומר על הרחבה הנוכחית
         engine.getFunctions().forEach(f -> {
             if (f.getName().equals(option)) {
                 instructionsPaneController.updateInstructions(f.getInstructionsDTO());
@@ -331,7 +294,6 @@ public class AppController implements Initializable {
             }
 
             // Show results
-
             if (!history.isEmpty()) {
                 HistoryDTO lastRun = history.get(history.size() - 1);
                 lastRun.addCycle(engine.getProgramImpl().getAddedCycles());
@@ -342,15 +304,10 @@ public class AppController implements Initializable {
                 }
                 historyVariable.put(lastRun.getRunNum(), snapshot);
 
-             /*   showInfo("Execution Complete",
-                        "Program executed successfully!\n" +
-                                "Result: y = " + lastRun.getResultY() + "\n" +
-                                "Total cycles: " + lastRun.getTotalCycles());*/
                 debugPaneController.updateResults(lastRun.getResultY(), lastRun.getTotalCycles());
             }
 
         } catch (Exception e) {
-            System.err.println("Error running program: " + e.getMessage());
             e.printStackTrace();
             showError("Execution Error", "Failed to run program: " + e.getMessage());
         }
@@ -362,7 +319,6 @@ public class AppController implements Initializable {
     private void setInputs(List<Long> input) {
         int index = 0;
         for (long inp : input) {
-            // if (index >= program.getInputVariables().size()) break;
             String varName = engine.getProgram().getInputVariables().get(index++);
             int varId = 0;
             try {
@@ -374,10 +330,8 @@ public class AppController implements Initializable {
             context.updateVariable(inputVar, inp);
 
         }
-       //debugPaneController.updateVariables(context.variableState());
     }
    private boolean step() {
-       //debugPaneController.updateVariables(variableValues);
         Instruction currentInstruction = instructions.get(currIndex);
         all.logic.label.Label nextLabel;
         nextLabel = currentInstruction.execute(context);
@@ -385,7 +339,6 @@ public class AppController implements Initializable {
         if (nextLabel == FixedLabel.EMPTY) {
             currIndex += 1;
                 if (currIndex >= instructions.size()) {
-                    //instructionsPaneController.highlightInstruction(currIndex);
                     return true;
                 }
                 currentInstruction = instructions.get(currIndex);
@@ -397,7 +350,6 @@ public class AppController implements Initializable {
                         .orElse(null);
                 currIndex = instructions.indexOf(currentInstruction);
                 if (currentInstruction == null) {
-                    //instructionsPaneController.highlightInstruction(currIndex);
                   return true;
                 }
             }
@@ -407,8 +359,7 @@ public class AppController implements Initializable {
           debugPaneController.updateResults(-1,totalCycles);
           if(nextLabel == FixedLabel.EXIT|| currIndex>=instructions.size())
               return true;
-            return false;
-          //headerPaneController.setHighlight();
+          return false;
 
     }
 
@@ -421,13 +372,9 @@ public class AppController implements Initializable {
             showError("No Program", "Please load a program first");
             return;
         }
-        //setupInputs();
         setInputs(debugPaneController.collectInputs());
         instructions = engine.getProgramImpl().getInstructions();
         instructionsPaneController.updateInstructionStatistics();
-        //debugPaneController.createTableColumns();
-        //instructionDTOs=engine.getProgram().getInstructionsDTO();
-        //showInfo("Debug Mode", "Debug mode not yet implemented");
     }
 
     /**
@@ -463,22 +410,15 @@ public class AppController implements Initializable {
         debugPaneController.handleNewRun();
         headerPaneController.setCurrentDegree(historyItem.getDegree());
 
-      //  if (historyItem == null) return;
             // Convert history inputs back to Long list
         List<String> inputs = new ArrayList<>();
             for (String input : historyItem.getInputs()) {
                 // Parse "x1 = 5" format
                 String[] parts = input.split(" = ");
-                //if (parts.length == 2) {
                 inputs.add(parts[1]);
-                //showInfo("Dscs","asc"+parts[1]);
-                //}
             }
 
-           // System.exit(0);
-            //debugPaneController.Inputs(inputs);
             debugPaneController.fillInputs(inputs);
-            //runProgram(inputs, historyItem.getDegree());
 
     }
 
@@ -495,9 +435,7 @@ public class AppController implements Initializable {
         for(DebuggerExecutionController.VariableRow var: historyVariable.get(historyItem.getRunNum())) {
             details.append(var.getName()).append(" = ").append(var.getValue()).append("\n");
         }
-       /* for (String input : historyItem.getInputs()) {
-            details.append("  ").append(input).append("\n");
-        }*/
+
         details.append("Result: y = ").append(historyItem.getResultY()).append("\n");
         details.append("Cycles: ").append(historyItem.getTotalCycles());
 
@@ -551,22 +489,4 @@ public class AppController implements Initializable {
         System.err.println("ERROR - " + title + ": " + message);
     */}
 
-    private void animateButtonPress(Button button) {
-        AnimationManager.animateButtonPress(button);
-    }
-
-
-    // ==================== GETTERS ====================
-
-    public Engine getEngine() {
-        return engine;
-    }
-
-    public boolean isProgramLoaded() {
-        return isProgramLoaded;
-    }
-
-    public String getCurrentFilePath() {
-        return currentFilePath;
-    }
 }
