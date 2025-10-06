@@ -738,285 +738,315 @@ select.form-control {
 }
 
 /* END PERPLEXITY DESIGN SYSTEM */
-css
-       /* Main Application Styles */
-   .root {
-       background-color: var(--color-background);
-       font-family: var(--font-family-base);
-       font-size: var(--font-size-base);
+       /* Main Responsive CSS */
+
+       /* ScrollPane - responsive scrollable container */
+   .scroll-pane {
+       background-color: transparent;
+       width: 100%;
+       height: 100%;
+       min-width: 0;
+       min-height: 0;
+       max-width: 100%;
+       max-height: 100%;
+       overflow: auto;
    }
 
-/* Main SplitPane */
-.main-split {
-    background-color: transparent;
+/* Root responsive */
+.root {
+    background-color: var(--color-background);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    color: var(--color-text);
 }
 
-.main-split .split-pane-divider {
-    padding: 0 var(--space-2) 0 var(--space-2);
+/* BorderPane responsive - layout container */
+.border-pane {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* SplitPane responsive - resizable split layout */
+.split-pane {
+    background-color: var(--color-background);
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    position: relative;
+}
+
+.split-pane .split-pane-divider {
     background-color: var(--color-border);
-    background-clip: padding-box;
-}
-
-.main-split .split-pane-divider:hover {
-    background-color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    padding: 0 var(--space-1);
+    min-width: var(--space-1);
+    max-width: var(--space-10);
+    width: var(--space-2);
     cursor: col-resize;
-}
-
-/* Right Panel SplitPane */
-.right-split {
-    background-color: transparent;
-}
-
-.right-split .split-pane-divider {
-    padding: var(--space-2) 0 var(--space-2) 0;
-    background-color: var(--color-border);
-    background-clip: padding-box;
-}
-
-.right-split .split-pane-divider:hover {
-    background-color: var(--color-primary);
-    cursor: row-resize;
-}
-
-/* ScrollPanes */
-.instructions-scroll, .debug-scroll, .history-scroll {
-    background: transparent;
-    background-color: transparent;
-    border-color: transparent;
-}
-
-.instructions-scroll .viewport,
-.debug-scroll .viewport,
-.history-scroll .viewport {
-    background-color: transparent;
-}
-
-/* ScrollBars */
-.scroll-bar {
-    background-color: var(--color-secondary);
-    border-color: transparent;
-    border-radius: var(--radius-sm);
-}
-
-.scroll-bar .thumb {
-    background-color: var(--color-text-secondary);
-    border-radius: var(--radius-sm);
     transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.scroll-bar .thumb:hover {
-    background-color: var(--color-slate-500);
+.split-pane.vertical .split-pane-divider {
+    padding: var(--space-1) 0;
+    min-height: var(--space-1);
+    max-height: var(--space-10);
+    height: var(--space-2);
+    cursor: row-resize;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
+/* Split pane hover effects */
+.split-pane .split-pane-divider:hover {
+    background-color: var(--color-primary);
+}
 
-/* Hover and Focus Effects */
+.split-pane.vertical .split-pane-divider:hover {
+    background-color: var(--color-primary);
+}
+
+/* Responsive flex containers */
+.vbox {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.hbox {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: row;
+}
+
+/* Table responsive */
+.table-view {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+}
+
+.table-view th,
+.table-view td {
+    padding: var(--space-8) var(--space-12);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table-view th {
+    background-color: var(--color-secondary);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+/* Button responsive */
+.button {
+    min-width: var(--space-32);
+    min-height: var(--space-20);
+    max-width: 100%;
+    max-height: 100%;
+    padding: var(--space-8) var(--space-16);
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    border: none;
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .button:hover {
-    transform: scale(1.02);
-    transition: transform var(--duration-fast) var(--ease-standard);
+    background: var(--color-primary-hover);
 }
 
-.combo-box:hover {
-    border-color: var(--color-primary);
-    border-width: 1.5px;
+.button:active {
+    background: var(--color-primary-active);
+}
+
+.button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Combo box / Select responsive */
+.combo-box {
+    min-width: var(--space-32);
+    min-height: var(--space-20);
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    padding: var(--space-8) var(--space-32) var(--space-8) var(--space-12);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: var(--select-caret-light);
+    background-repeat: no-repeat;
+    background-position: right var(--space-12) center;
+    background-size: 16px;
+    cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.combo-box:focus {
-    outline: var(--focus-outline);
-    outline-offset: 2px;
+@media (prefers-color-scheme: dark) {
+    .combo-box {
+        background-image: var(--select-caret-dark);
+    }
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
+[data-color-scheme="dark"] .combo-box {
+    background-image: var(--select-caret-dark);
+}
+
+[data-color-scheme="light"] .combo-box {
+    background-image: var(--select-caret-light);
+}
+
+.combo-box:focus {
+    border-color: var(--color-primary);
+    outline: var(--focus-outline);
+}
+
+/* Text field responsive */
+.text-field {
+    min-width: var(--space-32);
+    min-height: var(--space-20);
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    padding: var(--space-8) var(--space-12);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    font-family: var(--font-family-base);
+    transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.text-field:focus {
+    border-color: var(--color-primary);
+    outline: var(--focus-outline);
+}
+
+.text-field::placeholder {
+    color: var(--color-text-secondary);
+}
+
+/* Label responsive */
+.label {
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    font-weight: var(--font-weight-normal);
+    display: block;
+    margin-bottom: var(--space-4);
+}
+
+/* Mobile responsive breakpoint at 480px */
+@media (max-width: 480px) {
+    .split-pane {
+        flex-direction: column;
+    }
+
+    .split-pane .split-pane-divider {
+        width: 100%;
+        height: var(--space-2);
+        min-width: 0;
+        max-width: 100%;
+        cursor: row-resize;
+        padding: var(--space-1) 0;
+    }
+
+    .split-pane.vertical .split-pane-divider {
+        width: 100%;
+        height: var(--space-2);
+        min-height: var(--space-1);
+        max-height: var(--space-10);
+    }
+
+    .hbox {
+        flex-direction: column;
+        gap: var(--space-8);
+    }
+
+    .button {
+        width: 100%;
+        min-width: 100%;
+        padding: var(--space-12) var(--space-16);
+    }
+
+    .combo-box,
+    .text-field {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .table-view {
+        font-size: var(--font-size-sm);
+        overflow-x: auto;
+        display: block;
+        white-space: nowrap;
+    }
+
+    .table-view th,
+    .table-view td {
+        padding: var(--space-6) var(--space-8);
+    }
+
     .root {
+        padding: var(--space-8);
+    }
+
+    .label {
         font-size: var(--font-size-sm);
     }
 }
 
-@media (max-width: 768px) {
-    .root {
-        font-size: var(--font-size-xs);
-    }
+/* Additional responsive utilities */
+.responsive-container {
+    width: 100%;
+    max-width: var(--container-xl);
+    margin: 0 auto;
+    padding: 0 var(--space-16);
 }
 
-/* Mobile Portrait Responsive Breakpoint */
 @media (max-width: 480px) {
-    .root {
-        font-size: var(--font-size-xs);
-        padding: var(--space-8);
+    .responsive-container {
+        padding: 0 var(--space-8);
     }
-
-    .main-split .split-pane-divider {
-        padding: 0 var(--space-4) 0 var(--space-4);
-    }
-
-    .right-split .split-pane-divider {
-        padding: var(--space-4) 0 var(--space-4) 0;
-    }
-
-    .button:hover {
-        transform: none;
-    }
-
-    .combo-box:hover {
-        border-width: 1px;
-    }
-
-    .scroll-bar {
-        width: var(--space-12);
-        height: var(--space-12);
-    }
-
-    /* הוספה לקובץ ה-CSS הקיים שלך */
-
-    /* Responsive SplitPanes - גמישות מלאה */
-    .main-split {
-        background-color: transparent;
-        /* הסרת מגבלות גודל */
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    .right-split {
-        background-color: transparent;
-        /* הסרת מגבלות גודל */
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    /* SplitPane Dividers - גמישות מקסימלית */
-    .split-pane .split-pane-divider {
-        -fx-padding: 0 1px 0 1px;
-        -fx-background-color: var(--color-border);
-        -fx-background-clip: padding-box;
-        -fx-min-width: 1px;
-        -fx-max-width: 10px;
-        -fx-pref-width: 2px;
-    }
-
-    .split-pane:vertical .split-pane-divider {
-        -fx-padding: 1px 0 1px 0;
-        -fx-min-height: 1px;
-        -fx-max-height: 10px;
-        -fx-pref-height: 2px;
-    }
-
-    /* גמישות מלאה לכל הקומפוננטים */
-    .root {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    /* BorderPane responsive */
-    .border-pane {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    /* ScrollPanes responsive */
-    .scroll-pane {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-        -fx-fit-to-width: true;
-        -fx-fit-to-height: true;
-    }
-
-    /* TableView responsive */
-    .table-view {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    /* VBox/HBox responsive */
-    .vbox, .hbox {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-    }
-
-    /* Buttons responsive */
-    .button {
-        -fx-min-width: 30px;  /* מינימום קטן מאוד */
-        -fx-min-height: 20px; /* מינימום קטן מאוד */
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-        -fx-pref-width: Region.USE_COMPUTED_SIZE;
-        -fx-pref-height: Region.USE_COMPUTED_SIZE;
-    }
-
-    /* ComboBox responsive */
-    .combo-box {
-        -fx-min-width: 50px;
-        -fx-min-height: 20px;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-        -fx-pref-width: Region.USE_COMPUTED_SIZE;
-    }
-
-    /* TextField responsive */
-    .text-field {
-        -fx-min-width: 30px;
-        -fx-min-height: 20px;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-        -fx-pref-width: Region.USE_COMPUTED_SIZE;
-    }
-
-    /* Label responsive */
-    .label {
-        -fx-min-width: 0;
-        -fx-min-height: 0;
-        -fx-max-width: Infinity;
-        -fx-max-height: Infinity;
-        -fx-pref-width: Region.USE_COMPUTED_SIZE;
-        -fx-pref-height: Region.USE_COMPUTED_SIZE;
-    }
-
-    /* Ultra-responsive breakpoints */
-    @media (max-width: 300px) {
-        .root {
-            -fx-font-size: 8px;
-        }
-
-        .button {
-            -fx-min-width: 20px;
-            -fx-min-height: 15px;
-            -fx-padding: 2px;
-        }
-
-        .combo-box {
-            -fx-min-width: 30px;
-        }
-
-        .text-field {
-            -fx-min-width: 20px;
-        }
-    }
-
-    @media (min-width: 2000px) {
-        .root {
-            -fx-font-size: 16px;
-        }
-    }
-
-    /* העולם אחרי 4K */
-    @media (min-width: 3840px) {
-        .root {
-            -fx-font-size: 20px;
-        }
-    }
-
 }

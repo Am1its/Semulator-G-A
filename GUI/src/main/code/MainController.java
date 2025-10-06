@@ -15,7 +15,6 @@ public class MainController extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("main.fxml"));
         ScrollPane root = loader.load();
 
-        // Create Scene with larger initial size
         Scene scene = new Scene(root, 905, 655);
 
         // Initialize ThemeManager and apply Default Theme

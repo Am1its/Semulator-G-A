@@ -4,14 +4,15 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.layout.BorderPane?>
 
-<!-- עוטפים את כל הממשק הראשי ב-ScrollPane כדי לאפשר גלילה כאשר החלון קטן מדי -->
-<ScrollPane fitToWidth="false" fitToHeight="false"
+<!-- ScrollPane מוגדר להתרחב עם החלון -->
+<ScrollPane fitToWidth="true" fitToHeight="true"
             hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="main.code.AppController">
 
     <content>
-        <BorderPane minWidth="800.0" minHeight="600.0" prefWidth="900.0" prefHeight="650.0">
+        <!-- BorderPane בלי הגבלות גודל קבועות -->
+        <BorderPane minWidth="800.0" minHeight="600.0">
 
             <top>
                 <!-- Header Section - Always at top -->
