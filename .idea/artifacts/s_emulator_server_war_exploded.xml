@@ -11,8 +11,10 @@
           <element id="library" level="project" name="commons.io" />
           <element id="library" level="project" name="commons.fileupload" />
         </element>
+        <element id="file-copy" path="$PROJECT_DIR$/s-emulator-server/src/main/webapp/WEB-INF/web.xml" />
       </element>
       <element id="javaee-facet-resources" facet="s-emulator-server/web/Web" />
+      <element id="file-copy" path="$PROJECT_DIR$/s-emulator-server/src/main/webapp/index.html" />
     </root>
   </artifact>
 </component>
