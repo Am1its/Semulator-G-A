@@ -15,7 +15,7 @@ public class MainController extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("main.fxml"));
         ScrollPane root = loader.load();
 
-        Scene scene = new Scene(root, 905, 655);
+        Scene scene = new Scene(root, 1300, 800);
 
         // Initialize ThemeManager and apply Default Theme
         ThemeManager themeManager = ThemeManager.getInstance();
@@ -32,7 +32,7 @@ public class MainController extends Application {
     }
 
     private void applyCSSStyles(Scene scene) {
-        // List of CSS files to load in order - נתיב מתוקן
+        // List of CSS files to load in order
         String[] cssFiles = {
                 "/resources/styles/main-styles.css",
                 "/resources/styles/header-styles.css",

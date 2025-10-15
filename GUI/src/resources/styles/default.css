@@ -1102,7 +1102,6 @@ select.form-control {
     background-color: var(--color-secondary);
 }
 
-/* ========== אנימציות ========== */
 
 @keyframes fadeIn {
     from { opacity: 0; }
