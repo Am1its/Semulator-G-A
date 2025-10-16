@@ -7,6 +7,7 @@
 
     <display-name>S-Emulator Server</display-name>
 
+    <!-- Login Servlet -->
     <servlet>
         <servlet-name>LoginServlet</servlet-name>
         <servlet-class>servlets.LoginServlet</servlet-class>
@@ -16,6 +17,7 @@
         <url-pattern>/api/login</url-pattern>
     </servlet-mapping>
 
+    <!-- Users Servlet -->
     <servlet>
         <servlet-name>UsersServlet</servlet-name>
         <servlet-class>servlets.UsersServlet</servlet-class>
@@ -25,8 +27,17 @@
         <url-pattern>/api/users</url-pattern>
     </servlet-mapping>
 
-    <!-- Add additional servlet definitions and mappings as needed -->
+    <!-- Upload Servlet -->
+    <servlet>
+        <servlet-name>UploadServlet</servlet-name>
+        <servlet-class>servlets.UploadServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UploadServlet</servlet-name>
+        <url-pattern>/api/upload</url-pattern>
+    </servlet-mapping>
 
+    <!-- CORS Filter -->
     <filter>
         <filter-name>CORSFilter</filter-name>
         <filter-class>filters.CORSFilter</filter-class>

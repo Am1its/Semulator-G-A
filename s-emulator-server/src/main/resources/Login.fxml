@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="gui.LoginController"
+            prefWidth="400" prefHeight="200">
+
+    <children>
+        <VBox alignment="CENTER" spacing="10" layoutX="50" layoutY="20" prefWidth="300" prefHeight="160">
+            <Label text="S-Emulator Login" style="-fx-font-size: 18px;"/>
+            <TextField fx:id="usernameField" promptText="Enter username" maxWidth="200"/>
+            <Button fx:id="loginButton" text="Login" onAction="#onLoginClicked" maxWidth="100"/>
+            <Label fx:id="messageLabel" textFill="red"/>
+        </VBox>
+    </children>
+</AnchorPane>
