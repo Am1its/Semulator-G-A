@@ -1,5 +1,5 @@
 // src/main/java/servlets/UploadServlet.java
-package servlets;
+package main.java.servlets;
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
@@ -10,8 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 //import managers.ProgramManager;
-import managers.UserManager;
-import utils.ServletUtils;
+import main.java.managers.UserManager;
+import main.java.utils.ServletUtils;
 
 import java.io.BufferedReader;
 import java.io.IOException;

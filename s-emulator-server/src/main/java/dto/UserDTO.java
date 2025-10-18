@@ -1,4 +1,5 @@
-package dto;
+package main.java.dto;
+
 
 /**
  * DTO for user information in S-Emulator Server

@@ -1,9 +1,9 @@
-package servlets;
+package main.java.servlets;
 
 
 import com.google.gson.Gson;
-import dto.UserDTO;
-import managers.UserManager;
+import main.java.dto.UserDTO;
+import main.java.managers.UserManager;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +14,7 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 
 /**
  * Handles users list and credit management for S-Emulator

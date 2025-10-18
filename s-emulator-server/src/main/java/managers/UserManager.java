@@ -1,7 +1,7 @@
-package managers;
+package main.java.managers;
 
 
-import dto.UserDTO;
+import main.java.dto.UserDTO;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 

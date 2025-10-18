@@ -1,9 +1,9 @@
 // src/main/java/utils/ServletUtils.java
-package utils;
+package main.java.utils;
 
 import jakarta.servlet.ServletContext;
 //import managers.ProgramManager;
-import managers.UserManager;
+import main.java.managers.UserManager;
 
 /**
  * Utility class for accessing application-wide managers from servlets
