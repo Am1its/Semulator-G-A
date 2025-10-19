@@ -1,14 +1,16 @@
 
-// src/main/java/managers/ProgramManager.java
-/*
-package managers;
+
+
+package main.java.managers;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-import dto.ProgramDTO;
-import engine.Engine;
+import all.logic.program.ProgramDTO;
+import main.java.dto.UserDTO;
+import all.logic.*;
+
 
 import java.util.*;
 
@@ -38,7 +40,7 @@ public class ProgramManager {
 
     public boolean loadProgram(String programName, String xmlContent, String uploaderUsername) {
         try {
-            engine.loadProgramFromXML(xmlContent);
+            engine.programLoad(xmlContent);
 
             ProgramDTO programDTO = new ProgramDTO();
             programDTO.setProgramName(programName);
