@@ -1,4 +1,4 @@
-// src/main/java/servlets/UploadServlet.java
+
 package main.java.servlets;
 
 import com.google.gson.Gson;
@@ -86,7 +86,7 @@ public class UploadServlet extends HttpServlet {
 
             if (false) {     //success^^^^^
                 // Update user stats
-                userManager.getUser(username).incrementPrograms();
+                //userManager.getUser(username).incrementPrograms();
 
                 Map<String, Object> responseData = new HashMap<>();
                 responseData.put("success", true);

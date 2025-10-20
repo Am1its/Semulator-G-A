@@ -1,7 +1,7 @@
 package main.java.servlets;
 
 import com.google.gson.Gson;
-import main.java.dto.UserDTO;
+import dto.UserData;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -40,7 +40,7 @@ public class AddCreditsServlet extends HttpServlet {
                 return;
             }
 
-            UserDTO user = userManager.getUser(username);
+            UserData user = userManager.getUser(username);
             if (user == null) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 response.getWriter().write(gson.toJson(Map.of(
@@ -50,11 +50,11 @@ public class AddCreditsServlet extends HttpServlet {
                 return;
             }
 
-            user.addCredits(credits);
+            //user.addCredits(credits);
             response.getWriter().write(gson.toJson(Map.of(
                     "success", true,
                     "username", username,
-                    "totalCredits", user.getAvailableCredits()
+                    "totalCredits", 10
             )));
 
         } catch (Exception e) {

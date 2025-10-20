@@ -2,7 +2,7 @@ package main.java.servlets;
 
 
 import com.google.gson.Gson;
-import main.java.dto.UserDTO;
+import dto.UserData;
 import main.java.managers.UserManager;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -42,7 +42,7 @@ public class UsersServlet extends HttpServlet {
         response.setCharacterEncoding("UTF-8");
 
         try {
-            List<UserDTO> users = userManager.getAllUsers();
+            List<UserData> users = userManager.getAllUsers();
 
             Map<String, Object> responseData = new HashMap<>();
             responseData.put("success", true);
@@ -114,7 +114,7 @@ public class UsersServlet extends HttpServlet {
 
             if (success) {
                 // Return updated user data
-                UserDTO updatedUser = userManager.getUser(username);
+                UserData updatedUser = userManager.getUser(username);
                 responseData.put("user", updatedUser);
             }
 

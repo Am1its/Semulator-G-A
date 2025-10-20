@@ -1,4 +1,4 @@
-package main.resources.dashboard.availableUsers;
+package resources.dashboard.availableUsers;
 
 
 import javafx.fxml.FXML;

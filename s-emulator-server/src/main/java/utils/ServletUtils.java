@@ -1,8 +1,6 @@
-// src/main/java/utils/ServletUtils.java
 package main.java.utils;
 
 import jakarta.servlet.ServletContext;
-//import managers.ProgramManager;
 import main.java.managers.UserManager;
 
 /**

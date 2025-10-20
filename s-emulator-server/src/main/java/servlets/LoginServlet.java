@@ -2,7 +2,7 @@ package main.java.servlets;
 
 
 import com.google.gson.Gson;
-import main.java.dto.UserDTO;
+import dto.UserData;
 import main.java.managers.UserManager;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -64,7 +64,7 @@ public class LoginServlet extends HttpServlet {
 
             if (loginResult.isSuccess()) {
                 // Include user data in response
-                UserDTO user = userManager.getUser(username);
+                UserData user = userManager.getUser(username);
                 responseData.put("user", user);
             }
 

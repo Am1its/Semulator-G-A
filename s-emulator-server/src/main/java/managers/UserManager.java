@@ -1,9 +1,10 @@
 package main.java.managers;
 
 
-import main.java.dto.UserDTO;
+import dto.UserData;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+
 
 /**
  * Manages all user data and operations on the S-Emulator server
@@ -11,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class UserManager {
     private static UserManager instance;
-    private final Map<String, UserDTO> loggedUsers;
+    private final Map<String, UserData> loggedUsers;
 
     private UserManager() {
         loggedUsers = new ConcurrentHashMap<>();
@@ -42,7 +43,7 @@ public class UserManager {
         }
 
         // Create new user with default values (1000 credits to start)
-        UserDTO newUser = new UserDTO(username, 1000);
+        UserData newUser = new UserData();
         loggedUsers.put(username, newUser);
 
         return new LoginResult(true, "Login successful");
@@ -58,14 +59,14 @@ public class UserManager {
     /**
      * Gets all currently logged users
      */
-    public List<UserDTO> getAllUsers() {
+    public List<UserData> getAllUsers() {
         return new ArrayList<>(loggedUsers.values());
     }
 
     /**
      * Gets specific user by username
      */
-    public UserDTO getUser(String username) {
+    public UserData getUser(String username) {
         return loggedUsers.get(username);
     }
 
@@ -73,9 +74,9 @@ public class UserManager {
      * Adds credits to user account
      */
     public boolean addCredits(String username, int credits) {
-        UserDTO user = loggedUsers.get(username);
+        UserData user = loggedUsers.get(username);
         if (user != null && credits > 0) {
-            user.addCredits(credits);
+            //user.addCredits(credits);
             return true;
         }
         return false;
@@ -85,9 +86,9 @@ public class UserManager {
      * Spends credits from user account
      */
     public boolean spendCredits(String username, int credits) {
-        UserDTO user = loggedUsers.get(username);
+        UserData user = loggedUsers.get(username);
         if (user != null) {
-            return user.spendCredits(credits);
+            //return user.spendCredits(credits);
         }
         return false;
     }
@@ -96,9 +97,9 @@ public class UserManager {
      * Increments execution count for user
      */
     public void incrementUserExecutions(String username) {
-        UserDTO user = loggedUsers.get(username);
+        UserData user = loggedUsers.get(username);
         if (user != null) {
-            user.incrementExecutions();
+            //user.incrementExecutions();
         }
     }
 
