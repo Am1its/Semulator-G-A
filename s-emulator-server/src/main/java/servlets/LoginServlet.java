@@ -1,24 +1,21 @@
-package main.java.servlets;
-
+package main.java.servlets; // ← שנה את ה-package
 
 import com.google.gson.Gson;
-import dto.UserData;
+import dto.*;
 import main.java.managers.UserManager;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;  // ← הוסף את זה!
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Handles user login requests for S-Emulator
- * URL mapping: /api/login
- */
+@WebServlet(name = "LoginServlet", urlPatterns = "/api/login") // ← הוסף את זה!
 public class LoginServlet extends HttpServlet {
+
     private UserManager userManager;
     private Gson gson;
 
@@ -28,16 +25,10 @@ public class LoginServlet extends HttpServlet {
         gson = new Gson();
     }
 
-    /**
-     * Handles POST requests for user login
-     * Expected JSON: {"username": "user_name"}
-     * Returns: {"success": true/false, "message": "...", "user": {...}}
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Set response content type
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
@@ -74,7 +65,6 @@ public class LoginServlet extends HttpServlet {
             out.flush();
 
         } catch (Exception e) {
-            // Handle errors
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("success", false);
@@ -86,10 +76,6 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
-    /**
-     * Handles GET requests - returns current login service status
-     * Returns: {"totalUsers": 0, "message": "Login service is running"}
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
