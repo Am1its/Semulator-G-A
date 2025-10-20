@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 public class HttpClientUtil {
 
     private static final Gson GSON = new Gson();
-    private static final String BASE_URL = "http://localhost:8080/s-emulator-server";
+    private static final String BASE_URL = "http://localhost:8080/s_emulator_server_war_exploded";
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
 
@@ -76,11 +76,20 @@ public class HttpClientUtil {
                 .post(body)
                 .build();
 
-        try (Response response = HTTP_CLIENT.newCall(request).execute()) {
+       /* try (Response response = HTTP_CLIENT.newCall(request).execute()) {
             if (!response.isSuccessful()) {
                 throw new IOException("Server returned: " + response.code() + " " + response.message());
             }
             return response.body() != null ? response.body().string() : "";
+        }*/
+        System.out.println("POST → " + BASE_URL + endpoint + " body=" + jsonBody);
+        try (Response response = HTTP_CLIENT.newCall(request).execute()) {
+            String resp = response.body() != null ? response.body().string() : "";
+            if (!response.isSuccessful()) {
+                throw new IOException("Server returned: " + response.code()
+                        + " | URL=" + BASE_URL + endpoint + " | Body=" + resp);
+            }
+            return resp;
         }
     }
 

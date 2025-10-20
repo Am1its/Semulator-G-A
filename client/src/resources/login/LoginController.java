@@ -14,6 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -86,9 +87,12 @@ public class LoginController {
         }).start();
     }
 
-    private void navigateToDashboard(String username) {
+
+   private void navigateToDashboard(String username) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/dashboard/dashboard.fxml"));
+            URL url = getClass().getResource("/resources/dashboard/Dashboard.fxml");
+            System.out.println("FXML URL = " + url);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/dashboard/Dashboard.fxml"));
             Parent dashboardRoot = loader.load();
 
             // Pass username to Dashboard
