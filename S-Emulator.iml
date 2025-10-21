@@ -7,6 +7,5 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" name="openjfx-24.0.2_osx-aarch64_bin-sdk" level="project" />
   </component>
 </module>

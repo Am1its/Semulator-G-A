@@ -16,7 +16,10 @@
 <ScrollPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fitToWidth="true" fitToHeight="true"
-            prefWidth="1000" prefHeight="650">
+            prefWidth="1000" prefHeight="650"
+            fx:controller="resources.dashboard.DashboardController"
+
+>
 
    <content>
       <BorderPane prefWidth="1000" prefHeight="650">

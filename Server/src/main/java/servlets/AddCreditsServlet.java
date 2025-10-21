@@ -6,9 +6,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import logic.UserManager;
+import main.java.managers.UserManager;
 import main.java.utils.ServletUtils;
-
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;

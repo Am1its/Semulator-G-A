@@ -19,8 +19,6 @@ import java.util.function.Consumer;
 
 
 public class Dheader {
-
-    @FXML private Label headerLabel;
     @FXML private Label username;
     @FXML private Button loadFile;
     @FXML private Button chargeCredits;

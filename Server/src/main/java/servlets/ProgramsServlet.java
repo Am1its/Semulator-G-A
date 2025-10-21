@@ -1,20 +1,20 @@
 package main.java.servlets;
 
 import com.google.gson.Gson;
-import dto.StatisticsDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import logic.Engine;
+import all.logic.Engine;
 import main.java.utils.ServletUtils;
+import dto.ProgramDTO;
 
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet(name = "StatisticsServlet", urlPatterns = {"/api/statistics"})
-public class StatisticsServlet extends HttpServlet {
+@WebServlet(name = "ProgramsServlet", urlPatterns = {"/api/programs"})
+public class ProgramsServlet extends HttpServlet {
 
     private final Gson gson = new Gson();
 
@@ -27,11 +27,11 @@ public class StatisticsServlet extends HttpServlet {
 
         try {
             Engine engine = ServletUtils.getEngine(getServletContext());
-            List<StatisticsDTO> statistics = engine.getAllStatistics();
+           // List<ProgramDTO> programs = engine.getAllPrograms();
 
-            String json = gson.toJson(statistics);
+         //   String json = gson.toJson(programs);
             response.setStatus(HttpServletResponse.SC_OK);
-            response.getWriter().write(json);
+           // response.getWriter().write(json);
 
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

@@ -1,3 +1,4 @@
+/*
 package resources.execute.DebugExecute;
 
 import javafx.collections.FXCollections;
@@ -17,10 +18,11 @@ import java.util.function.BiConsumer;
 public class DebugExecute {
 
 
-/**
+*
  * Controller for Debug/Execution Component
  * Manages program execution, debugging, and variable display
- */
+
+
     // FXML Controls for execution
     @FXML
     private Button startExecution;
@@ -71,9 +73,10 @@ public class DebugExecute {
         updateUIState();
     }
 
-    /**
+*
      *  Set up initial control states
-     */
+
+
     private void setupControls() {
 
         // Initialize status labels
@@ -88,9 +91,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Setup variables table
-     */
+
+
     private void setupVariablesTable() {
         if (variablesTable != null) {
             // Create columns if not injected from FXML
@@ -108,9 +112,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Create table columns programmatically
-     */
+
+
     @SuppressWarnings("unchecked")
     public void createTableColumns() {
         variableNameColumn = new TableColumn<>("Variable");
@@ -124,9 +129,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Setup event handlers for controls
-     */
+
+
     private void setupEventHandlers() {
         // Execution buttons
         if (startExecution != null) {
@@ -162,9 +168,10 @@ public class DebugExecute {
 
     // ==================== EVENT HANDLERS ====================
 
-    /**
+*
      * Handle Start Execution Button
-     */
+
+
     @FXML
     private void handleStartExecution() {
         if (!programLoaded) {
@@ -185,9 +192,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Handle Start Debug Button
-     */
+
+
     @FXML
     private void handleStartDebug() {
 
@@ -206,9 +214,10 @@ public class DebugExecute {
 
     }
 
-    /**
+*
      * Handle Stop Execution Button
-     */
+
+
     @FXML
     private void handleStopExecution() {
         if (onStopAction != null) {
@@ -219,9 +228,10 @@ public class DebugExecute {
     }
 
 
-    /**
+*
      * Handle Resume Execution Button
-     */
+
+
     @FXML
     public void handleResumeExecution() {
 
@@ -234,9 +244,10 @@ public class DebugExecute {
         stepOver.setDisable(true);
     }
 
-    /**
+*
      * Handle Step Over Button
-     */
+
+
     @FXML
     private void handleStepOver() {
         onStepOverAction.run();
@@ -244,9 +255,10 @@ public class DebugExecute {
 
 
 
-    /**
+*
      * Handle New Run button
-     */
+
+
     @FXML
     public void handleNewRun() {
         clearResults();
@@ -259,9 +271,10 @@ public class DebugExecute {
 
     // ==================== INPUT MANAGEMENT ====================
 
-    /**
+*
      * Setup input fields for program inputs
-     */
+
+
     public void setupInputs(List<String> inputs) {
         if (inputsContainer == null) return;
         inputsContainer.getChildren().clear();
@@ -302,9 +315,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Collect inputs from input fields
-     */
+
+
     public List<Long> collectInputs() {
         List<Long> inputs = new ArrayList<>();
 
@@ -332,9 +346,10 @@ public class DebugExecute {
         startDebug.setDisable(true);
         startExecution.setDisable(true);
     }
-    /**
+*
      * Clear input fields
-     */
+
+
     private void clearInputs() {
         for (TextField field : inputFields) {
             field.editableProperty().set(true);
@@ -344,9 +359,10 @@ public class DebugExecute {
 
     // ==================== RESULTS MANAGEMENT ====================
 
-    /**
+*
      * Update variables display
-     */
+
+
     public void updateVariables(Map<Variable, Long> variables) {
         variableData.clear();
         List<VariableRow> rows = new ArrayList<>(variables.size());
@@ -396,9 +412,10 @@ public class DebugExecute {
     }
 
 
-    /**
+*
      * Update execution results
-     */
+
+
     public void updateResults(long result, int cycles) {
         if (resultLabel != null) {
             if (result != -1)
@@ -412,9 +429,10 @@ public class DebugExecute {
         isExecuted = true;
     }
 
-    /**
+*
      * Clear results display
-     */
+
+
     private void clearResults() {
         variableData.clear();
         isExecuted = false;
@@ -428,9 +446,10 @@ public class DebugExecute {
 
     // ==================== STATE MANAGEMENT ====================
 
-    /**
+*
      * Set program loaded state
-     */
+
+
     public void setProgramLoadedState(boolean loaded) {
         this.programLoaded = loaded;
         updateUIState();
@@ -440,9 +459,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Set Running State
-     */
+
+
     private void setRunningState(boolean running) {
         this.isRunning = running;
         updateUIState();
@@ -452,9 +472,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Set Debugging State
-     */
+
+
     private void setDebuggingState(boolean debugging) {
         this.isDebugging = debugging;
         updateUIState();
@@ -496,9 +517,10 @@ public class DebugExecute {
         }
     }
 
-    /**
+*
      * Update UI state based on Current State
-     */
+
+
     private void updateUIState() {
         // Enable/disable buttons based on state
         if (startExecution != null) {
@@ -524,9 +546,10 @@ public class DebugExecute {
 
     // ==================== PUBLIC INTERFACE ====================
 
-    /**
+*
      * Set callback for execution action
-     */
+
+
     public void setOnExecution(BiConsumer<List<Long>, Integer> action) {
         this.onExecutionAction = action;
     }
@@ -539,16 +562,18 @@ public class DebugExecute {
         this.onResumeAction = action;
     }
 
-    /**
+*
      * Set callback for debug action
-     */
+
+
     public void setOnDebug(Runnable action) {
         this.onDebugAction = action;
     }
 
-    /**
+*
      * Set callback for stop action
-     */
+
+
     public void setOnStop(Runnable action) {
         this.onStopAction = action;
     }
@@ -558,9 +583,10 @@ public class DebugExecute {
 
     // ==================== UTILITY METHODS ====================
 
-    /**
+*
      * Show Simple Alert Dialog
-     */
+
+
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -573,9 +599,10 @@ public class DebugExecute {
 
     // ==================== INNER CLASSES ====================
 
-    /**
+*
      * Row class for variables table
-     */
+
+
     public static class VariableRow {
         private String name;
         private Long value;
@@ -605,3 +632,4 @@ public class DebugExecute {
     }
 
 }
+*/

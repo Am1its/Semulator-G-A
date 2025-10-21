@@ -1,5 +1,6 @@
 package main.java.servlets;
 
+import all.logic.Engine;
 import com.google.gson.Gson;
 import dto.FunctionDTO;
 import jakarta.servlet.ServletException;
@@ -7,7 +8,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import logic.all.Engine;
 import main.java.utils.ServletUtils;
 
 import java.io.IOException;
@@ -27,11 +27,11 @@ public class FunctionsServlet extends HttpServlet {
 
         try {
             Engine engine = ServletUtils.getEngine(getServletContext());
-            List<FunctionDTO> functions = engine.getAllFunctions();
+            //List<FunctionDTO> functions = engine.getAllFunctions();
 
-            String json = gson.toJson(functions);
+           // String json = gson.toJson(functions);
             response.setStatus(HttpServletResponse.SC_OK);
-            response.getWriter().write(json);
+            //response.getWriter().write(json);
 
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

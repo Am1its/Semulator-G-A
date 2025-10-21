@@ -7,11 +7,10 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import logic.UserManager;
+import main.java.managers.UserManager;
 import main.java.utils.ServletUtils;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 @WebServlet(name = "LoginServlet", urlPatterns = {"/api/login"})
@@ -36,7 +35,7 @@ public class LoginServlet extends HttpServlet {
             String username = requestData.get("username");
 
             if (username == null || username.trim().isEmpty()) {
-                LoginResponse loginResponse = new LoginResponse(false, "Username cannot be empty");
+                LoginResponse loginResponse = new LoginResponse(false, "Username cannot be empty",username);
                 response.getWriter().write(gson.toJson(loginResponse));
                 return;
             }
@@ -46,11 +45,11 @@ public class LoginServlet extends HttpServlet {
             boolean success = userManager.addUser(username);
             String message = success ? "Login successful" : "Username already exists";
 
-            LoginResponse loginResponse = new LoginResponse(success, message);
+            LoginResponse loginResponse = new LoginResponse(success, message, username);
             response.getWriter().write(gson.toJson(loginResponse));
 
         } catch (Exception e) {
-            LoginResponse loginResponse = new LoginResponse(false, "Server error: " + e.getMessage());
+            LoginResponse loginResponse = new LoginResponse(false, "Server error: " + e.getMessage(),"");// check
             response.getWriter().write(gson.toJson(loginResponse));
         }
     }

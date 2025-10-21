@@ -15,6 +15,7 @@
           <element id="library" level="project" name="commons.fileupload" />
           <element id="artifact" artifact-name="dto.jar" />
           <element id="library" level="project" name="javafx-swt" />
+          <element id="artifact" artifact-name="engine" />
         </element>
         <element id="file-copy" path="$PROJECT_DIR$/s-emulator-server/src/main/webapp/WEB-INF/web.xml" />
       </element>

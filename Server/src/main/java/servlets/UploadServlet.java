@@ -6,17 +6,20 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import logic.Engine;
 import main.java.utils.ServletUtils;
+import all.logic.Engine;
+
+
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-@WebServlet(name = "ExecuteServlet", urlPatterns = {"/api/execute"})
-public class ExecuteServlet extends HttpServlet {
+@WebServlet(name = "UploadServlet", urlPatterns = {"/api/upload"})
+public class UploadServlet extends HttpServlet {
 
     private final Gson gson = new Gson();
+
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -36,38 +39,40 @@ public class ExecuteServlet extends HttpServlet {
             Map<String, String> requestData = gson.fromJson(requestBody, Map.class);
 
             String username = requestData.get("username");
-            String name = requestData.get("name");
-            String type = requestData.get("type"); // "PROGRAM" or "FUNCTION"
+            String filename = requestData.get("filename");
+            String content = requestData.get("content");
 
             // Validation
-            if (username == null || name == null || type == null) {
+            if (username == null || username.isEmpty()) {
                 responseData.put("success", false);
-                responseData.put("message", "Missing required parameters");
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                responseData.put("message", "Username is required");
                 response.getWriter().write(gson.toJson(responseData));
                 return;
             }
 
-            // Get Engine
+            if (filename == null || !filename.toLowerCase().endsWith(".xml")) {
+                responseData.put("success", false);
+                responseData.put("message", "File must be XML format");
+                response.getWriter().write(gson.toJson(responseData));
+                return;
+            }
+
+            if (content == null || content.isEmpty()) {
+                responseData.put("success", false);
+                responseData.put("message", "File content is empty");
+                response.getWriter().write(gson.toJson(responseData));
+                return;
+            }
+
+            // Get Engine from ServletContext
             Engine engine = ServletUtils.getEngine(getServletContext());
 
-            // Execute
-            int result;
-            if ("PROGRAM".equalsIgnoreCase(type)) {
-                result = engine.executeProgram(username, name);
-            } else if ("FUNCTION".equalsIgnoreCase(type)) {
-                result = engine.executeFunction(username, name);
-            } else {
-                responseData.put("success", false);
-                responseData.put("message", "Invalid execution type: " + type);
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write(gson.toJson(responseData));
-                return;
-            }
+            // Load program (Engine will validate XML)
+           // engine.uploadProgram(username, filename, content);
 
             responseData.put("success", true);
-            responseData.put("result", result);
-            responseData.put("message", "Execution completed successfully");
+            responseData.put("message", "Program uploaded successfully");
+            responseData.put("programName", filename.replace(".xml", ""));
 
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(gson.toJson(responseData));
