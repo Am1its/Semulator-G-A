@@ -8,7 +8,7 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="engine" exported="" />
-    <orderEntry type="library" exported="" name="javafx-swt" level="project" />
+    <orderEntry type="library" name="javafx-swt" level="project" />
     <orderEntry type="module-library" exported="">
       <library>
         <CLASSES>
@@ -77,5 +77,18 @@
       </library>
     </orderEntry>
     <orderEntry type="module" module-name="DTO" exported="" />
+    <orderEntry type="module-library" exported="">
+      <library>
+        <CLASSES>
+          <root url="file://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib" />
+        </CLASSES>
+        <JAVADOC />
+        <NATIVE>
+          <root url="file://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib" />
+        </NATIVE>
+        <SOURCES />
+        <jarDirectory url="file://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib" recursive="false" />
+      </library>
+    </orderEntry>
   </component>
 </module>

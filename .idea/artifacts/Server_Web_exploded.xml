@@ -12,6 +12,14 @@
         </element>
         <element id="directory" name="lib">
           <element id="library" level="project" name="javafx-swt" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/annotations-13.0.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/gson-2.11.0-javadoc.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/gson-2.11.0-sources.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/gson-2.11.0.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/kotlin-stdlib-1.4.10.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/kotlin-stdlib-common-1.4.10.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/okhttp-4.9.1.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/okio-2.8.0.jar" />
         </element>
       </element>
     </root>

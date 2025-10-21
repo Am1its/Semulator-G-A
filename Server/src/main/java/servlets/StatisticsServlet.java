@@ -1,4 +1,4 @@
-package main.java.servlets;
+package servlets;
 
 import com.google.gson.Gson;
 import dto.StatisticsDTO;
@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import all.logic.Engine;
-import main.java.utils.ServletUtils;
+import utils.ServletUtils;
 
 import java.io.IOException;
 import java.util.List;

@@ -1,4 +1,4 @@
-package main.java.filters;
+package filters;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;

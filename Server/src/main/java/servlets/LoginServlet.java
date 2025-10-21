@@ -1,4 +1,4 @@
-package main.java.servlets;
+package servlets;
 
 import com.google.gson.Gson;
 import dto.LoginResponse;
@@ -7,8 +7,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import main.java.managers.UserManager;
-import main.java.utils.ServletUtils;
+import managers.UserManager;
+import utils.ServletUtils;
 
 import java.io.IOException;
 import java.util.Map;
