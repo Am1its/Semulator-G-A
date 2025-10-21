@@ -20,7 +20,7 @@
                 <Font size="18.0" />
             </font>
         </Label>
-      <ComboBox fx:id="gen" prefWidth="150.0" promptText="Generation" />
+      <ComboBox fx:id="generation" prefWidth="150.0" promptText="Generation" />
 
         <!-- Enhanced Control Buttons -->
         <HBox alignment="CENTER" prefHeight="50.0" spacing="10" styleClass="execution-controls">

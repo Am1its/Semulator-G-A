@@ -29,7 +29,7 @@
                </HBox.hgrow>
 
                <!-- ימין = Debug Panel -->
-               <fx:include source="debug/Debug_Execution.fxml"/>
+               <fx:include source="DebugExecute/Debug_Execution.fxml"/>
             </HBox>
          </center>
 

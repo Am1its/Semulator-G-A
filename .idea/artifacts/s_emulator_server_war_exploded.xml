@@ -6,12 +6,15 @@
         <element id="directory" name="classes">
           <element id="module-output" name="s-emulator-server" />
           <element id="module-output" name="DTO" />
+          <element id="module-output" name="engine" />
+          <element id="module-output" name="UI" />
         </element>
         <element id="directory" name="lib">
           <element id="library" level="project" name="google.code.gson" />
           <element id="library" level="project" name="commons.io" />
           <element id="library" level="project" name="commons.fileupload" />
           <element id="artifact" artifact-name="dto.jar" />
+          <element id="library" level="project" name="javafx-swt" />
         </element>
         <element id="file-copy" path="$PROJECT_DIR$/s-emulator-server/src/main/webapp/WEB-INF/web.xml" />
       </element>

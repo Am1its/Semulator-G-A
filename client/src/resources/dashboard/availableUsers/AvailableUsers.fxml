@@ -14,11 +14,11 @@
                <children>
                   <TableView prefHeight="253.0" prefWidth="236.0">
                     <columns>
-                      <TableColumn fx:id="users" prefWidth="77.0" text="User" />
+                      <TableColumn fx:id="userName" prefWidth="77.0" text="User" />
                         <TableColumn fx:id="programs" prefWidth="47.5" text="Programs" />
                         <TableColumn fx:id="functions" prefWidth="79.5" text="Functions" />
-                        <TableColumn fx:id="available" prefWidth="31.0" text="Available Credits" />
-                        <TableColumn fx:id="spend" prefWidth="60.0" text="Credits Spend" />
+                        <TableColumn fx:id="availableCredits" prefWidth="31.0" text="Available Credits" />
+                        <TableColumn fx:id="creditsSpent" prefWidth="60.0" text="Credits Spend" />
                         <TableColumn fx:id="runs" prefWidth="47.0" text="Runs" />
                     </columns>
                   </TableView>

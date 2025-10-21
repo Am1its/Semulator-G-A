@@ -25,7 +25,7 @@
                               </HBox>
                               <HBox alignment="CENTER" prefHeight="42.0" prefWidth="78.0">
                                  <children>
-                                    <Label prefHeight="17.0" prefWidth="77.0" text="Label" />
+                                    <Label fx:id="username" prefHeight="17.0" prefWidth="77.0" text="Label" />
                                  </children>
                               </HBox>
                            </children>
@@ -52,7 +52,7 @@
                               </HBox>
                               <HBox alignment="CENTER" prefHeight="42.0" prefWidth="107.0">
                                  <children>
-                                    <Label fx:id="Credits" alignment="CENTER" prefHeight="17.0" prefWidth="91.0" text="Label" />
+                                    <Label fx:id="availableCredits" alignment="CENTER" prefHeight="17.0" prefWidth="91.0" text="Label" />
                                  </children>
                               </HBox>
                            </children>
@@ -65,12 +65,12 @@
                <children>
                   <HBox alignment="CENTER" prefHeight="34.0" prefWidth="244.0">
                      <children>
-                        <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="85.0" text="Load File" />
+                        <Button fx:id="loadFile" mnemonicParsing="false" prefHeight="25.0" prefWidth="85.0" text="Load File" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="34.0" prefWidth="339.0">
                      <children>
-                        <TextField prefHeight="25.0" prefWidth="319.0" />
+                        <TextField fx:id="filePath" prefHeight="25.0" prefWidth="319.0" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="34.0" prefWidth="126.0">
@@ -80,7 +80,7 @@
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="34.0" prefWidth="103.0">
                      <children>
-                        <Label alignment="CENTER" prefHeight="17.0" prefWidth="75.0" text="credits" />
+                        <Label fx:id="totalCredits" alignment="CENTER" prefHeight="17.0" prefWidth="75.0" text="credits" />
                      </children>
                   </HBox>
                </children>

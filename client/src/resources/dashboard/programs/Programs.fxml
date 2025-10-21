@@ -13,13 +13,13 @@
          <children>
             <VBox prefHeight="410.0" prefWidth="593.0">
                <children>
-                  <TableView prefHeight="264.0" prefWidth="593.0">
+                  <TableView fx:id="table" prefHeight="264.0" prefWidth="593.0">
                     <columns>
-                      <TableColumn fx:id="programs" prefWidth="116.5" text="Program" />
-                        <TableColumn fx:id="users" prefWidth="75.0" text="User" />
+                      <TableColumn fx:id="programName" prefWidth="116.5" text="Program" />
+                        <TableColumn fx:id="userName" prefWidth="75.0" text="User" />
                         <TableColumn fx:id="Binstructions" prefWidth="115.0" text="Basic Instructions" />
                         <TableColumn fx:id="maxDegree" prefWidth="73.0" text="Max Degree" />
-                        <TableColumn fx:id="executes" prefWidth="95.0" text="Executes" />
+                        <TableColumn fx:id="executeNums" prefWidth="95.0" text="Executes" />
                         <TableColumn fx:id="avgCredits" prefWidth="119.5" text="Average Cerdits" />
                     </columns>
                   </TableView>
@@ -31,7 +31,7 @@
                      <children>
                         <HBox alignment="CENTER_RIGHT" prefHeight="53.0" prefWidth="565.0">
                            <children>
-                              <Button fx:id="Execute" mnemonicParsing="false" text="Execute Program" />
+                              <Button fx:id="execute" mnemonicParsing="false" text="Execute Program" />
                            </children>
                         </HBox>
                      </children>

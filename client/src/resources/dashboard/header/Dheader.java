@@ -1,4 +1,295 @@
 package resources.dashboard.header;
 
+import com.google.gson.Gson;
+
+import dto.UserData;
+import http.HttpClientUtil;
+import javafx.application.Platform;
+import javafx.concurrent.Task;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+
 public class Dheader {
+
+    @FXML private Label headerLabel;
+    @FXML private Label username;
+    @FXML private Button loadFile;
+    @FXML private Button chargeCredits;
+    @FXML private Label availableCredits;
+    @FXML private Label totalCredits;
+    @FXML private TextField filePath;
+
+
+
+    // Callbacks
+    private Consumer<String> onLoadFileAction;
+    private Consumer<Integer> onCreditsUpdated;
+
+
+    // Progress Dialog for file loading
+    private Dialog<Void> progressDialog;
+    private ProgressBar progressBar;
+    private Label progressLabel;
+
+
+    private final Gson gson = new Gson();
+    private String currentUsername;
+
+
+
+    @FXML
+    public void initialize() throws Exception {
+        setupControls();
+        setupEventHandlers();
+        setupProgressDialog();
+        filePath.setDisable(true);
+
+    }
+
+    private void setupProgressDialog() {
+        progressDialog = new Dialog<>();
+        progressDialog.setTitle("Uploading Program");
+        progressDialog.setHeaderText("Uploading S-Program XML to Server...");
+
+        progressBar = new ProgressBar();
+        progressBar.setPrefWidth(300);
+        progressLabel = new Label("Initializing...");
+
+        VBox content = new VBox(10);
+        content.getChildren().addAll(progressLabel, progressBar);
+        content.setStyle("-fx-padding: 20; -fx-alignment: center;");
+
+        progressDialog.getDialogPane().setContent(content);
+        progressDialog.getDialogPane().getButtonTypes().add(ButtonType.CANCEL);
+        progressDialog.setResizable(false);
+    }
+
+    private void setupControls() {
+        filePath.setEditable(false);
+        filePath.setPromptText("No file selected");
+    }
+
+    private void setupEventHandlers() {
+        loadFile.setOnAction(event -> handleLoadFileWithProgress());
+        chargeCredits.setOnAction(event -> handleChargeCredits());
+    }
+
+    // ==================== PUBLIC METHODS ====================
+
+    public void setUsername(String username) {
+        this.currentUsername = username;
+        this.username.setText(username);
+        refreshUserData();
+    }
+
+    public void setOnLoadFileAction(Consumer<String> action) {
+        this.onLoadFileAction = action;
+    }
+
+    public void setOnCreditsUpdated(Consumer<Integer> action) {
+        this.onCreditsUpdated = action;
+    }
+
+    // ==================== FILE LOADING ====================
+
+    private void handleLoadFileWithProgress() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select S-Program XML File");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("XML Files", "*.xml")
+        );
+
+        try {
+            Stage stage = (Stage) loadFile.getScene().getWindow();
+            File selectedFile = fileChooser.showOpenDialog(stage);
+
+            if (selectedFile != null) {
+                uploadFileToServer(selectedFile);
+            }
+        } catch (Exception e) {
+            showAlert("Error", "Failed to open file chooser: " + e.getMessage());
+        }
+    }
+
+    private void uploadFileToServer(File file) {
+        Task<Boolean> uploadTask = new Task<Boolean>() {
+            @Override
+            protected Boolean call() {
+                try {
+                    Platform.runLater(() -> {
+                        progressLabel.setText("Reading file...");
+                        progressBar.setProgress(0.3);
+                    });
+
+                    // Read file content
+                    String fileContent = new String(java.nio.file.Files.readAllBytes(file.toPath()));
+
+                    Platform.runLater(() -> {
+                        progressLabel.setText("Uploading to server...");
+                        progressBar.setProgress(0.6);
+                    });
+
+                    // Upload to server
+                    Map<String, String> requestData = new HashMap<>();
+                    requestData.put("username", currentUsername);
+                    requestData.put("filename", file.getName());
+                    requestData.put("content", fileContent);
+
+                    String json = gson.toJson(requestData);
+
+                    // Synchronous HTTP call (we're already in a background thread)
+                    String responseBody = HttpClientUtil.sendPost("/api/upload", requestData);
+
+                    Platform.runLater(() -> {
+                        progressLabel.setText("Processing response...");
+                        progressBar.setProgress(0.9);
+                    });
+
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> response = gson.fromJson(responseBody, Map.class);
+
+                    if (response.get("success") != Boolean.TRUE) {
+                        throw new Exception((String) response.get("message"));
+                    }
+
+                    Platform.runLater(() -> {
+                        progressLabel.setText("Complete!");
+                        progressBar.setProgress(1.0);
+                        filePath.setText(file.getName());
+
+                        if (onLoadFileAction != null) {
+                            onLoadFileAction.accept(file.getName());
+                        }
+                    });
+
+                    Thread.sleep(300);
+                    return true;
+
+                } catch (Exception e) {
+                    throw new RuntimeException(e.getMessage(), e);
+                }
+            }
+        };
+
+        uploadTask.setOnSucceeded(e -> {
+            progressDialog.hide();
+            showInfo("Success", "Program uploaded successfully!");
+            refreshUserData();
+        });
+
+        uploadTask.setOnFailed(e -> {
+            progressDialog.hide();
+            Throwable exception = uploadTask.getException();
+            String errorMessage = exception != null ? exception.getMessage() : "Unknown error occurred";
+            showAlert("Upload Error", "Failed to upload program:\n" + errorMessage);
+        });
+
+        progressDialog.show();
+        Thread uploadThread = new Thread(uploadTask);
+        uploadThread.setDaemon(true);
+        uploadThread.start();
+    }
+
+
+    // ==================== CREDITS ====================
+
+    private void handleChargeCredits() {
+        TextInputDialog dialog = new TextInputDialog("100");
+        dialog.setTitle("Charge Credits");
+        dialog.setHeaderText("Add Credits to Your Account");
+        dialog.setContentText("Amount:");
+
+        dialog.showAndWait().ifPresent(amountStr -> {
+            try {
+                int amount = Integer.parseInt(amountStr);
+                if (amount <= 0) {
+                    showAlert("Invalid Amount", "Please enter a positive number");
+                    return;
+                }
+
+                chargeCreditsOnServer(amount);
+            } catch (NumberFormatException e) {
+                showAlert("Invalid Input", "Please enter a valid number");
+            }
+        });
+    }
+
+    private void chargeCreditsOnServer(int amount) {
+        Map<String, Object> requestData = new HashMap<>();
+        requestData.put("username", currentUsername);
+        requestData.put("amount", amount);
+
+        String json = gson.toJson(requestData);
+
+        HttpClientUtil.sendPost("/api/credits/add", json, (responseBody) -> {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> response = gson.fromJson(responseBody, Map.class);
+
+            if (response.get("success") == Boolean.TRUE) {
+                Platform.runLater(() -> {
+                    refreshUserData();
+                    showInfo("Success", "Credits added successfully!");
+
+                    if (onCreditsUpdated != null) {
+                        onCreditsUpdated.accept(amount);
+                    }
+                });
+            } else {
+                Platform.runLater(() ->
+                        showAlert("Error", (String) response.get("message"))
+                );
+            }
+        }, (error) -> {
+            Platform.runLater(() ->
+                    showAlert("Error", "Failed to add credits: " + error)
+            );
+        });
+    }
+
+    private void refreshUserData() {
+        HttpClientUtil.sendGet("/api/users/" + currentUsername, (responseBody) -> {
+            UserData user = gson.fromJson(responseBody, UserData.class);
+
+
+            Platform.runLater(() -> {
+                availableCredits.setText(String.valueOf(user.getCredits()));
+                totalCredits.setText(String.valueOf(
+                        user.getCredits() + user.getCreditsSpent()
+                ));
+            });
+        }, (error) -> {
+            System.err.println("Failed to refresh user data: " + error);
+        });
+    }
+
+    // ==================== ALERTS ====================
+
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showInfo(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 }
+
+
+
+
