@@ -1,4 +1,4 @@
-package servlets;
+package main.java.servlets;
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import all.logic.Engine;
-import utils.ServletUtils;
+import main.java.utils.ServletUtils;
 
 import java.io.IOException;
 

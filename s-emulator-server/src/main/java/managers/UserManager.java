@@ -1,4 +1,4 @@
-package managers;
+package main.java.managers;
 
 import dto.UserData;
 

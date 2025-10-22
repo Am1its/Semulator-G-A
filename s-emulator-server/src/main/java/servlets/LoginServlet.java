@@ -1,3 +1,4 @@
+/*
 
 package main.java.servlets;
 
@@ -27,14 +28,17 @@ public class LoginServlet extends HttpServlet {
     }
 
 
+*/
 /**
      * Handles POST requests for user login
      * Expected JSON: {"username": "user_name"}
      * Returns: {"success": true/false, "message": "...", "user": {...}}
-     */
+     *//*
 
 
-   /* @Override
+
+   */
+/* @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
@@ -85,14 +89,17 @@ public class LoginServlet extends HttpServlet {
             out.print(gson.toJson(errorResponse));
             out.flush();
         }
-    }*/
+    }*//*
 
 
 
+
+*/
 /**
      * Handles GET requests - returns current login service status
      * Returns: {"totalUsers": 0, "message": "Login service is running"}
-     */
+     *//*
+
 
 
     @Override
@@ -112,3 +119,4 @@ public class LoginServlet extends HttpServlet {
     }
 }
 
+*/
