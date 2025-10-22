@@ -1,9 +1,9 @@
-package main.java.utils;
+package utils;
 
 import jakarta.servlet.ServletContext;
 import all.logic.Engine;
-import main.java.managers.ProgramManager;
-import main.java.managers.UserManager;
+import managers.ProgramManager;
+import managers.UserManager;
 
 
 public class ServletUtils {
