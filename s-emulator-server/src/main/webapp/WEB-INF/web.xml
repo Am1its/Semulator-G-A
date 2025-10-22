@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+                             https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+</web-app>
+ <!--   &lt;!&ndash; ==================== CORS FILTER ==================== &ndash;&gt;
+    <filter>
+        <filter-name>CORSFilter</filter-name>
+        <filter-class>main.java.filters.CORSFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CORSFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    &lt;!&ndash; ==================== SERVLETS ==================== &ndash;&gt;
+
+    &lt;!&ndash; LOGIN SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>Log_inServlet</servlet-name>
+        <servlet-class>main.java.servlets.Log_inServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Log_inServlet</servlet-name>
+        <url-pattern>/api/log_in</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; USERS SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>UsersServlet</servlet-name>
+        <servlet-class>main.java.servlets.UsersServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UsersServlet</servlet-name>
+        <url-pattern>/api/users</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>UsersServlet</servlet-name>
+        <url-pattern>/api/users/*</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; PROGRAMS SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>ProgramsServlet</servlet-name>
+        <servlet-class>main.java.servlets.ProgramsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ProgramsServlet</servlet-name>
+        <url-pattern>/api/programs</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; FUNCTIONS SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>FunctionsServlet</servlet-name>
+        <servlet-class>main.java.servlets.FunctionsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>FunctionsServlet</servlet-name>
+        <url-pattern>/api/functions</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; UPLOAD SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>UploadServlet</servlet-name>
+        <servlet-class>main.java.servlets.UploadServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>UploadServlet</servlet-name>
+        <url-pattern>/api/upload</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; ADD CREDITS SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>AddCreditsServlet</servlet-name>
+        <servlet-class>main.java.servlets.AddCreditsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AddCreditsServlet</servlet-name>
+        <url-pattern>/api/credits/add</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; STATISTICS SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>StatisticsServlet</servlet-name>
+        <servlet-class>main.java.servlets.StatisticsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>StatisticsServlet</servlet-name>
+        <url-pattern>/api/statistics</url-pattern>
+    </servlet-mapping>
+
+    &lt;!&ndash; EXECUTE SERVLET &ndash;&gt;
+    <servlet>
+        <servlet-name>ExecuteServlet</servlet-name>
+        <servlet-class>main.java.servlets.ExecuteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ExecuteServlet</servlet-name>
+        <url-pattern>/api/execute</url-pattern>
+    </servlet-mapping>
+
+</web-app>
+-->

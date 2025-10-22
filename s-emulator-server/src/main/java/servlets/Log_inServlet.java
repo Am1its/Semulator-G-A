@@ -11,10 +11,13 @@ import main.java.managers.UserManager;
 import main.java.utils.ServletUtils;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.HashMap;
 import java.util.Map;
 
-@WebServlet(name = "LoginServlet", urlPatterns = {"/api/login"})
-public class LoginServlet extends HttpServlet {
+@WebServlet(name = "Log_inServlet", urlPatterns = {"/api/log_in"})
+
+public class Log_inServlet extends HttpServlet {
 
     private final Gson gson = new Gson();
 
@@ -53,4 +56,21 @@ public class LoginServlet extends HttpServlet {
             response.getWriter().write(gson.toJson(loginResponse));
         }
     }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        Map<String, Object> statusResponse = new HashMap<>();
+        statusResponse.put("totalUsers", 0);//userManager.getUserCount());
+        statusResponse.put("message", "Login service is running");
+
+        PrintWriter out = response.getWriter();
+        out.print(gson.toJson(statusResponse));
+        out.flush();
+    }
+
 }

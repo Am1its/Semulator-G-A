@@ -49,7 +49,7 @@ public class Dheader {
         setupControls();
         setupEventHandlers();
         setupProgressDialog();
-        filePath.setDisable(true);
+        filePath.setEditable(false);
 
     }
 

@@ -1,6 +1,7 @@
 package main.java.filters;
 
 import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.io.IOException;
  * CORS Filter for S-Emulator Server
  * Handles Cross-Origin Resource Sharing for development
  */
+@WebFilter
 public class CORSFilter implements Filter {
 
     @Override

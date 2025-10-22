@@ -40,6 +40,11 @@ public class DashboardController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+
+        // Make sure header is properly injected
+        if (headerController == null) {
+            System.err.println("ERROR: headerController is NULL!");
+        }
         setupEventHandlers();
         initializeUIState();
     }

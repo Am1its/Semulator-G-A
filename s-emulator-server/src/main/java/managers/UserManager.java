@@ -68,6 +68,7 @@ public class UserManager {
         }
 
         public int getProgramCount() {
+
             return uploadedPrograms.size();
         }
 
@@ -157,7 +158,7 @@ public class UserManager {
         List<UserData> userDataList = new ArrayList<>();
 
         for (User user : users.values()) {
-            UserData userData = new UserData(user.getUsername(),user.getCredits(),user.getCreditsSpent(),user.getExecutionCount(),user.getProgramCount(),0);
+            UserData userData = new UserData(user.getUsername(),user.getCredits(),user.getCreditsSpent(),user.getExecutionCount(),user.getProgramCount(),15);
 
             userDataList.add(userData);
         }

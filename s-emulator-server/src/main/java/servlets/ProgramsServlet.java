@@ -2,17 +2,15 @@ package main.java.servlets;
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import all.logic.Engine;
+import jakarta.servlet.annotation.WebServlet;
 import main.java.utils.ServletUtils;
-import dto.ProgramDTO;
 
 import java.io.IOException;
-import java.util.List;
 
+import all.logic.Engine;
 @WebServlet(name = "ProgramsServlet", urlPatterns = {"/api/programs"})
 public class ProgramsServlet extends HttpServlet {
 

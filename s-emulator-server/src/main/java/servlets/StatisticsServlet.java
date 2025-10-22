@@ -1,7 +1,6 @@
 package main.java.servlets;
 
 import com.google.gson.Gson;
-import dto.StatisticsDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,7 +10,6 @@ import all.logic.Engine;
 import main.java.utils.ServletUtils;
 
 import java.io.IOException;
-import java.util.List;
 
 @WebServlet(name = "StatisticsServlet", urlPatterns = {"/api/statistics"})
 public class StatisticsServlet extends HttpServlet {
