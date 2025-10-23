@@ -142,7 +142,14 @@ public class Function implements Program {
         getOwnerProgram().setAddedCycles(totalCycles);
         return context.getVariableValue(Variable.RESULT);
     }
-
+    @Override
+    public int getBasicInstructions() {
+        int counter=0;
+        for(Instruction inst: instructions)
+            if(inst instanceof SyntheticInstruction)
+                counter++;
+        return counter;
+    }
 
     public ProgramImpl getOwnerProgram() {
         return ownerProgram;

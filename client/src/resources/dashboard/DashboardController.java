@@ -42,19 +42,21 @@ public class DashboardController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
 
         // Make sure header is properly injected
-        if (headerController == null) {
+       /* if (headerController == null) {
             System.err.println("ERROR: headerController is NULL!");
-        }
+        }*/
         setupEventHandlers();
         initializeUIState();
     }
 
     // ==================== PUBLIC METHODS ====================
 
+
     public void setUsername(String username) {
         this.currentUsername = username;
         if (headerController != null) {
             headerController.setUsername(username);
+
         }
         refreshAllData();
     }
@@ -111,13 +113,25 @@ public class DashboardController implements Initializable {
 
     private void refreshUsers() {
         HttpClientUtil.sendGet("/api/users", (responseBody) -> {
-            List<UserData> userList = gson.fromJson(responseBody,
-                    new TypeToken<List<UserData>>(){}.getType());
+            if (responseBody == null || responseBody.trim().isEmpty()) {
+                System.err.println("ERROR: Users response is empty");
+                return;
+            }
 
-            Platform.runLater(() -> {
-                availableUsers.clear();
-                availableUsers.addAll(userList);
-            });
+            try {
+                List<UserData> userList = gson.fromJson(responseBody,
+                        new TypeToken<List<UserData>>(){}.getType());
+
+                Platform.runLater(() -> {
+                    if (userList != null) {
+                        availableUsers.clear();
+                        availableUsers.addAll(userList);  // ✅ ObservableList כבר עדכנה אוטומטית
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("ERROR parsing users: " + e.getMessage());
+                e.printStackTrace();
+            }
         }, this::handleError);
     }
 
@@ -125,7 +139,7 @@ public class DashboardController implements Initializable {
         HttpClientUtil.sendGet("/api/programs", (responseBody) -> {
             List<ProgramDTO> programList = gson.fromJson(responseBody,
                     new TypeToken<List<ProgramDTO>>(){}.getType());
-
+            //programsController.updateTable(programList);
             Platform.runLater(() -> {
                 programs.clear();
                 programs.addAll(programList);
@@ -161,6 +175,10 @@ public class DashboardController implements Initializable {
 
     private void handleFileLoaded(String filename) {
         System.out.println("File loaded: " + filename);
+       /* ProgramDTO programDTO = //GET;
+       programsController.setPrograms(programDTO);//getProgramDTO
+        functionsController.setFunctions(programDTO.getFunctions);*/
+
         refreshPrograms();
         refreshFunctions();
     }
@@ -228,11 +246,11 @@ public class DashboardController implements Initializable {
     }
 
     private void showAlert(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+      /*  Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
-        alert.showAndWait();
+        alert.showAndWait();*/
     }
 
     private void showInfo(String title, String message) {

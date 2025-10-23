@@ -12,7 +12,7 @@
          <children>
             <VBox prefHeight="375.0" prefWidth="236.0">
                <children>
-                  <TableView fx:id="variablesTable" prefHeight="253.0" prefWidth="236.0">
+                  <TableView fx:id="usersTable" prefHeight="253.0" prefWidth="236.0">
                     <columns>
                       <TableColumn fx:id="userName" prefWidth="77.0" text="User" />
                         <TableColumn fx:id="programs" prefWidth="47.5" text="Programs" />

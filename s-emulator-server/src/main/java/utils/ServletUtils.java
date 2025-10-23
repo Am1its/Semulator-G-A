@@ -1,46 +1,34 @@
 package main.java.utils;
 
 import jakarta.servlet.ServletContext;
-import all.logic.Engine;
-import managers.ProgramManager;
 import main.java.managers.UserManager;
-
+import main.java.managers.ProgramManager;
+import all.logic.Engine;
 
 public class ServletUtils {
-    private static final String ENGINE_ATTR = "appEngine";
-    private static final String USER_MGR_ATTR = "userManager";
-    private static final String PROG_MGR_ATTR = "programManager";
 
-    public static Engine getEngine(ServletContext ctx) {
-        synchronized(ctx) {
-            Engine e = (Engine) ctx.getAttribute(ENGINE_ATTR);
-            if (e == null) {
-                e = new Engine();
-                ctx.setAttribute(ENGINE_ATTR, e);
-            }
-            return e;
+    private static final String ENGINE = "engine";
+    private static final String USER_MANAGER = "userManager";
+    private static final String PROGRAM_MANAGER = "programManager";
+
+    public static synchronized Engine getEngine(ServletContext context) {
+        if (context.getAttribute(ENGINE) == null) {
+            context.setAttribute(ENGINE, new Engine());
         }
+        return (Engine) context.getAttribute(ENGINE);
     }
 
-    public static UserManager getUserManager(ServletContext ctx) {
-        synchronized(ctx) {
-            UserManager um = (UserManager) ctx.getAttribute(USER_MGR_ATTR);
-            if (um == null) {
-                um = UserManager.getInstance();
-                ctx.setAttribute(USER_MGR_ATTR, um);
-            }
-            return um;
+    public static synchronized UserManager getUserManager(ServletContext context) {
+        if (context.getAttribute(USER_MANAGER) == null) {
+            context.setAttribute(USER_MANAGER, UserManager.getInstance());
         }
+        return (UserManager) context.getAttribute(USER_MANAGER);
     }
 
-    public static ProgramManager getProgramManager(ServletContext ctx) {
-        synchronized(ctx) {
-            ProgramManager pm = (ProgramManager) ctx.getAttribute(PROG_MGR_ATTR);
-            if (pm == null) {
-                pm = ProgramManager.getInstance();
-                ctx.setAttribute(PROG_MGR_ATTR, pm);
-            }
-            return pm;
+    public static synchronized ProgramManager getProgramManager(ServletContext context) {
+        if (context.getAttribute(PROGRAM_MANAGER) == null) {
+            context.setAttribute(PROGRAM_MANAGER, ProgramManager.getInstance());
         }
+        return (ProgramManager) context.getAttribute(PROGRAM_MANAGER);
     }
 }

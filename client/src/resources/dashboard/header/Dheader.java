@@ -140,6 +140,7 @@ public class Dheader {
                     Map<String, String> requestData = new HashMap<>();
                     requestData.put("username", currentUsername);
                     requestData.put("filename", file.getName());
+                    requestData.put("filepath", file.getAbsolutePath());
                     requestData.put("content", fileContent);
 
                     String json = gson.toJson(requestData);

@@ -3,11 +3,11 @@ package dto;
 public class UserData {
 
     private String username;
-    private int programsUploaded;
-    private int functionsContributed;
-    private int credits;
-    private int creditsSpent;
-    private int totalRuns;
+    private Integer programsUploaded;
+    private Integer functionsContributed;
+    private Integer credits;
+    private Integer creditsSpent;
+    private Integer totalRuns;
 
     // Constructor
     public UserData(String username, int programsUploaded, int functionsContributed,
@@ -25,9 +25,9 @@ public class UserData {
 
     // Getters
     public String getUsername() { return username; }
-    public int getProgramsUploaded() { return programsUploaded; }
-    public int getFunctionsContributed() { return functionsContributed; }
-    public int getCredits() { return credits; }
-    public int getCreditsSpent() { return creditsSpent; }
-    public int getTotalRuns() { return totalRuns; }
+    public Integer getprogramsUploaded() { return programsUploaded; }
+    public Integer getfunctionsContributed() { return functionsContributed; }
+    public Integer getCredits() { return credits; }
+    public Integer getCreditsSpent() { return creditsSpent; }
+    public Integer getTotalRuns() { return totalRuns; }
 }

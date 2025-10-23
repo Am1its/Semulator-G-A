@@ -15,6 +15,8 @@ import all.logic.label.LabelImpl;
 import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.label.Label;
+import main.java.managers.ProgramManager;
+import main.java.managers.UserManager;
 
 public class Engine {
 
@@ -47,6 +49,8 @@ public class Engine {
     public boolean hasProgramLoaded() {
         return programLoaded;
     }
+
+
 
 
     public void programLoad(String filename) throws Exception {
@@ -321,5 +325,39 @@ public class Engine {
     public List<Function> getFunctions() {
         return program.getFunctions();
     }
+
+    /**
+     * Load program from XML content
+     */
+    public void programLoad(String username, String filename,String path) throws Exception {
+        // Extract program name
+        String programName = filename.replace(".xml", "");
+
+        programLoad(path);
+
+        // ✅ Get program metadata
+        int basicInstructions = program.getBasicInstructions();
+        int maxDegree = program.calculateMaxDegree();
+
+        // ✅ Save program to ProgramManager
+        ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
+
+        // ✅ Save each function
+        for (Function function : program.getFunctions()) {
+            ProgramManager.getInstance().addFunction(
+                    function.getName(),
+                    programName,
+                    username,
+                    function.getBasicInstructions(),
+                    function.calculateMaxDegree()
+            );
+        }
+
+        // ✅ Update UserManager
+        UserManager.getInstance().addUser(username); // Create if doesn't exist
+        UserManager.getInstance().addProgramToUser(username, programName);
+    }
+
+
 }
 

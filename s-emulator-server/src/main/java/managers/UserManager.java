@@ -158,7 +158,14 @@ public class UserManager {
         List<UserData> userDataList = new ArrayList<>();
 
         for (User user : users.values()) {
-            UserData userData = new UserData(user.getUsername(),user.getCredits(),user.getCreditsSpent(),user.getExecutionCount(),user.getProgramCount(),15);
+            UserData userData = new UserData(
+                    user.getUsername(),          // username
+                    user.getProgramCount(),      // programsUploaded
+                    0,                           // functionsContributed (אין לך אותו עדיין)
+                    user.getCredits(),           // credits
+                    user.getCreditsSpent(),      // creditsSpent
+                    user.getExecutionCount()     // totalRuns
+            );
 
             userDataList.add(userData);
         }
@@ -166,12 +173,14 @@ public class UserManager {
         return userDataList;
     }
 
+
     /**
      * Get user count
      */
     public int getUserCount() {
         return users.size();
     }
+
 
     /**
      * Get user's uploaded programs

@@ -1,4 +1,3 @@
-/*
 
 package main.java.servlets;
 
@@ -54,4 +53,3 @@ public class UsersServlet extends HttpServlet {
     }
 }
 
-*/

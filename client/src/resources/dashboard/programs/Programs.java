@@ -8,6 +8,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class Programs {
@@ -19,6 +20,7 @@ public class Programs {
     @FXML private TableColumn<ProgramDTO, Integer> Binstructions;
     @FXML private TableColumn<ProgramDTO, Integer> maxDegree;
     @FXML private TableColumn<ProgramDTO, Integer> executeNums;
+    @FXML private TableColumn<ProgramDTO, Integer> avgCredits;
 
     private Consumer<String> executeAction;
 
@@ -34,6 +36,7 @@ public class Programs {
         Binstructions.setCellValueFactory(new PropertyValueFactory<>("basicInstructions"));
         maxDegree.setCellValueFactory(new PropertyValueFactory<>("maxDegree"));
         executeNums.setCellValueFactory(new PropertyValueFactory<>("executeCount"));
+        avgCredits.setCellValueFactory(new PropertyValueFactory<>("averageCredits"));
     }
 
     private void setupEventHandlers() {
@@ -49,6 +52,11 @@ public class Programs {
         );
     }
 
+
+    public void updateTable(List<ProgramDTO> programList) {
+            table.setItems((ObservableList<ProgramDTO>) programList);
+
+    }
     public void setPrograms(ObservableList<ProgramDTO> programs) {
         table.setItems(programs);
     }

@@ -10,7 +10,7 @@ import main.java.utils.ServletUtils;
 import all.logic.Engine;
 
 
-
+import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -19,7 +19,6 @@ import java.util.Map;
 public class UploadServlet extends HttpServlet {
 
     private final Gson gson = new Gson();
-
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -40,47 +39,57 @@ public class UploadServlet extends HttpServlet {
 
             String username = requestData.get("username");
             String filename = requestData.get("filename");
-            String content = requestData.get("content");
+            String path = requestData.get("filepath");
 
-            // Validation
-            if (username == null || username.isEmpty()) {
+            if (username == null || username.trim().isEmpty()) {
                 responseData.put("success", false);
                 responseData.put("message", "Username is required");
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().write(gson.toJson(responseData));
                 return;
             }
 
             if (filename == null || !filename.toLowerCase().endsWith(".xml")) {
                 responseData.put("success", false);
-                responseData.put("message", "File must be XML format");
+                responseData.put("message", "File must be XML format (.xml)");
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().write(gson.toJson(responseData));
                 return;
             }
 
-            if (content == null || content.isEmpty()) {
+            File file = new File(path);
+            if (!file.exists()) {
                 responseData.put("success", false);
-                responseData.put("message", "File content is empty");
+                responseData.put("message", "File does not exist: " + path);
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().write(gson.toJson(responseData));
                 return;
             }
 
-            // Get Engine from ServletContext
+            // ✅ Get Engine and load program WITH username!
             Engine engine = ServletUtils.getEngine(getServletContext());
+            // ✅ Pass username, filename, and content
+            engine.programLoad(username, filename,path);
 
-            // Load program (Engine will validate XML)
-           // engine.uploadProgram(username, filename, content);
-
+            // ✅ Success response
             responseData.put("success", true);
             responseData.put("message", "Program uploaded successfully");
             responseData.put("programName", filename.replace(".xml", ""));
+            responseData.put("filename", filename);
 
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(gson.toJson(responseData));
 
+        } catch (IllegalArgumentException e) {
+            responseData.put("success", false);
+            responseData.put("message", "Invalid XML format: " + e.getMessage());
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(gson.toJson(responseData));
+
         } catch (Exception e) {
             responseData.put("success", false);
-            responseData.put("message", e.getMessage());
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            responseData.put("message", "Server error: " + e.getMessage());
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write(gson.toJson(responseData));
         }
     }

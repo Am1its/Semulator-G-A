@@ -1,6 +1,5 @@
-package java.main.servlets;
+package main.java.servlets;
 
-import all.logic.Engine;
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -8,8 +7,10 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import main.java.utils.ServletUtils;
-
+import main.java.managers.ProgramManager;
+import dto.FunctionDTO;
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet(name = "FunctionsServlet", urlPatterns = {"/api/functions"})
 public class FunctionsServlet extends HttpServlet {
@@ -24,12 +25,15 @@ public class FunctionsServlet extends HttpServlet {
         response.setCharacterEncoding("UTF-8");
 
         try {
-            Engine engine = ServletUtils.getEngine(getServletContext());
-            //List<FunctionDTO> functions = engine.getAllFunctions();
+            // ✅ Get ProgramManager
+            ProgramManager programManager = ServletUtils.getProgramManager(getServletContext());
 
-           // String json = gson.toJson(functions);
+
+            List<FunctionDTO> functions = programManager.getAllFunctions();
+
+            String json = gson.toJson(functions);
             response.setStatus(HttpServletResponse.SC_OK);
-            //response.getWriter().write(json);
+            response.getWriter().write(json);
 
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

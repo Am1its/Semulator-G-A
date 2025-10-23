@@ -14,6 +14,7 @@ public interface Program {
     void addInputVariable(Variable v);
     List<String> getLabels();
     List<Function> getFunctions();
+    int getBasicInstructions();
 
 
 }

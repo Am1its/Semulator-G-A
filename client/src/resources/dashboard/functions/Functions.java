@@ -1,6 +1,7 @@
 package resources.dashboard.functions;
 
 import dto.FunctionDTO;
+import dto.ProgramDTO;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -8,6 +9,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public class Functions {
@@ -49,9 +51,12 @@ public class Functions {
         );
     }
 
+
+    public void updateTable(List<ProgramDTO> programList) {}
+
     public void setFunctions(ObservableList<FunctionDTO> functions) {
-        table.setItems(functions);
-    }
+    table.setItems(functions);
+}
 
     public void setOnExecuteAction(Consumer<String> action) {
         this.executeAction = action;

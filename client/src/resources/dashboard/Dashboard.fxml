@@ -27,7 +27,7 @@
          <!-- הכותרת העליונה -->
          <top>
             <!-- אם Dheader.fxml באותה תיקייה: -->
-            <fx:include source="header/Dheader.fxml"/>
+            <fx:include fx:id="header" source="header/Dheader.fxml"/>
             <!-- לדוגמה אם הוא בתיקייה header/, שנה ל:
             <fx:include source="header/Dheader.fxml"/>
             -->
@@ -53,19 +53,19 @@
                </rowConstraints>
 
                <!-- ריבוע שמאל-עליון: Available Users -->
-               <fx:include source="availableUsers/AvailableUsers.fxml"
+               <fx:include fx:id="availableUsersGrid" source="availableUsers/AvailableUsers.fxml"
                            GridPane.columnIndex="0" GridPane.rowIndex="0"/>
 
                <!-- ריבוע ימין-עליון: Available Programs -->
-               <fx:include source="programs/Programs.fxml"
+               <fx:include fx:id="programsGrid" source="programs/Programs.fxml"
                            GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
                <!-- ריבוע שמאל-תחתון: Users History / Statistics -->
-               <fx:include source="statistics/statistics.fxml"
+               <fx:include fx:id="statisticsGrid" source="statistics/statistics.fxml"
                            GridPane.columnIndex="0" GridPane.rowIndex="1"/>
 
                <!-- ריבוע ימין-תחתון: Available Functions -->
-               <fx:include source="functions/Functions.fxml"
+               <fx:include fx:id="functionsGrid" source="functions/Functions.fxml"
                            GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
             </GridPane>

@@ -4,6 +4,7 @@ import all.logic.instruction.Instruction;
 
 import java.util.*;
 
+import all.logic.instruction.SyntheticInstruction;
 import all.logic.variable.Variable;
 import all.logic.variable.VariableType;
 import all.logic.label.Label;
@@ -97,5 +98,13 @@ public class ProgramImpl implements Program{
     @Override
     public List<Function> getFunctions() {
         return new ArrayList<>(functions.values());
+    }
+    @Override
+    public int getBasicInstructions() {
+        int counter=0;
+        for(Instruction inst: instructions)
+            if(inst instanceof SyntheticInstruction)
+                counter++;
+        return counter;
     }
 }

@@ -8,5 +8,6 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="UI" exported="" />
+    <orderEntry type="module" module-name="s-emulator-server" exported="" />
   </component>
 </module>
