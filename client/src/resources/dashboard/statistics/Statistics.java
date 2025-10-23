@@ -32,6 +32,6 @@ public class Statistics {
     }
 
     public void setStatistics(ObservableList<StatisticsDTO> statistics) {
-        table.setItems(statistics);
+        //table.setItems(statistics);
     }
 }

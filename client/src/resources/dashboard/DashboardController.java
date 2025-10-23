@@ -23,11 +23,12 @@ import java.util.ResourceBundle;
 
 public class DashboardController implements Initializable {
 
-    @FXML private Statistics statisticsController;
+    @FXML private Statistics statisticsGridController;
     @FXML private Dheader headerController;
-    @FXML private Functions functionsController;
-    @FXML private Programs programsController;
-    @FXML private AvailableUsers availableUsersController;
+    @FXML private Functions functionsGridController;
+    @FXML private Programs programsGridController;
+    @FXML private AvailableUsers availableUsersGridController;
+
 
     private final Gson gson = new Gson();
     private String currentUsername;
@@ -71,34 +72,34 @@ public class DashboardController implements Initializable {
         }
 
         // Programs controller callbacks
-        if (programsController != null) {
-            programsController.setOnExecuteAction(this::handleExecuteProgram);
+        if (programsGridController != null) {
+            programsGridController.setOnExecuteAction(this::handleExecuteProgram);
         }
 
         // Functions controller callbacks
-        if (functionsController != null) {
-            functionsController.setOnExecuteAction(this::handleExecuteFunction);
+        if (functionsGridController != null) {
+            functionsGridController.setOnExecuteAction(this::handleExecuteFunction);
         }
 
         // Available Users controller callbacks
-        if (availableUsersController != null) {
-            availableUsersController.setOnUserSelected(this::handleUserSelected);
+        if (availableUsersGridController != null) {
+            availableUsersGridController.setOnUserSelected(this::handleUserSelected);
         }
     }
 
     private void initializeUIState() {
         // Initialize all tables with empty data
-        if (availableUsersController != null) {
-            availableUsersController.setUsers(availableUsers);
+        if (availableUsersGridController != null) {
+            availableUsersGridController.setUsers(availableUsers);
         }
-        if (programsController != null) {
-            programsController.setPrograms(programs);
+        if (programsGridController != null) {
+            programsGridController.setPrograms(programs);
         }
-        if (functionsController != null) {
-            functionsController.setFunctions(functions);
+        if (functionsGridController != null) {
+            functionsGridController.setFunctions(functions);
         }
-        if (statisticsController != null) {
-            statisticsController.setStatistics(statistics);
+        if (statisticsGridController != null) {
+            statisticsGridController.setStatistics(statistics);
         }
     }
 
@@ -126,6 +127,7 @@ public class DashboardController implements Initializable {
                     if (userList != null) {
                         availableUsers.clear();
                         availableUsers.addAll(userList);  // ✅ ObservableList כבר עדכנה אוטומטית
+                        availableUsersGridController.setUsers(availableUsers);
                     }
                 });
             } catch (Exception e) {
@@ -143,6 +145,7 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 programs.clear();
                 programs.addAll(programList);
+                programsGridController.setPrograms(programs);
             });
         }, this::handleError);
     }
@@ -155,6 +158,7 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 functions.clear();
                 functions.addAll(functionList);
+                //functionsGridController.setFunctions(functions);
             });
         }, this::handleError);
     }
@@ -167,6 +171,7 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 statistics.clear();
                 statistics.addAll(statsList);
+                //statisticsGridController.setStatistics(statistics);
             });
         }, this::handleError);
     }
