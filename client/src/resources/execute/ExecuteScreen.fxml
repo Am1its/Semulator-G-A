@@ -15,21 +15,21 @@
 
          <!-- Header (משתרע על כל הרוחב) -->
          <top>
-            <fx:include source="header/header.fxml"/>
+            <fx:include fx:id="header" source="header/header.fxml"/>
          </top>
 
          <!-- Center: שני פאנלים בשורה (שמאל גדול, ימין קטן) -->
          <center>
             <HBox spacing="10">
                <!-- שמאל = Instructions -->
-               <fx:include source="instructions/Instructions.fxml"/>
+               <fx:include fx:id="instructions" source="instructions/Instructions.fxml"/>
                <!-- מוודא שהוא יתרחב הכי הרבה -->
                <HBox.hgrow>
                   <Priority>ALWAYS</Priority>
                </HBox.hgrow>
 
                <!-- ימין = Debug Panel -->
-               <fx:include source="DebugExecute/Debug_Execution.fxml"/>
+               <fx:include fx:id="debugExecution" source="DebugExecute/Debug_Execution.fxml"/>
             </HBox>
          </center>
 
