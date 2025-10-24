@@ -52,7 +52,6 @@ public class Functions {
     }
 
 
-    public void updateTable(List<ProgramDTO> programList) {}
 
     public void setFunctions(ObservableList<FunctionDTO> functions) {
     table.setItems(functions);

@@ -64,8 +64,10 @@ public class UserManager {
         }
 
         public void addProgram(String programName) {
+
             uploadedPrograms.add(programName);
         }
+
 
         public int getProgramCount() {
 

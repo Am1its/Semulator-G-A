@@ -341,9 +341,9 @@ public class Engine {
 
         // ✅ Save program to ProgramManager
         ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
-
         // ✅ Save each function
         for (Function function : program.getFunctions()) {
+
             ProgramManager.getInstance().addFunction(
                     function.getName(),
                     programName,

@@ -53,10 +53,7 @@ public class Programs {
     }
 
 
-    public void updateTable(List<ProgramDTO> programList) {
-            table.setItems((ObservableList<ProgramDTO>) programList);
 
-    }
     public void setPrograms(ObservableList<ProgramDTO> programs) {
         table.setItems(programs);
     }

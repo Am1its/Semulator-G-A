@@ -46,8 +46,8 @@ public class AvailableUsers {
     private void setupTable() {
         userName.setCellValueFactory(new PropertyValueFactory<>("username"));
         programs.setCellValueFactory(new PropertyValueFactory<>("programsUploaded"));
-        availableCredits.setCellValueFactory(new PropertyValueFactory<>("credits"));
         functions.setCellValueFactory(new PropertyValueFactory<>("functionsContributed"));
+        availableCredits.setCellValueFactory(new PropertyValueFactory<>("credits"));
         creditsSpent.setCellValueFactory(new PropertyValueFactory<>("creditsSpent"));
         runs.setCellValueFactory(new PropertyValueFactory<>("totalRuns"));
     }
@@ -67,7 +67,6 @@ public class AvailableUsers {
     }
 
     public void setUsers(ObservableList<UserData> users) {
-       System.out.println("nullllll");
         for(UserData user : users) {
             System.out.println(user.getUsername());
         }

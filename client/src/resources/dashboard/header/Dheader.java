@@ -261,6 +261,7 @@ public class Dheader {
 
             Platform.runLater(() -> {
                 availableCredits.setText(String.valueOf(user.getCredits()));
+
                 totalCredits.setText(String.valueOf(
                         user.getCredits() + user.getCreditsSpent()
                 ));

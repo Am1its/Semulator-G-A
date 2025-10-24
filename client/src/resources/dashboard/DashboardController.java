@@ -141,7 +141,7 @@ public class DashboardController implements Initializable {
         HttpClientUtil.sendGet("/api/programs", (responseBody) -> {
             List<ProgramDTO> programList = gson.fromJson(responseBody,
                     new TypeToken<List<ProgramDTO>>(){}.getType());
-            //programsController.updateTable(programList);
+
             Platform.runLater(() -> {
                 programs.clear();
                 programs.addAll(programList);

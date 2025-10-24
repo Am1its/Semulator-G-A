@@ -25,8 +25,8 @@ public class UserData {
 
     // Getters
     public String getUsername() { return username; }
-    public Integer getprogramsUploaded() { return programsUploaded; }
-    public Integer getfunctionsContributed() { return functionsContributed; }
+    public Integer getProgramsUploaded() { return programsUploaded; }
+    public Integer getFunctionsContributed() { return functionsContributed; }
     public Integer getCredits() { return credits; }
     public Integer getCreditsSpent() { return creditsSpent; }
     public Integer getTotalRuns() { return totalRuns; }
