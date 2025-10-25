@@ -1,6 +1,7 @@
 package resources.dashboard.availableUsers;
 
 import dto.UserData;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -33,16 +34,6 @@ public class AvailableUsers {
     }
 
 
-/*    private void setupTable() {
-        userName.setCellValueFactory(cd -> new ReadOnlyStringWrapper(cd.getValue().getUsername()));
-        programs.setCellValueFactory(cd -> new ReadOnlyObjectWrapper<>(cd.getValue().getProgramsUploaded()));
-        availableCredits.setCellValueFactory(cd -> new ReadOnlyObjectWrapper<>(cd.getValue().getCredits()));
-        functions.setCellValueFactory(cd -> new ReadOnlyObjectWrapper<>(cd.getValue().getFunctionsContributed()));
-        creditsSpent.setCellValueFactory(cd -> new ReadOnlyObjectWrapper<>(cd.getValue().getCreditsSpent()));
-        runs.setCellValueFactory(cd -> new ReadOnlyObjectWrapper<>(cd.getValue().getTotalRuns()));
-    }*/
-
-
     private void setupTable() {
         userName.setCellValueFactory(new PropertyValueFactory<>("username"));
         programs.setCellValueFactory(new PropertyValueFactory<>("programsUploaded"));
@@ -67,10 +58,10 @@ public class AvailableUsers {
     }
 
     public void setUsers(ObservableList<UserData> users) {
-        for(UserData user : users) {
-            System.out.println(user.getUsername());
-        }
-        usersTable.setItems(users);
+        Platform.runLater(() -> {
+            usersTable.setItems(users);
+            usersTable.refresh();
+        });
     }
 
     public void setOnUserSelected(Consumer<String> action) {

@@ -13,6 +13,8 @@ public class UserManager {
 
     // Thread-safe storage
     private final Map<String, User> users = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> programFunctions = new ConcurrentHashMap<>();
+
 
     // Inner User class
     private static class User {
@@ -24,7 +26,7 @@ public class UserManager {
 
         public User(String username) {
             this.username = username;
-            this.credits = 10; // Initial credits
+            this.credits = 10;
             this.creditsSpent = 0;
             this.executionCount = 0;
             this.uploadedPrograms = new HashSet<>();
@@ -153,17 +155,52 @@ public class UserManager {
         }
     }
 
+    public synchronized void addProgramWithFunctions(String username, String programName, Set<String> functionNames) {
+        User user = users.get(username);
+        if (user != null) {
+            user.addProgram(programName);
+
+            // Store functions for this program
+            if (functionNames != null && !functionNames.isEmpty()) {
+                programFunctions.put(programName, new HashSet<>(functionNames));
+                System.out.println("✓ Added program '" + programName + "' with " + functionNames.size() + " functions");
+            }
+        }
+    }
+
+    public int getUserFunctionsCount(String username) {
+        User user = users.get(username);
+        if (user == null) {
+            return 0;
+        }
+
+        int totalFunctions = 0;
+        Set<String> userPrograms = user.getUploadedPrograms();
+
+        for (String programName : userPrograms) {
+            Set<String> functions = programFunctions.get(programName);
+            if (functions != null) {
+                totalFunctions += functions.size();
+            }
+        }
+
+        return totalFunctions;
+    }
+
     /**
      * Get all user data as DTOs
      */
     public List<UserData> getAllUsers() {
         List<UserData> userDataList = new ArrayList<>();
 
+
         for (User user : users.values()) {
+            int functionsCount = getUserFunctionsCount(user.getUsername());
+
             UserData userData = new UserData(
                     user.getUsername(),          // username
                     user.getProgramCount(),      // programsUploaded
-                    0,                           // functionsContributed (אין לך אותו עדיין)
+                    functionsCount,            // functionsContributed
                     user.getCredits(),           // credits
                     user.getCreditsSpent(),      // creditsSpent
                     user.getExecutionCount()     // totalRuns
@@ -197,5 +234,6 @@ public class UserManager {
      */
     public synchronized void clearAll() {
         users.clear();
+        programFunctions.clear();
     }
 }

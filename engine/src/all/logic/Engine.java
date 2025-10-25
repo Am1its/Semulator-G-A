@@ -330,7 +330,7 @@ public class Engine {
      * Load program from XML content
      */
     public void programLoad(String username, String filename,String path) throws Exception {
-        // Extract program name
+        //✅ Extract program name
         String programName = filename.replace(".xml", "");
 
         programLoad(path);
@@ -339,11 +339,12 @@ public class Engine {
         int basicInstructions = program.getBasicInstructions();
         int maxDegree = program.calculateMaxDegree();
 
-        // ✅ Save program to ProgramManager
-        ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
-        // ✅ Save each function
+        // ✅ Collect function names from program
+        Set<String> functionNames = new HashSet<>();
         for (Function function : program.getFunctions()) {
+            functionNames.add(function.getName());
 
+            // ✅ Also save each function to ProgramManager
             ProgramManager.getInstance().addFunction(
                     function.getName(),
                     programName,
@@ -354,8 +355,11 @@ public class Engine {
         }
 
         // ✅ Update UserManager
-        UserManager.getInstance().addUser(username); // Create if doesn't exist
+        UserManager.getInstance().addUser(username);
+        ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
         UserManager.getInstance().addProgramToUser(username, programName);
+        UserManager.getInstance().addProgramWithFunctions(username, programName, functionNames);
+
     }
 
 

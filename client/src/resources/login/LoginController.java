@@ -63,7 +63,7 @@ public class LoginController {
                 requestBody.put("username", username);
 
                 // Send POST request
-                String response = HttpClientUtil.sendPost("/api/log_in", requestBody);
+                String response = HttpClientUtil.sendPost("/api/login", requestBody);
 
                 // Parse response
                 LoginResponse loginResponse = gson.fromJson(response, LoginResponse.class);

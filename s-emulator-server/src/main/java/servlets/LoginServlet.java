@@ -1,105 +1,63 @@
-/*
-
 package main.java.servlets;
 
-
 import com.google.gson.Gson;
-//import main.java.dto.UserDTO;
-import main.java.managers.UserManager;
+import dto.LoginResponse;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import main.java.managers.UserManager;
+import main.java.utils.ServletUtils;
+
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Map;
 
+@WebServlet(name = "LoginServlet", urlPatterns = {"/api/login"})
 
 public class LoginServlet extends HttpServlet {
-    private UserManager userManager;
-    private Gson gson;
+
+    private UserManager userManager = UserManager.getInstance();
+    private final Gson gson = new Gson();
 
     @Override
-    public void init() throws ServletException {
-        userManager = UserManager.getInstance();
-        gson = new Gson();
-    }
-
-
-*/
-/**
-     * Handles POST requests for user login
-     * Expected JSON: {"username": "user_name"}
-     * Returns: {"success": true/false, "message": "...", "user": {...}}
-     *//*
-
-
-
-   */
-/* @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Set response content type
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
         try {
-            // Read request body
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = request.getReader().readLine()) != null) {
-                sb.append(line);
-            }
+            String requestBody = request.getReader().lines()
+                    .reduce("", (accumulator, actual) -> accumulator + actual);
 
-            // Parse JSON request
             @SuppressWarnings("unchecked")
-            Map<String, String> requestData = gson.fromJson(sb.toString(), Map.class);
-            String username = requestData != null ? requestData.get("username") : null;
+            Map<String, String> requestData = gson.fromJson(requestBody, Map.class);
 
-            // Attempt login
-            UserManager.LoginResult loginResult = userManager.loginUser(username);
+            String username = requestData.get("username");
 
-            // Prepare response
-            Map<String, Object> responseData = new HashMap<>();
-            responseData.put("success", loginResult.isSuccess());
-            responseData.put("message", loginResult.getMessage());
-
-            if (loginResult.isSuccess()) {
-                // Include user data in response
-                UserDTO user = userManager.getUser(username);
-                responseData.put("user", user);
+            if (username == null || username.trim().isEmpty()) {
+                LoginResponse loginResponse = new LoginResponse(false, "Username cannot be empty",username);
+                response.getWriter().write(gson.toJson(loginResponse));
+                return;
             }
 
-            // Send response
-            PrintWriter out = response.getWriter();
-            out.print(gson.toJson(responseData));
-            out.flush();
+            userManager = ServletUtils.getUserManager(getServletContext());
+
+            boolean success = userManager.addUser(username);
+            String message = success ? "Login successful" : "Username already exists";
+
+            LoginResponse loginResponse = new LoginResponse(success, message, username);
+            response.getWriter().write(gson.toJson(loginResponse));
 
         } catch (Exception e) {
-            // Handle errors
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("success", false);
-            errorResponse.put("message", "Invalid request: " + e.getMessage());
-
-            PrintWriter out = response.getWriter();
-            out.print(gson.toJson(errorResponse));
-            out.flush();
+            LoginResponse loginResponse = new LoginResponse(false, "Server error: " + e.getMessage(),"");// check
+            response.getWriter().write(gson.toJson(loginResponse));
         }
-    }*//*
-
-
-
-
-*/
-/**
-     * Handles GET requests - returns current login service status
-     * Returns: {"totalUsers": 0, "message": "Login service is running"}
-     *//*
-
+    }
 
 
     @Override
@@ -109,14 +67,18 @@ public class LoginServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
+        userManager = ServletUtils.getUserManager(getServletContext());
+
         Map<String, Object> statusResponse = new HashMap<>();
-        statusResponse.put("totalUsers", userManager.getUserCount());
+        statusResponse.put("total Users",userManager.getUserCount());
         statusResponse.put("message", "Login service is running");
 
         PrintWriter out = response.getWriter();
         out.print(gson.toJson(statusResponse));
         out.flush();
     }
+
 }
 
-*/
+
+
