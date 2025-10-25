@@ -51,11 +51,8 @@ public class Programs {
             if (selected != null && dashboardController != null) {
 
                 // ✅ FIXED: Navigate to execution screen with proper parameters
-                dashboardController.navigateToExecutionScreen(
-                        dashboardController.getCurrentUsername(),
-                        dashboardController.getCurrentCredits(),
-                        selected  // Pass the selected program!
-                );
+                dashboardController.navigateToExecution(selected,null);  // Pass the selected program!
+
 
                 // Legacy callback support (if needed)
                 if (executeAction != null) {
