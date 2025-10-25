@@ -4,138 +4,140 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<ScrollPane xmlns="http://javafx.com/javafx/22"
+<ScrollPane xmlns="http://javafx.com/javafx/24"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="resources.execute.ExecuteScreenController"
             fitToWidth="true" fitToHeight="true">
 
    <content>
-      <BorderPane styleClass="root">
+      <BorderPane>
 
          <!-- TOP: Header Section -->
          <top>
-            <VBox styleClass="header-container" spacing="10">
-               <padding>
-                  <Insets top="20" right="25" bottom="20" left="25"/>
-               </padding>
-
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #f0f0f0;">
                <!-- Title -->
-               <Label fx:id="titleLabel"
-                      text="S-Emulator - Execution Screen"
-                      styleClass="header-title"/>
+               <Label text="S-Emulator - Execution Screen"
+                      style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
 
-               <!-- Navigation Breadcrumb -->
-               <HBox spacing="8" alignment="CENTER_LEFT">
-                  <Button text="← Back to Dashboard"
-                          fx:id="backButton"
-                          onAction="#handleBackToDashboard"
-                          style="-fx-background-color: transparent; -fx-text-fill: #1a73e8; -fx-cursor: hand;"/>
+               <!-- User Info Row -->
+               <HBox spacing="20" alignment="CENTER_LEFT">
+                  <Label text="User:" style="-fx-font-weight: bold;"/>
+                  <Label fx:id="usernameLabel" text="N/A"/>
+
+                  <Separator orientation="VERTICAL"/>
+
+                  <Label text="Credits:" style="-fx-font-weight: bold;"/>
+                  <Label fx:id="availableCreditsLabel" text="0"/>
+
+                  <Separator orientation="VERTICAL"/>
+
+                  <Label text="Architecture:" style="-fx-font-weight: bold;"/>
+                  <ComboBox fx:id="architectureSelector" prefWidth="100"/>
                </HBox>
+
+               <!-- Back Button -->
+               <Button fx:id="backToDashboardButton" text="← Back to Dashboard"
+                       style="-fx-padding: 8; -fx-font-size: 12px;"/>
             </VBox>
          </top>
 
-         <!-- CENTER: Main Content -->
+         <!-- CENTER: Main Content (Tabbed) -->
          <center>
-            <VBox spacing="20" style="-fx-background-color: #f5f7fa;">
-               <padding>
-                  <Insets top="25" right="25" bottom="25" left="25"/>
-               </padding>
+            <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-font-size: 12px;">
 
-               <!-- Program/Function Info Card -->
-               <VBox styleClass="section-container" spacing="15">
-                  <Label text="Execution Details" styleClass="label-title"/>
+               <!-- TAB 1: Instructions -->
+               <Tab text="📋 Instructions">
+                  <VBox spacing="10" style="-fx-padding: 10;">
 
-                  <GridPane hgap="15" vgap="12">
-                     <columnConstraints>
-                        <ColumnConstraints percentWidth="25"/>
-                        <ColumnConstraints percentWidth="75"/>
-                     </columnConstraints>
+                     <!-- Original Instructions Table -->
+                     <VBox spacing="5">
+                        <Label text="Original Program" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                        <TableView fx:id="instructionsTable" prefHeight="150">
+                           <columns>
+                              <TableColumn fx:id="instNumberCol" prefWidth="50" text="#"/>
+                              <TableColumn fx:id="instTypeCol" prefWidth="80" text="Type"/>
+                              <TableColumn fx:id="instCommandCol" prefWidth="200" text="Command"/>
+                              <TableColumn fx:id="instCyclesCol" prefWidth="70" text="Cycles"/>
+                              <TableColumn fx:id="instArchCol" prefWidth="70" text="Arch"/>
+                           </columns>
+                        </TableView>
+                     </VBox>
 
-                     <!-- Row 0: Program Name -->
-                     <Label text="Program:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                            style="-fx-font-weight: 600;"/>
-                     <Label fx:id="programNameLabel" text="N/A"
-                            GridPane.columnIndex="1" GridPane.rowIndex="0"
-                            styleClass="info-text"/>
+                     <!-- Summary -->
+                     <TextField fx:id="summaryField" editable="false"
+                                promptText="Program summary..." prefHeight="40"/>
 
-                     <!-- Row 1: Function Name -->
-                     <Label text="Function:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="1"
-                            style="-fx-font-weight: 600;"/>
-                     <Label fx:id="functionNameLabel" text="N/A"
-                            GridPane.columnIndex="1" GridPane.rowIndex="1"
-                            styleClass="info-text"/>
+                     <!-- Architecture Summary -->
+                     <Label text="Architecture Support" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+                     <TextArea fx:id="architectureSummaryArea" editable="false"
+                               prefRowCount="4" wrapText="true"/>
+                  </VBox>
+               </Tab>
 
-                     <!-- Row 2: User -->
-                     <Label text="User:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="2"
-                            style="-fx-font-weight: 600;"/>
-                     <Label fx:id="usernameLabel" text="N/A"
-                            GridPane.columnIndex="1" GridPane.rowIndex="2"
-                            styleClass="success-text"/>
-                  </GridPane>
-               </VBox>
+               <!-- TAB 2: Execution & Debug -->
+               <Tab text="🔬 Debug &amp; Execute">
+                  <VBox spacing="10" style="-fx-padding: 10;">
 
-               <!-- Input Parameters Section -->
-               <VBox styleClass="section-container" spacing="15">
-                  <Label text="Input Parameters" styleClass="label-title"/>
+                     <!-- Control Buttons -->
+                     <HBox spacing="10" alignment="CENTER">
+                        <Button fx:id="executeButton" text="▶ Execute"
+                                style="-fx-padding: 10; -fx-font-size: 13px;"/>
+                        <Button fx:id="debugButton" text="🐛 Debug"
+                                style="-fx-padding: 10; -fx-font-size: 13px;"/>
+                        <Button fx:id="stopButton" text="⏹ Stop" disable="true"
+                                style="-fx-padding: 10; -fx-font-size: 13px; -fx-text-fill: red;"/>
+                     </HBox>
 
-                  <VBox spacing="10" fx:id="inputParametersContainer">
-                     <HBox spacing="15" alignment="CENTER_LEFT">
-                        <Label text="No parameters defined" styleClass="label"
-                               style="-fx-text-fill: #718096;"/>
+                     <!-- Variables Table -->
+                     <VBox spacing="5">
+                        <Label text="Variables State" style="-fx-font-weight: bold;"/>
+                        <TableView fx:id="variablesTable" prefHeight="120">
+                           <columns>
+                              <TableColumn fx:id="variableNameColumn" prefWidth="100" text="Variable"/>
+                              <TableColumn fx:id="variableValueColumn" prefWidth="100" text="Value"/>
+                           </columns>
+                        </TableView>
+                     </VBox>
+
+                     <!-- Status Display -->
+                     <HBox spacing="20" alignment="CENTER">
+                        <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
+                           <Label text="Cycles" style="-fx-font-size: 11px;"/>
+                           <Label fx:id="cyclesLabel" text="0"
+                                  style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        </VBox>
+
+                        <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
+                           <Label text="Result" style="-fx-font-size: 11px;"/>
+                           <Label fx:id="resultLabel" text="N/A"
+                                  style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        </VBox>
+
+                        <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
+                           <Label text="Status" style="-fx-font-size: 11px;"/>
+                           <Label fx:id="statusLabel" text="READY"
+                                  style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        </VBox>
                      </HBox>
                   </VBox>
-               </VBox>
+               </Tab>
 
-               <!-- Execution Control Buttons -->
-               <HBox spacing="15" alignment="CENTER">
-                  <Button text="▶ Execute" fx:id="executeButton"
-                          onAction="#handleExecute"
-                          style="-fx-min-width: 150px; -fx-font-size: 14px;"/>
-                  <Button text="⏸ Pause" fx:id="pauseButton"
-                          disable="true"
-                          style="-fx-min-width: 120px; -fx-background-color: #f59e0b;"/>
-                  <Button text="⏹ Stop" fx:id="stopButton"
-                          disable="true"
-                          style="-fx-min-width: 120px; -fx-background-color: #ef4444;"/>
-               </HBox>
-
-               <!-- Execution Output Section -->
-               <VBox styleClass="section-container" spacing="15">
-                  <Label text="Execution Output" styleClass="label-title"/>
-
-                  <TextArea fx:id="outputTextArea"
-                            editable="false"
-                            wrapText="true"
-                            prefRowCount="12"
-                            promptText="Output will appear here..."
-                            style="-fx-font-family: 'Courier New', monospace; -fx-font-size: 12px;"/>
-               </VBox>
-
-               <!-- Statistics Section -->
-               <HBox spacing="20" alignment="CENTER">
-                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
-                        style="-fx-min-width: 200px;">
-                     <Label text="Instructions Executed" styleClass="label" style="-fx-font-size: 11px;"/>
-                     <Label fx:id="instructionsCountLabel" text="0"
-                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #1a73e8;"/>
+               <!-- TAB 3: History -->
+               <Tab text="📊 History">
+                  <VBox spacing="10" style="-fx-padding: 10;">
+                     <TableView fx:id="historyTable" prefHeight="300">
+                        <columns>
+                           <TableColumn fx:id="histRunCol" prefWidth="60" text="Run"/>
+                           <TableColumn fx:id="histDegreeCol" prefWidth="60" text="Degree"/>
+                           <TableColumn fx:id="histInputsCol" prefWidth="150" text="Inputs"/>
+                           <TableColumn fx:id="histResultCol" prefWidth="80" text="Result"/>
+                           <TableColumn fx:id="histCyclesCol" prefWidth="80" text="Cycles"/>
+                        </columns>
+                     </TableView>
                   </VBox>
+               </Tab>
 
-                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
-                        style="-fx-min-width: 200px;">
-                     <Label text="Execution Time (ms)" styleClass="label" style="-fx-font-size: 11px;"/>
-                     <Label fx:id="executionTimeLabel" text="0"
-                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #16a34a;"/>
-                  </VBox>
-
-                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
-                        style="-fx-min-width: 200px;">
-                     <Label text="Status" styleClass="label" style="-fx-font-size: 11px;"/>
-                     <Label fx:id="statusLabel" text="READY"
-                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #f59e0b;"/>
-                  </VBox>
-               </HBox>
-
-            </VBox>
+            </TabPane>
          </center>
 
       </BorderPane>

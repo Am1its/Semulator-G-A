@@ -1,0 +1,166 @@
+/* ========================================
+   S-EMULATOR DASHBOARD - MODERN STYLE
+   ======================================== */
+
+/* Root Colors */
+.root {
+    -fx-background-color: #f5f7fa;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* ========================================
+   SCROLL PANE
+   ======================================== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ========================================
+   TABLE VIEW
+   ======================================== */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 6, 0, 0, 2);
+}
+
+.table-view .column-header-background {
+    -fx-background-color: linear-gradient(to bottom, #f9fafb, #eef2f5);
+    -fx-border-color: transparent transparent #d1d9e0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-font-weight: 600;
+    -fx-text-fill: #4a5568;
+    -fx-font-size: 12px;
+    -fx-padding: 8px;
+}
+
+.table-view .table-cell {
+    -fx-padding: 6px 8px;
+    -fx-text-fill: #2d3748;
+    -fx-border-color: transparent transparent #e2e8f0 transparent;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f7fafc;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #e6f3ff;
+    -fx-text-fill: #1a73e8;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+.button {
+    -fx-background-color: #1a73e8;
+    -fx-text-fill: white;
+    -fx-font-weight: 500;
+    -fx-padding: 8px 16px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(26, 115, 232, 0.3), 4, 0, 0, 2);
+}
+
+.button:hover {
+    -fx-background-color: #1557b0;
+    -fx-effect: dropshadow(gaussian, rgba(26, 115, 232, 0.5), 6, 0, 0, 3);
+}
+
+.button:pressed {
+    -fx-background-color: #0d47a1;
+    -fx-effect: dropshadow(gaussian, rgba(26, 115, 232, 0.6), 2, 0, 0, 1);
+}
+
+.button:disabled {
+    -fx-background-color: #cbd5e0;
+    -fx-text-fill: #a0aec0;
+    -fx-effect: none;
+}
+
+/* ========================================
+   TEXT FIELD
+   ======================================== */
+.text-field {
+    -fx-background-color: white;
+    -fx-border-color: #d1d9e0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px 12px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #2d3748;
+}
+
+.text-field:focused {
+    -fx-border-color: #1a73e8;
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(26, 115, 232, 0.2), 4, 0, 0, 0);
+}
+
+/* ========================================
+   LABEL
+   ======================================== */
+.label {
+    -fx-text-fill: #2d3748;
+    -fx-font-size: 13px;
+}
+
+.label-header {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #1a73e8;
+}
+
+/* ========================================
+   VBOX & HBOX STYLING
+   ======================================== */
+.vbox, .hbox {
+    -fx-background-color: transparent;
+}
+
+/* ========================================
+   GRID PANE
+   ======================================== */
+.grid-pane {
+    -fx-background-color: transparent;
+    -fx-hgap: 15px;
+    -fx-vgap: 15px;
+}
+
+/* ========================================
+   SECTION CONTAINER (for each panel)
+   ======================================== */
+.section-container {
+    -fx-background-color: white;
+    -fx-border-color: #e1e8ed;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 15px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 8, 0, 0, 2);
+}
+
+/* ========================================
+   HEADER STYLING
+   ======================================== */
+.header-container {
+    -fx-background-color: linear-gradient(to bottom, #ffffff, #f9fafb);
+    -fx-border-color: transparent transparent #e1e8ed transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 15px 20px;
+}

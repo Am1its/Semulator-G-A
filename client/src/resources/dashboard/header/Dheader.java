@@ -99,6 +99,10 @@ public class Dheader {
 
     public Label getUsernameLabel(){ return username;}
 
+    public void updateCredits(int credits){
+        availableCredits.setText(String.valueOf(credits));
+    }
+
     // ==================== FILE LOADING ====================
 
     private void handleLoadFileWithProgress() {

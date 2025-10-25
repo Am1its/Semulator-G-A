@@ -102,6 +102,7 @@ public class LoginController {
 
             // Switch scene
             Stage stage = (Stage) loginButton.getScene().getWindow();
+            DashboardController.setApplicationStage(stage);  // ✅ שמור את Stage
             Scene scene = new Scene(dashboardRoot, 900, 700);
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Dashboard (" + username + ")");

@@ -30,14 +30,16 @@ import java.util.ResourceBundle;
 public class DashboardController implements Initializable {
 
     @FXML private Statistics statisticsGridController;
-    @FXML private Dheader headerController;
+    @FXML private Dheader headerGridController;
     @FXML private Functions functionsGridController;
     @FXML private Programs programsGridController;
     @FXML private AvailableUsers availableUsersGridController;
 
-
+    private static Stage applicationStage;
     private final Gson gson = new Gson();
     private String currentUsername;
+    private int currentCredits;
+
 
     // Observable Lists for data
     private final ObservableList<UserData> availableUsers = FXCollections.observableArrayList();
@@ -57,9 +59,21 @@ public class DashboardController implements Initializable {
 
     public void setUsername(String username) {
         this.currentUsername = username;
-        if (headerController != null) {
-            headerController.setUsername(username);
+        if (headerGridController != null) {
+            headerGridController.setUsername(username);
 
+        }
+        refreshAllData();
+    }
+
+    public static void setApplicationStage(Stage stage) {
+        DashboardController.applicationStage = stage;
+    }
+
+    public void setCredits(int credits) {
+        this.currentCredits = credits;
+        if (headerGridController != null) {
+            headerGridController.updateCredits(credits);
         }
         refreshAllData();
     }
@@ -68,9 +82,9 @@ public class DashboardController implements Initializable {
 
     private void setupEventHandlers() {
         // Header callbacks
-        if (headerController != null) {
-            headerController.setOnLoadFileAction(this::handleFileLoaded);
-            headerController.setOnCreditsUpdated(this::handleCreditsUpdated);
+        if (headerGridController != null) {
+            headerGridController.setOnLoadFileAction(this::handleFileLoaded);
+            headerGridController.setOnCreditsUpdated(this::handleCreditsUpdated);
         }
 
         // Programs controller callbacks
@@ -105,85 +119,34 @@ public class DashboardController implements Initializable {
         }
     }
 
-    public void navigateToExecution(ProgramDTO selectedProgram, FunctionDTO selectedFunction) {
+    public void navigateToExecutionScreen(String username, int credits, ProgramDTO program) {
         try {
-            // Load FXML
-            URL url = getClass().getResource("/resources/execute/ExecuteScreen.fxml");
-            if (url == null) {
-                System.err.println("ERROR: ExecuteScreen.fxml not found at /resources/execute/ExecuteScreen.fxml");
-                return;
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/execute_screen/ExecuteScreen.fxml"));
+            Parent root = loader.load();
+            ExecuteScreenController controller = loader.getController();
+            controller.setUsername(username);
+            controller.setAvailableCredits(credits);
+            controller.setProgramData(program);
+
+            Scene scene = new Scene(root);
+            if (applicationStage != null) {
+                applicationStage.setScene(scene);  // ✅ תמיד יש access
             }
-
-            System.out.println("✓ Loading ExecuteScreen from: " + url);
-            FXMLLoader loader = new FXMLLoader(url);
-            Parent executionRoot = loader.load();
-
-            // Get controller and pass data
-            ExecuteScreenController executionController = loader.getController();
-
-            if (executionController == null) {
-                System.err.println("ERROR: ExecuteScreenController is null!");
-                return;
-            }
-
-            // Set data
-            if (selectedProgram != null) {
-                System.out.println("✓ Setting program: " + selectedProgram.getProgramName());
-                executionController.setProgram(selectedProgram);
-            }
-
-            if (selectedFunction != null) {
-                System.out.println("✓ Setting function: " + selectedFunction.getFunctionName());
-                executionController.setFunction(selectedFunction);
-            }
-
-            executionController.setUsername(this.currentUsername);
-            System.out.println("✓ Username set: " + this.currentUsername);
-
-            // Switch scene
-            Stage stage = (Stage) headerController.getUsernameLabel().getScene().getWindow();
-            Scene scene = new Scene(executionRoot, 1400, 850);
-
-            // Apply CSS
-            try {
-                scene.getStylesheets().add(
-                        getClass().getResource("/resources/dashboard/dashboard-style.css").toExternalForm()
-                );
-            } catch (Exception e) {
-                System.err.println("Warning: Could not load CSS: " + e.getMessage());
-            }
-
-            stage.setScene(scene);
-            stage.setTitle("S-Emulator - Execution (" + this.currentUsername + ")");
-
-            System.out.println("✓ Navigation to ExecuteScreen successful!");
 
         } catch (IOException e) {
-            System.err.println("ERROR loading execution screen: " + e.getMessage());
             e.printStackTrace();
-            //showError("Failed to load execution screen: " + e.getMessage());
-        } catch (Exception e) {
-            System.err.println("UNEXPECTED ERROR: " + e.getMessage());
-            e.printStackTrace();
-            //showError("Unexpected error: " + e.getMessage());
         }
     }
 
+
     private void linkSubControllers() {
-        System.out.println("Linking sub-controllers to Dashboard...");
 
         if (programsGridController != null) {
             programsGridController.setDashboardController(this);
-            System.out.println("✓ Programs controller linked");
-        } else {
-            System.err.println("❌ Programs controller is NULL!");
         }
 
         if (functionsGridController != null) {
             functionsGridController.setDashboardController(this);
-            System.out.println("✓ Functions controller linked");
-        } else {
-            System.err.println("❌ Functions controller is NULL!");
         }
     }
 
@@ -211,7 +174,9 @@ public class DashboardController implements Initializable {
                     if (userList != null) {
                         availableUsers.clear();
                         availableUsers.addAll(userList);  // ✅ ObservableList כבר עדכנה אוטומטית
-                        availableUsersGridController.setUsers(availableUsers);
+                        if (availableUsersGridController != null) {
+                            availableUsersGridController.setUsers(availableUsers);
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -223,50 +188,85 @@ public class DashboardController implements Initializable {
 
     private void refreshPrograms() {
         HttpClientUtil.sendGet("/api/programs", (responseBody) -> {
-            List<ProgramDTO> programList = gson.fromJson(responseBody,
-                    new TypeToken<List<ProgramDTO>>(){}.getType());
+            if (responseBody == null || responseBody.trim().isEmpty()) {
+                System.err.println("ERROR: Programs response is empty");
+                return;
+            }
 
-            Platform.runLater(() -> {
-                programs.clear();
-                programs.addAll(programList);
+            try {
+                List<ProgramDTO> programList = gson.fromJson(responseBody,
+                        new TypeToken<List<ProgramDTO>>(){}.getType());
 
-                if (programsGridController != null) {
-                    programsGridController.setPrograms(programs);
-                }
-            });
+                Platform.runLater(() -> {
+                    if (programList != null) {
+                        programs.clear();
+                        programs.addAll(programList);
+
+                        if (programsGridController != null) {
+                            programsGridController.setPrograms(programs);
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("ERROR parsing programs: " + e.getMessage());
+                e.printStackTrace();
+            }
         }, this::handleError);
     }
 
     private void refreshFunctions() {
         HttpClientUtil.sendGet("/api/functions", (responseBody) -> {
-            List<FunctionDTO> functionList = gson.fromJson(responseBody,
-                    new TypeToken<List<FunctionDTO>>(){}.getType());
+            if (responseBody == null || responseBody.trim().isEmpty()) {
+                System.err.println("ERROR: Functions response is empty");
+                return;
+            }
 
-            Platform.runLater(() -> {
-                functions.clear();
-                functions.addAll(functionList);
+            try {
+                List<FunctionDTO> functionList = gson.fromJson(responseBody,
+                        new TypeToken<List<FunctionDTO>>(){}.getType());
 
-                if (functionsGridController != null) {
-                    functionsGridController.setFunctions(functions);
-                }
+                Platform.runLater(() -> {
+                    if (functionList != null) {
+                        functions.clear();
+                        functions.addAll(functionList);
 
-            });
+                        if (functionsGridController != null) {
+                            functionsGridController.setFunctions(functions);
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("ERROR parsing functions: " + e.getMessage());
+                e.printStackTrace();
+            }
         }, this::handleError);
     }
 
     private void refreshStatistics() {
         HttpClientUtil.sendGet("/api/statistics", (responseBody) -> {
-            List<StatisticsDTO> statsList = gson.fromJson(responseBody,
-                    new TypeToken<List<StatisticsDTO>>(){}.getType());
+            if (responseBody == null || responseBody.trim().isEmpty()) {
+                System.err.println("ERROR: Statistics response is empty");
+                return;
+            }
 
-            Platform.runLater(() -> {
-                statistics.clear();
-                statistics.addAll(statsList);
+            try {
+                List<StatisticsDTO> statsList = gson.fromJson(responseBody,
+                        new TypeToken<List<StatisticsDTO>>(){}.getType());
 
-                if (statisticsGridController != null) {
-                    statisticsGridController.setStatistics(statistics);
-                }
-            });
+                Platform.runLater(() -> {
+                    if (statsList != null) {
+                        statistics.clear();
+                        statistics.addAll(statsList);
+
+                        if (statisticsGridController != null) {
+                            statisticsGridController.setStatistics(statistics);
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                System.err.println("ERROR parsing statistics: " + e.getMessage());
+                e.printStackTrace();
+            }
         }, this::handleError);
     }
 
@@ -279,7 +279,7 @@ public class DashboardController implements Initializable {
     }
 
     private void handleCreditsUpdated(Integer amount) {
-        System.out.println("Credits updated: " + amount);
+        currentCredits = amount;
         refreshUsers();
     }
 
@@ -341,11 +341,11 @@ public class DashboardController implements Initializable {
     }
 
     private void showAlert(String title, String message) {
-      /*  Alert alert = new Alert(Alert.AlertType.ERROR);
+        Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
-        alert.showAndWait();*/
+        alert.showAndWait();
     }
 
     private void showInfo(String title, String message) {
@@ -355,6 +355,18 @@ public class DashboardController implements Initializable {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    // ==================== GETTERS ====================
+
+    public String getCurrentUsername() {
+        return currentUsername;
+    }
+
+    public int getCurrentCredits() {
+        return currentCredits;
+    }
+
+
 
     // ==================== HELPER CLASSES ====================
 

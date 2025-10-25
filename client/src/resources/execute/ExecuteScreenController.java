@@ -1,271 +1,352 @@
 package resources.execute;
 
-import dto.FunctionDTO;
-import dto.ProgramDTO;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+
+import dto.ProgramDTO;
+import http.HttpClientUtil;
+
 
 import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
+import java.util.*;
 
-/**
- * Controller for ExecuteScreen.fxml
- * Handles program/function execution interface
- */
-public class ExecuteScreenController implements Initializable {
+public class ExecuteScreenController  {
 
-    // UI Components - Header
-    @FXML private Label titleLabel;
-    @FXML private Button backButton;
-
-    // UI Components - Details
-    @FXML private Label programNameLabel;
-    @FXML private Label functionNameLabel;
+    // ✅ HEADER ELEMENTS
     @FXML private Label usernameLabel;
+    @FXML private Label availableCreditsLabel;
+    @FXML private ComboBox<Integer> architectureSelector;
 
-    // UI Components - Execution Controls
+    // ✅ INSTRUCTION TABLE
+    @FXML private TableView<InstructionInfo> instructionsTable;
+    @FXML private TableColumn<InstructionInfo, Integer> instNumberCol;
+    @FXML private TableColumn<InstructionInfo, String> instTypeCol;
+    @FXML private TableColumn<InstructionInfo, String> instCommandCol;
+    @FXML private TableColumn<InstructionInfo, Integer> instCyclesCol;
+    @FXML private TableColumn<InstructionInfo, Integer> instArchCol;
+
+    // ✅ DEBUG/EXECUTION ELEMENTS
+    @FXML private VBox variablesPanel;
+    @FXML private VBox cyclesPanel;
+    @FXML private TableView<Variable> variablesTable;
+    @FXML private TableColumn<Variable, String> variableNameColumn;
+    @FXML private TableColumn<Variable, Long> variableValueColumn;
+
+    @FXML private TextField summaryField;
+    @FXML private TextArea architectureSummaryArea;
+
+    // ✅ BUTTONS
     @FXML private Button executeButton;
-    @FXML private Button pauseButton;
+    @FXML private Button debugButton;
     @FXML private Button stopButton;
-    @FXML private TextArea outputTextArea;
+    @FXML private Button backToDashboardButton;
 
-    // UI Components - Statistics
-    @FXML private Label instructionsCountLabel;
-    @FXML private Label executionTimeLabel;
+    // ✅ STATUS LABELS
+    @FXML private Label cyclesLabel;
+    @FXML private Label resultLabel;
     @FXML private Label statusLabel;
 
-    // Data
-    private String username;
-    private ProgramDTO selectedProgram;
-    private FunctionDTO selectedFunction;
-    private boolean isExecuting = false;
+    // ✅ DATA STORAGE
+    private String currentUsername;
+    private int currentCredits;
+    private Map<Integer, Integer> unsupportedInstructionsPerArch = new HashMap<>();
+    private ProgramDTO currentProgram;
+    private ObservableList<InstructionInfo> instructionsData = FXCollections.observableArrayList();
+    private ObservableList<Variable> variablesData = FXCollections.observableArrayList();
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        System.out.println("ExecuteScreen initialized");
-        setupUI();
-    }
+    private static final String EXECUTE_URL = "http://localhost:8080/server/execute";
+    private Gson gson = new Gson();
 
-    /**
-     * Setup initial UI state
-     */
-    private void setupUI() {
-        if (outputTextArea != null) {
-            outputTextArea.setStyle("-fx-control-inner-background: #2d3748; -fx-text-fill: #e2e8f0;");
-        }
-    }
-
-    /**
-     * Set the username for the current session
-     */
-    public void setUsername(String username) {
-        this.username = username;
-        System.out.println("ExecuteScreen - Username set: " + username);
-        updateUI();
-    }
-
-    /**
-     * Set the selected program to execute
-     */
-    public void setProgram(ProgramDTO program) {
-        this.selectedProgram = program;
-        System.out.println("ExecuteScreen - Program set: " +
-                (program != null ? program.getProgramName() : "null"));
-        updateUI();
-    }
-
-    /**
-     * Set the selected function to execute
-     */
-    public void setFunction(FunctionDTO function) {
-        this.selectedFunction = function;
-        System.out.println("ExecuteScreen - Function set: " +
-                (function != null ? function.getFunctionName() : "null"));
-        updateUI();
-    }
-
-    /**
-     * Update UI based on current data
-     */
-    private void updateUI() {
-        Platform.runLater(() -> {
-            // Update title
-            if (titleLabel != null) {
-                String title = "S-Emulator - Execution";
-                if (username != null) {
-                    title += " (" + username + ")";
-                }
-                titleLabel.setText(title);
-            }
-
-            // Update program name
-            if (programNameLabel != null) {
-                programNameLabel.setText(
-                        selectedProgram != null ? selectedProgram.getProgramName() : "N/A"
-                );
-            }
-
-            // Update function name
-            if (functionNameLabel != null) {
-                functionNameLabel.setText(
-                        selectedFunction != null ? selectedFunction.getFunctionName() : "N/A"
-                );
-            }
-
-            // Update username
-            if (usernameLabel != null) {
-                usernameLabel.setText(username != null ? username : "N/A");
-            }
-        });
-    }
-
-    /**
-     * Handle Execute button click
-     */
     @FXML
-    private void handleExecute() {
-        if (isExecuting) {
-            appendOutput("⚠ Already executing...\n");
-            return;
-        }
-
-        if (selectedProgram == null && selectedFunction == null) {
-            appendOutput("❌ No program or function selected!\n");
-            return;
-        }
-
-        isExecuting = true;
-        executeButton.setDisable(true);
-        pauseButton.setDisable(false);
-        stopButton.setDisable(false);
-
-        if (selectedProgram != null) {
-            appendOutput("▶ Starting execution of program: " + selectedProgram.getProgramName() + "\n");
-        } else {
-            appendOutput("▶ Starting execution of function: " + selectedFunction.getFunctionName() + "\n");
-        }
-
-        updateStatus("RUNNING");
-
-        // TODO: Connect to actual execution engine
-        // For now, simulate execution
-        simulateExecution();
+    public void initialize() {
+        setupArchitectureSelector();
+        setupInstructionTableColumns();
+        setupVariablesTableColumns();
+        setupEventHandlers();
     }
 
-    /**
-     * Simulate execution (placeholder)
-     */
-    private void simulateExecution() {
+
+    // ✅ Setup Architecture ComboBox (1-4)
+    private void setupArchitectureSelector() {
+        architectureSelector.getItems().addAll(1, 2, 3, 4);
+        architectureSelector.setValue(1);
+        architectureSelector.setOnAction(e -> onArchitectureChanged());
+    }
+
+    // ✅ Setup Instructions Table Columns - FIXED
+    private void setupInstructionTableColumns() {
+        instNumberCol.setCellValueFactory(new PropertyValueFactory<>("number"));
+        instTypeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
+        instCommandCol.setCellValueFactory(new PropertyValueFactory<>("command"));
+        instCyclesCol.setCellValueFactory(new PropertyValueFactory<>("cycles"));
+        instArchCol.setCellValueFactory(new PropertyValueFactory<>("architecture"));
+
+        instructionsTable.setItems(instructionsData);
+    }
+
+
+
+    // ✅ Setup Variables Table Columns - FIXED
+    private void setupVariablesTableColumns() {
+        variableNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        variableValueColumn.setCellValueFactory(cellData ->
+                new ReadOnlyObjectWrapper<>(cellData.getValue().getValue())
+        );
+
+        variablesTable.setItems(variablesData);
+    }
+
+    private void setupEventHandlers() {
+        executeButton.setOnAction(e -> onExecute());
+        debugButton.setOnAction(e -> onDebug());
+        stopButton.setOnAction(e -> onStop());
+        backToDashboardButton.setOnAction(e -> onBackToDashboard());
+    }
+
+    // ✅ When architecture changes
+    private void onArchitectureChanged() {
+        updateArchitectureSummary();
+        updateExecutionButtons();
+    }
+
+    // ✅ Update summary showing unsupported instructions per architecture
+    private void updateArchitectureSummary() {
+        int selectedArch = architectureSelector.getValue();
+
+        StringBuilder summary = new StringBuilder();
+        for (int i = 1; i <= 4; i++) {
+            int unsupported = unsupportedInstructionsPerArch.getOrDefault(i, 0);
+            boolean isSelected = (i == selectedArch);
+            boolean hasProblems = (unsupported > 0);
+
+            String line = String.format("Architecture %d: %d unsupported", i, unsupported);
+            if (hasProblems) {
+                line = "⚠️ " + line;
+            }
+            if (isSelected) {
+                line = "► " + line;
+            }
+            summary.append(line).append("\n");
+        }
+
+        architectureSummaryArea.setText(summary.toString());
+    }
+
+    // ✅ Update Execute/Debug buttons based on architecture & credits
+    private void updateExecutionButtons() {
+        int selectedArch = architectureSelector.getValue();
+        int unsupported = unsupportedInstructionsPerArch.getOrDefault(selectedArch, 0);
+
+        boolean canExecute = (unsupported == 0) && (currentCredits > 0);
+        executeButton.setDisable(!canExecute);
+        debugButton.setDisable(!canExecute);
+
+        if (!canExecute) {
+            if (unsupported > 0) {
+                executeButton.setStyle("-fx-text-fill: red;");
+                debugButton.setStyle("-fx-text-fill: red;");
+            } else if (currentCredits <= 0) {
+                executeButton.setStyle("-fx-text-fill: orange;");
+                debugButton.setStyle("-fx-text-fill: orange;");
+            }
+        }
+    }
+
+    // ✅ Execute Program
+    private void onExecute() {
+        if (currentProgram == null) {
+            return;
+        }
+
+        int selectedArch = architectureSelector.getValue();
+        executeProgram(selectedArch, false);
+    }
+
+    // ✅ Debug Program
+    private void onDebug() {
+        if (currentProgram == null) {
+            return;
+        }
+
+        int selectedArch = architectureSelector.getValue();
+        executeProgram(selectedArch, true);
+    }
+
+    // ✅ Execute on Server
+    private void executeProgram(int architecture, boolean debug) {
         new Thread(() -> {
             try {
-                for (int i = 1; i <= 10; i++) {
-                    Thread.sleep(300);
-                    int step = i;
-                    Platform.runLater(() -> {
-                        appendOutput("Step " + step + " executed\n");
-                        instructionsCountLabel.setText(String.valueOf(step));
-                    });
-                }
+                JsonObject request = new JsonObject();
+                request.addProperty("username", currentUsername);
+                request.addProperty("programName", currentProgram.getProgramName());
+                request.addProperty("architecture", architecture);
+                request.addProperty("debug", debug);
+
+                String response = HttpClientUtil.sendPost(EXECUTE_URL, request.toString());
+                JsonObject result = gson.fromJson(response, JsonObject.class);
 
                 Platform.runLater(() -> {
-                    appendOutput("✓ Execution completed successfully!\n");
-                    updateStatus("COMPLETED");
-                    resetExecutionButtons();
-                });
+                    if (result.has("success") && result.get("success").getAsBoolean()) {
+                        long cycles = result.get("cycles").getAsLong();
+                        long output = result.get("result").getAsLong();
 
-            } catch (InterruptedException e) {
-                Platform.runLater(() -> {
-                    appendOutput("❌ Execution interrupted!\n");
-                    updateStatus("STOPPED");
-                    resetExecutionButtons();
+                        updateCycles(cycles);
+                        updateResult(output);
+                        updateStatus("COMPLETED");
+
+                    }
                 });
+            } catch (Exception e) {
             }
         }).start();
     }
 
-    /**
-     * Handle Back to Dashboard button
-     */
-    @FXML
-    private void handleBackToDashboard() {
+    private void onStop() {
+        System.out.println("✓ Stop execution");
+        updateStatus("STOPPED");
+    }
+
+    private void onBackToDashboard() {
+        System.out.println("✓ Returning to Dashboard");
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/resources/dashboard/Dashboard.fxml")
-            );
-            Parent dashboardRoot = loader.load();
-
-            // Get Dashboard Controller and set username
-            Object controller = loader.getController();
-            if (controller != null && username != null) {
-                // Use reflection or direct cast depending on your setup
-                try {
-                    controller.getClass().getMethod("setUsername", String.class)
-                            .invoke(controller, username);
-                } catch (Exception e) {
-                    System.err.println("Could not set username on dashboard: " + e.getMessage());
-                }
-            }
-
-            Stage stage = (Stage) backButton.getScene().getWindow();
-            Scene scene = new Scene(dashboardRoot, 1200, 800);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/dashboard/Dashboard.fxml"));
+            Parent root = loader.load();
+            Scene scene = new Scene(root);
+            Stage stage = (Stage) backToDashboardButton.getScene().getWindow();
             stage.setScene(scene);
-            stage.setTitle("S-Emulator - Dashboard (" + username + ")");
-
         } catch (IOException e) {
-            System.err.println("Error loading dashboard: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    /**
-     * Append text to output area
-     */
-    private void appendOutput(String text) {
-        Platform.runLater(() -> {
-            if (outputTextArea != null) {
-                outputTextArea.appendText(text);
+    // ✅ PUBLIC SETTERS
+    public void setUsername(String username) {
+        this.currentUsername = username;
+        usernameLabel.setText("User: " + username);
+    }
+
+    public void setAvailableCredits(int credits) {
+        this.currentCredits = credits;
+        availableCreditsLabel.setText("Available Credits: " + credits);
+    }
+
+    public void setProgramData(ProgramDTO program) {
+        this.currentProgram = program;
+        loadInstructions(program);
+        calculateUnsupportedInstructions();
+        updateArchitectureSummary();
+    }
+
+    // ✅ Load instructions from ProgramDTO
+    private void loadInstructions(ProgramDTO program) {
+        instructionsData.clear();
+        if (program != null && program.getInstructions() != null) {
+            int index = 1;
+            for (Object instr : program.getInstructions()) {
+                InstructionInfo info = new InstructionInfo(
+                        index++,
+                        "INSTRUCTION",
+                        "Command",
+                        5,
+                        1
+                );
+                instructionsData.add(info);
             }
-        });
+        }
     }
 
-    /**
-     * Update status label
-     */
-    private void updateStatus(String status) {
-        Platform.runLater(() -> {
-            if (statusLabel != null) {
-                statusLabel.setText(status);
+    // ✅ Calculate unsupported instructions per architecture
+    private void calculateUnsupportedInstructions() {
+        unsupportedInstructionsPerArch.clear();
+        for (int arch = 1; arch <= 4; arch++) {
+            int count = 0;
+            for (InstructionInfo instr : instructionsData) {
+                if (instr.getArchitecture() > arch) {
+                    count++;
+                }
             }
-        });
+            unsupportedInstructionsPerArch.put(arch, count);
+        }
     }
 
-    /**
-     * Reset execution buttons to initial state
-     */
-    private void resetExecutionButtons() {
-        isExecuting = false;
-        executeButton.setDisable(false);
-        pauseButton.setDisable(true);
-        stopButton.setDisable(true);
+    // ✅ Update display methods
+    public void updateVariable(String name, long value) {
+        for (Variable var : variablesData) {
+            if (var.getName().equals(name)) {
+                var.setValue(value);
+                variablesTable.refresh();
+                return;
+            }
+        }
+        variablesData.add(new Variable(name, value));
     }
 
-    // Getters
-    public String getUsername() {
-        return username;
+    public void updateCycles(long cycles) {
+        if (cyclesLabel != null) {
+            cyclesLabel.setText("⏱️ Cycles: " + cycles);
+        }
     }
 
-    public ProgramDTO getSelectedProgram() {
-        return selectedProgram;
+    public void updateResult(long result) {
+        if (resultLabel != null) {
+            resultLabel.setText("🎯 Result: " + result);
+        }
     }
 
-    public FunctionDTO getSelectedFunction() {
-        return selectedFunction;
+    public void updateStatus(String status) {
+        if (statusLabel != null) {
+            statusLabel.setText("🔴 Status: " + status);
+        }
+    }
+
+
+    // ✅ DATA CLASSES
+    public static class InstructionInfo {
+        private int number;
+        private String type;
+        private String command;
+        private int cycles;
+        private int architecture;
+
+        public InstructionInfo(int number, String type, String command, int cycles, int architecture) {
+            this.number = number;
+            this.type = type;
+            this.command = command;
+            this.cycles = cycles;
+            this.architecture = architecture;
+        }
+
+        public int getNumber() { return number; }
+        public String getType() { return type; }
+        public String getCommand() { return command; }
+        public int getCycles() { return cycles; }
+        public int getArchitecture() { return architecture; }
+    }
+
+
+    public static class Variable {
+        private String name;
+        private long value;
+
+        public Variable(String name, long value) {
+            this.name = name;
+            this.value = value;
+        }
+
+        public String getName() { return name; }
+        public long getValue() { return value; }
+        public void setValue(long v) { this.value = v; }
     }
 }

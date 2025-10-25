@@ -47,12 +47,14 @@ public class Functions {
     private void setupEventHandlers() {
         execute.setOnAction(event -> {
             FunctionDTO selected = table.getSelectionModel().getSelectedItem();
-            if (selected != null) {
+            if (selected != null && dashboardController != null) {
 
-                // ✅ Navigate to execution screen
-                if (dashboardController != null) {
-                    dashboardController.navigateToExecution(null, selected);
-                }
+                // ✅ FIXED: Navigate to execution screen with proper parameters
+                dashboardController.navigateToExecutionScreen(
+                        dashboardController.getCurrentUsername(),
+                        dashboardController.getCurrentCredits(),
+                        null  // For functions, program is null
+                );
 
                 // Legacy callback support (if needed)
                 if (executeAction != null) {
@@ -65,6 +67,8 @@ public class Functions {
                 table.getSelectionModel().selectedItemProperty().isNull()
         );
     }
+
+
 
     private void setupRowHoverEffect() {
         if (table == null) return;

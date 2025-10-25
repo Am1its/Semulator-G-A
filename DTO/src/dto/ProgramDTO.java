@@ -40,4 +40,12 @@ public class ProgramDTO {
 
     public int getAverageCredits() { return averageCredits; }
     public void setAverageCredits(int averageCredits) {this.averageCredits = averageCredits; }
+
+    public Object getInstruction() {
+        return null;
+    }
+
+    public Iterable<? extends Object> getInstructions() {
+        return null;
+    }
 }

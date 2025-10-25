@@ -48,12 +48,14 @@ public class Programs {
     private void setupEventHandlers() {
         execute.setOnAction(event -> {
             ProgramDTO selected = table.getSelectionModel().getSelectedItem();
-            if (selected != null) {
+            if (selected != null && dashboardController != null) {
 
-                // ✅ Navigate to execution screen
-                if (dashboardController != null) {
-                    dashboardController.navigateToExecution(selected, null);
-                }
+                // ✅ FIXED: Navigate to execution screen with proper parameters
+                dashboardController.navigateToExecutionScreen(
+                        dashboardController.getCurrentUsername(),
+                        dashboardController.getCurrentCredits(),
+                        selected  // Pass the selected program!
+                );
 
                 // Legacy callback support (if needed)
                 if (executeAction != null) {
