@@ -8,15 +8,21 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.stage.Stage;
 
 import resources.dashboard.availableUsers.AvailableUsers;
 import resources.dashboard.functions.Functions;
 import resources.dashboard.header.Dheader;
 import resources.dashboard.programs.Programs;
 import resources.dashboard.statistics.Statistics;
+import resources.execute.ExecuteScreenController;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -41,13 +47,9 @@ public class DashboardController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-
-        // Make sure header is properly injected
-       /* if (headerController == null) {
-            System.err.println("ERROR: headerController is NULL!");
-        }*/
         setupEventHandlers();
         initializeUIState();
+        linkSubControllers();
     }
 
     // ==================== PUBLIC METHODS ====================
@@ -103,6 +105,88 @@ public class DashboardController implements Initializable {
         }
     }
 
+    public void navigateToExecution(ProgramDTO selectedProgram, FunctionDTO selectedFunction) {
+        try {
+            // Load FXML
+            URL url = getClass().getResource("/resources/execute/ExecuteScreen.fxml");
+            if (url == null) {
+                System.err.println("ERROR: ExecuteScreen.fxml not found at /resources/execute/ExecuteScreen.fxml");
+                return;
+            }
+
+            System.out.println("✓ Loading ExecuteScreen from: " + url);
+            FXMLLoader loader = new FXMLLoader(url);
+            Parent executionRoot = loader.load();
+
+            // Get controller and pass data
+            ExecuteScreenController executionController = loader.getController();
+
+            if (executionController == null) {
+                System.err.println("ERROR: ExecuteScreenController is null!");
+                return;
+            }
+
+            // Set data
+            if (selectedProgram != null) {
+                System.out.println("✓ Setting program: " + selectedProgram.getProgramName());
+                executionController.setProgram(selectedProgram);
+            }
+
+            if (selectedFunction != null) {
+                System.out.println("✓ Setting function: " + selectedFunction.getFunctionName());
+                executionController.setFunction(selectedFunction);
+            }
+
+            executionController.setUsername(this.currentUsername);
+            System.out.println("✓ Username set: " + this.currentUsername);
+
+            // Switch scene
+            Stage stage = (Stage) headerController.getUsernameLabel().getScene().getWindow();
+            Scene scene = new Scene(executionRoot, 1400, 850);
+
+            // Apply CSS
+            try {
+                scene.getStylesheets().add(
+                        getClass().getResource("/resources/dashboard/dashboard-style.css").toExternalForm()
+                );
+            } catch (Exception e) {
+                System.err.println("Warning: Could not load CSS: " + e.getMessage());
+            }
+
+            stage.setScene(scene);
+            stage.setTitle("S-Emulator - Execution (" + this.currentUsername + ")");
+
+            System.out.println("✓ Navigation to ExecuteScreen successful!");
+
+        } catch (IOException e) {
+            System.err.println("ERROR loading execution screen: " + e.getMessage());
+            e.printStackTrace();
+            //showError("Failed to load execution screen: " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("UNEXPECTED ERROR: " + e.getMessage());
+            e.printStackTrace();
+            //showError("Unexpected error: " + e.getMessage());
+        }
+    }
+
+    private void linkSubControllers() {
+        System.out.println("Linking sub-controllers to Dashboard...");
+
+        if (programsGridController != null) {
+            programsGridController.setDashboardController(this);
+            System.out.println("✓ Programs controller linked");
+        } else {
+            System.err.println("❌ Programs controller is NULL!");
+        }
+
+        if (functionsGridController != null) {
+            functionsGridController.setDashboardController(this);
+            System.out.println("✓ Functions controller linked");
+        } else {
+            System.err.println("❌ Functions controller is NULL!");
+        }
+    }
+
     // ==================== DATA REFRESH ====================
 
     private void refreshAllData() {
@@ -145,7 +229,10 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 programs.clear();
                 programs.addAll(programList);
-                programsGridController.setPrograms(programs);
+
+                if (programsGridController != null) {
+                    programsGridController.setPrograms(programs);
+                }
             });
         }, this::handleError);
     }
@@ -158,7 +245,11 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 functions.clear();
                 functions.addAll(functionList);
-                //functionsGridController.setFunctions(functions);
+
+                if (functionsGridController != null) {
+                    functionsGridController.setFunctions(functions);
+                }
+
             });
         }, this::handleError);
     }
@@ -171,7 +262,10 @@ public class DashboardController implements Initializable {
             Platform.runLater(() -> {
                 statistics.clear();
                 statistics.addAll(statsList);
-                //statisticsGridController.setStatistics(statistics);
+
+                if (statisticsGridController != null) {
+                    statisticsGridController.setStatistics(statistics);
+                }
             });
         }, this::handleError);
     }
@@ -179,13 +273,9 @@ public class DashboardController implements Initializable {
     // ==================== EVENT HANDLERS ====================
 
     private void handleFileLoaded(String filename) {
-        System.out.println("File loaded: " + filename);
-       /* ProgramDTO programDTO = //GET;
-       programsController.setPrograms(programDTO);//getProgramDTO
-        functionsController.setFunctions(programDTO.getFunctions);*/
-
         refreshPrograms();
         refreshFunctions();
+        refreshUsers();
     }
 
     private void handleCreditsUpdated(Integer amount) {

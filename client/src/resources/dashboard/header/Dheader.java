@@ -97,6 +97,8 @@ public class Dheader {
         this.onCreditsUpdated = action;
     }
 
+    public Label getUsernameLabel(){ return username;}
+
     // ==================== FILE LOADING ====================
 
     private void handleLoadFileWithProgress() {

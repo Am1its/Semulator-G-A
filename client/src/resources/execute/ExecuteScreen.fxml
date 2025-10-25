@@ -1,36 +1,141 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<ScrollPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fitToWidth="true" fitToHeight="true"
-            prefWidth="1400" prefHeight="800">
+<ScrollPane xmlns="http://javafx.com/javafx/22"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="resources.execute.ExecuteScreenController"
+            fitToWidth="true" fitToHeight="true">
 
    <content>
-      <BorderPane prefWidth="1400" prefHeight="800">
+      <BorderPane styleClass="root">
 
-         <!-- Header (משתרע על כל הרוחב) -->
+         <!-- TOP: Header Section -->
          <top>
-            <fx:include fx:id="header" source="header/header.fxml"/>
+            <VBox styleClass="header-container" spacing="10">
+               <padding>
+                  <Insets top="20" right="25" bottom="20" left="25"/>
+               </padding>
+
+               <!-- Title -->
+               <Label fx:id="titleLabel"
+                      text="S-Emulator - Execution Screen"
+                      styleClass="header-title"/>
+
+               <!-- Navigation Breadcrumb -->
+               <HBox spacing="8" alignment="CENTER_LEFT">
+                  <Button text="← Back to Dashboard"
+                          fx:id="backButton"
+                          onAction="#handleBackToDashboard"
+                          style="-fx-background-color: transparent; -fx-text-fill: #1a73e8; -fx-cursor: hand;"/>
+               </HBox>
+            </VBox>
          </top>
 
-         <!-- Center: שני פאנלים בשורה (שמאל גדול, ימין קטן) -->
+         <!-- CENTER: Main Content -->
          <center>
-            <HBox spacing="10">
-               <!-- שמאל = Instructions -->
-               <fx:include fx:id="instructions" source="instructions/Instructions.fxml"/>
-               <!-- מוודא שהוא יתרחב הכי הרבה -->
-               <HBox.hgrow>
-                  <Priority>ALWAYS</Priority>
-               </HBox.hgrow>
+            <VBox spacing="20" style="-fx-background-color: #f5f7fa;">
+               <padding>
+                  <Insets top="25" right="25" bottom="25" left="25"/>
+               </padding>
 
-               <!-- ימין = Debug Panel -->
-               <fx:include fx:id="debugExecution" source="DebugExecute/Debug_Execution.fxml"/>
-            </HBox>
+               <!-- Program/Function Info Card -->
+               <VBox styleClass="section-container" spacing="15">
+                  <Label text="Execution Details" styleClass="label-title"/>
+
+                  <GridPane hgap="15" vgap="12">
+                     <columnConstraints>
+                        <ColumnConstraints percentWidth="25"/>
+                        <ColumnConstraints percentWidth="75"/>
+                     </columnConstraints>
+
+                     <!-- Row 0: Program Name -->
+                     <Label text="Program:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="0"
+                            style="-fx-font-weight: 600;"/>
+                     <Label fx:id="programNameLabel" text="N/A"
+                            GridPane.columnIndex="1" GridPane.rowIndex="0"
+                            styleClass="info-text"/>
+
+                     <!-- Row 1: Function Name -->
+                     <Label text="Function:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                            style="-fx-font-weight: 600;"/>
+                     <Label fx:id="functionNameLabel" text="N/A"
+                            GridPane.columnIndex="1" GridPane.rowIndex="1"
+                            styleClass="info-text"/>
+
+                     <!-- Row 2: User -->
+                     <Label text="User:" styleClass="label" GridPane.columnIndex="0" GridPane.rowIndex="2"
+                            style="-fx-font-weight: 600;"/>
+                     <Label fx:id="usernameLabel" text="N/A"
+                            GridPane.columnIndex="1" GridPane.rowIndex="2"
+                            styleClass="success-text"/>
+                  </GridPane>
+               </VBox>
+
+               <!-- Input Parameters Section -->
+               <VBox styleClass="section-container" spacing="15">
+                  <Label text="Input Parameters" styleClass="label-title"/>
+
+                  <VBox spacing="10" fx:id="inputParametersContainer">
+                     <HBox spacing="15" alignment="CENTER_LEFT">
+                        <Label text="No parameters defined" styleClass="label"
+                               style="-fx-text-fill: #718096;"/>
+                     </HBox>
+                  </VBox>
+               </VBox>
+
+               <!-- Execution Control Buttons -->
+               <HBox spacing="15" alignment="CENTER">
+                  <Button text="▶ Execute" fx:id="executeButton"
+                          onAction="#handleExecute"
+                          style="-fx-min-width: 150px; -fx-font-size: 14px;"/>
+                  <Button text="⏸ Pause" fx:id="pauseButton"
+                          disable="true"
+                          style="-fx-min-width: 120px; -fx-background-color: #f59e0b;"/>
+                  <Button text="⏹ Stop" fx:id="stopButton"
+                          disable="true"
+                          style="-fx-min-width: 120px; -fx-background-color: #ef4444;"/>
+               </HBox>
+
+               <!-- Execution Output Section -->
+               <VBox styleClass="section-container" spacing="15">
+                  <Label text="Execution Output" styleClass="label-title"/>
+
+                  <TextArea fx:id="outputTextArea"
+                            editable="false"
+                            wrapText="true"
+                            prefRowCount="12"
+                            promptText="Output will appear here..."
+                            style="-fx-font-family: 'Courier New', monospace; -fx-font-size: 12px;"/>
+               </VBox>
+
+               <!-- Statistics Section -->
+               <HBox spacing="20" alignment="CENTER">
+                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
+                        style="-fx-min-width: 200px;">
+                     <Label text="Instructions Executed" styleClass="label" style="-fx-font-size: 11px;"/>
+                     <Label fx:id="instructionsCountLabel" text="0"
+                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #1a73e8;"/>
+                  </VBox>
+
+                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
+                        style="-fx-min-width: 200px;">
+                     <Label text="Execution Time (ms)" styleClass="label" style="-fx-font-size: 11px;"/>
+                     <Label fx:id="executionTimeLabel" text="0"
+                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #16a34a;"/>
+                  </VBox>
+
+                  <VBox styleClass="section-container" spacing="8" alignment="CENTER"
+                        style="-fx-min-width: 200px;">
+                     <Label text="Status" styleClass="label" style="-fx-font-size: 11px;"/>
+                     <Label fx:id="statusLabel" text="READY"
+                            styleClass="label-title" style="-fx-font-size: 24px; -fx-text-fill: #f59e0b;"/>
+                  </VBox>
+               </HBox>
+
+            </VBox>
          </center>
 
       </BorderPane>
