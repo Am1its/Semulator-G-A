@@ -294,6 +294,10 @@ public class Dheader {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    public void setCredits(Integer credits) {
+
+    }
 }
 
 

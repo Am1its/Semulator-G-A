@@ -89,7 +89,7 @@ public class LoginController {
     }
 
 
-   private void navigateToDashboard(String username) {
+    private void navigateToDashboard(String username) {
         try {
             URL url = getClass().getResource("/resources/dashboard/Dashboard.fxml");
             System.out.println("FXML URL = " + url);
@@ -102,7 +102,6 @@ public class LoginController {
 
             // Switch scene
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            DashboardController.setApplicationStage(stage);  // ✅ שמור את Stage
             Scene scene = new Scene(dashboardRoot, 900, 700);
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Dashboard (" + username + ")");

@@ -50,10 +50,9 @@ public class Functions {
             if (selected != null && dashboardController != null) {
 
                 // ✅ FIXED: Navigate to execution screen with proper parameters
-                dashboardController.navigateToExecutionScreen(
-                        dashboardController.getCurrentUsername(),
-                        dashboardController.getCurrentCredits(),
-                        null  // For functions, program is null
+                dashboardController.navigateToExecution(
+                        null,
+                        selected
                 );
 
                 // Legacy callback support (if needed)

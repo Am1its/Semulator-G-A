@@ -7,56 +7,64 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.control.ScrollPane?>
 
+
 <ScrollPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fitToWidth="true" fitToHeight="true"
             prefWidth="1000" prefHeight="650"
-            fx:controller="resources.dashboard.DashboardController">
+            fx:controller="resources.dashboard.DashboardController"
+
+>
 
    <content>
       <BorderPane prefWidth="1000" prefHeight="650">
 
-         <!-- Header -->
+         <!-- הכותרת העליונה -->
          <top>
-            <fx:include fx:id="headerGridController" source="header/Dheader.fxml"/>
+            <!-- אם Dheader.fxml באותה תיקייה: -->
+            <fx:include fx:id="header" source="header/Dheader.fxml"/>
+            <!-- לדוגמה אם הוא בתיקייה header/, שנה ל:
+            <fx:include source="header/Dheader.fxml"/>
+            -->
          </top>
 
-         <!-- Main Grid -->
+         <!-- 4 הפנלים הראשיים: משתמשים/תכניות/סטטיסטיקות/פונקציות -->
          <center>
             <GridPane hgap="12" vgap="12">
                <padding>
                   <Insets top="10" right="10" bottom="10" left="10"/>
                </padding>
 
+               <!-- שתי עמודות שוות -->
                <columnConstraints>
                   <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
                   <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
                </columnConstraints>
 
+               <!-- שתי שורות שוות -->
                <rowConstraints>
                   <RowConstraints percentHeight="50" vgrow="ALWAYS"/>
                   <RowConstraints percentHeight="50" vgrow="ALWAYS"/>
                </rowConstraints>
 
-               <!-- Available Users -->
-               <fx:include fx:id="availableUsersGridController" source="availableUsers/AvailableUsers.fxml"
+               <!-- ריבוע שמאל-עליון: Available Users -->
+               <fx:include fx:id="availableUsersGrid" source="availableUsers/AvailableUsers.fxml"
                            GridPane.columnIndex="0" GridPane.rowIndex="0"/>
 
-               <!-- Programs -->
-               <fx:include fx:id="programsGridController" source="programs/Programs.fxml"
+               <!-- ריבוע ימין-עליון: Available Programs -->
+               <fx:include fx:id="programsGrid" source="programs/Programs.fxml"
                            GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-               <!-- Statistics -->
-               <fx:include fx:id="statisticsGridController" source="statistics/statistics.fxml"
+               <!-- ריבוע שמאל-תחתון: Users History / Statistics -->
+               <fx:include fx:id="statisticsGrid" source="statistics/statistics.fxml"
                            GridPane.columnIndex="0" GridPane.rowIndex="1"/>
 
-               <!-- Functions -->
-               <fx:include fx:id="functionsGridController" source="functions/Functions.fxml"
+               <!-- ריבוע ימין-תחתון: Available Functions -->
+               <fx:include fx:id="functionsGrid" source="functions/Functions.fxml"
                            GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
             </GridPane>
          </center>
-
       </BorderPane>
    </content>
 </ScrollPane>
