@@ -92,8 +92,7 @@ public class LoginController {
     private void navigateToDashboard(String username) {
         try {
             URL url = getClass().getResource("/resources/dashboard/Dashboard.fxml");
-            System.out.println("FXML URL = " + url);
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/dashboard/Dashboard.fxml"));
+            FXMLLoader loader = new FXMLLoader(url);
             Parent dashboardRoot = loader.load();
 
             // Pass username to Dashboard
@@ -102,7 +101,7 @@ public class LoginController {
 
             // Switch scene
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene scene = new Scene(dashboardRoot, 900, 700);
+            Scene scene = new Scene(dashboardRoot, 1200, 900);
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Dashboard (" + username + ")");
 

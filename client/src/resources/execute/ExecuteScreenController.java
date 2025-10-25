@@ -19,6 +19,7 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 
 import dto.ProgramDTO;
 import http.HttpClientUtil;
+import resources.dashboard.DashboardController;
 
 
 import java.io.IOException;
@@ -226,6 +227,11 @@ public class ExecuteScreenController  {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/resources/dashboard/Dashboard.fxml"));
             Parent root = loader.load();
+            DashboardController dashboardController = loader.getController();
+
+            dashboardController.setUsername(currentUsername);
+            dashboardController.setCurrentCredits(currentCredits);
+
             Scene scene = new Scene(root);
             Stage stage = (Stage) backToDashboardButton.getScene().getWindow();
             stage.setScene(scene);

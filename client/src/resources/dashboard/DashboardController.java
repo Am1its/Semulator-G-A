@@ -38,6 +38,7 @@ public class DashboardController implements Initializable {
 
     private final Gson gson = new Gson();
     private String currentUsername;
+    private Integer currentCredits;
 
     // Observable Lists for data
     private final ObservableList<UserData> availableUsers = FXCollections.observableArrayList();
@@ -50,6 +51,7 @@ public class DashboardController implements Initializable {
         setupEventHandlers();
         initializeUIState();
         linkSubControllers();
+        headerController.setParentDashboardController(this);
     }
 
     // ==================== PUBLIC METHODS ====================
@@ -59,7 +61,14 @@ public class DashboardController implements Initializable {
         this.currentUsername = username;
         if (headerController != null) {
             headerController.setUsername(username);
+        }
+        refreshAllData();
+    }
 
+    public void setCurrentCredits(Integer credits) {
+        this.currentCredits = credits;
+        if (headerController != null) {
+            headerController.setCredits(credits);
         }
         refreshAllData();
     }
@@ -161,11 +170,9 @@ public class DashboardController implements Initializable {
         } catch (IOException e) {
             System.err.println("ERROR loading execution screen: " + e.getMessage());
             e.printStackTrace();
-            //showError("Failed to load execution screen: " + e.getMessage());
         } catch (Exception e) {
             System.err.println("UNEXPECTED ERROR: " + e.getMessage());
             e.printStackTrace();
-            //showError("Unexpected error: " + e.getMessage());
         }
     }
 
@@ -354,6 +361,15 @@ public class DashboardController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    public void resetAllData() {
+        currentUsername = null;
+        currentCredits = 0;
+        availableUsers.clear();
+        programs.clear();
+        functions.clear();
+        statistics.clear();
     }
 
     // ==================== HELPER CLASSES ====================

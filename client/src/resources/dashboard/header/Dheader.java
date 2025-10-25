@@ -7,10 +7,14 @@ import http.HttpClientUtil;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import resources.dashboard.DashboardController;
 
 import java.io.File;
 import java.util.HashMap;
@@ -22,10 +26,12 @@ public class Dheader {
     @FXML private Label username;
     @FXML private Button loadFile;
     @FXML private Button chargeCredits;
+    @FXML private Button logout;
     @FXML private Label availableCredits;
     @FXML private Label totalCredits;
     @FXML private TextField filePath;
 
+    private DashboardController dashboardController;
 
 
     // Callbacks
@@ -79,6 +85,7 @@ public class Dheader {
     private void setupEventHandlers() {
         loadFile.setOnAction(event -> handleLoadFileWithProgress());
         chargeCredits.setOnAction(event -> handleChargeCredits());
+        logout.setOnAction(e -> handleLogout());
     }
 
     // ==================== PUBLIC METHODS ====================
@@ -203,6 +210,25 @@ public class Dheader {
         uploadThread.setDaemon(true);
         uploadThread.start();
     }
+
+    private void handleLogout() {
+        try {
+            dashboardController.resetAllData();
+            FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/resources/login/Login.fxml"));
+            Parent loginRoot = loader.load();
+            Stage stage = (javafx.stage.Stage) logout.getScene().getWindow();
+            Scene scene = new javafx.scene.Scene(loginRoot, 400, 400);
+            stage.setScene(scene);
+            stage.setTitle("S-Emulator Login");
+        } catch (Exception ex) {
+            showAlert("Error", "Failed to log out: " + ex.getMessage());
+        }
+    }
+
+    public void setParentDashboardController(DashboardController parent) {
+        this.dashboardController = parent;
+    }
+
 
 
     // ==================== CREDITS ====================
