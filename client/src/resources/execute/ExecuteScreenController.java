@@ -1,7 +1,9 @@
 package resources.execute;
 
+import all.logic.program.Program;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import dto.FunctionDTO;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -63,6 +65,7 @@ public class ExecuteScreenController  {
     private int currentCredits;
     private Map<Integer, Integer> unsupportedInstructionsPerArch = new HashMap<>();
     private ProgramDTO currentProgram;
+    private FunctionDTO currentFunction;
     private ObservableList<InstructionInfo> instructionsData = FXCollections.observableArrayList();
     private ObservableList<Variable> variablesData = FXCollections.observableArrayList();
 
@@ -248,6 +251,8 @@ public class ExecuteScreenController  {
         calculateUnsupportedInstructions();
         updateArchitectureSummary();
     }
+
+
 
     // ✅ Load instructions from ProgramDTO
     private void loadInstructions(ProgramDTO program) {

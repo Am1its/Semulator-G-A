@@ -65,7 +65,6 @@
 
             </GridPane>
          </center>
-
       </BorderPane>
    </content>
 </ScrollPane>
