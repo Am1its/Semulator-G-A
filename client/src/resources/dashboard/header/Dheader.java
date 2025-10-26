@@ -32,6 +32,7 @@ public class Dheader {
     @FXML private TextField filePath;
 
     private DashboardController dashboardController;
+    private Integer creditsSpent = 0;
 
 
     // Callbacks
@@ -105,10 +106,6 @@ public class Dheader {
     }
 
     public Label getUsernameLabel(){ return username;}
-
-    public void updateCredits(int credits){
-        availableCredits.setText(String.valueOf(credits));
-    }
 
     // ==================== FILE LOADING ====================
 
@@ -238,7 +235,7 @@ public class Dheader {
         TextInputDialog dialog = new TextInputDialog("100");
         dialog.setTitle("Charge Credits");
         dialog.setHeaderText("Add Credits to Your Account");
-        dialog.setContentText("Amount:");
+        dialog.setContentText("Enter amount of credits to add:");
 
         dialog.showAndWait().ifPresent(amountStr -> {
             try {
@@ -247,7 +244,10 @@ public class Dheader {
                     showAlert("Invalid Amount", "Please enter a positive number");
                     return;
                 }
-
+                if (amount > 10000) {
+                    showAlert("Amount Too Large", "Maximum allowed: 10,000 credits");
+                    return;
+                }
                 chargeCreditsOnServer(amount);
             } catch (NumberFormatException e) {
                 showAlert("Invalid Input", "Please enter a valid number");
@@ -255,54 +255,69 @@ public class Dheader {
         });
     }
 
+
     private void chargeCreditsOnServer(int amount) {
         Map<String, Object> requestData = new HashMap<>();
         requestData.put("username", currentUsername);
         requestData.put("amount", amount);
 
-        String json = gson.toJson(requestData);
-
-        HttpClientUtil.sendPost("/api/credits/add", json, (responseBody) -> {
+        HttpClientUtil.sendPost("/api/credits/add", requestData, (responseBody) -> {
             @SuppressWarnings("unchecked")
             Map<String, Object> response = gson.fromJson(responseBody, Map.class);
 
             if (response.get("success") == Boolean.TRUE) {
                 Platform.runLater(() -> {
-                    refreshUserData();
-                    showInfo("Success", "Credits added successfully!");
-
-                    if (onCreditsUpdated != null) {
-                        onCreditsUpdated.accept(amount);
+                    Number newCreditsNum = (Number) response.get("newCredits");
+                    if (newCreditsNum != null) {
+                        int newCredits = newCreditsNum.intValue();
+                        availableCredits.setText(String.valueOf(newCredits));
+                        creditsSpent = 0;  // ✅ הוסף
                     }
+
+                    showInfo("Success", "Added " + amount + " credits successfully!");
+
+                    // ✅ עדכן את Dashboard כולו
+                    if (dashboardController != null) {
+                        dashboardController.refreshAllData();  // זה יקרא refreshUsers()
+                    }
+
+                    // אם לא רוצה refreshAllData אלא רק users:
+                    // refreshUserData();
                 });
             } else {
                 Platform.runLater(() ->
-                        showAlert("Error", (String) response.get("message"))
+                        showAlert("Error", (String) response.getOrDefault("message", "Unknown error"))
                 );
             }
         }, (error) -> {
             Platform.runLater(() ->
-                    showAlert("Error", "Failed to add credits: " + error)
+                    showAlert("Network Error", "Failed to add credits: " + error)
             );
         });
     }
+
 
     private void refreshUserData() {
         HttpClientUtil.sendGet("/api/users/" + currentUsername, (responseBody) -> {
             UserData user = gson.fromJson(responseBody, UserData.class);
 
+            if (user != null) {
+                Platform.runLater(() -> {
+                    availableCredits.setText(String.valueOf(user.getCredits()));
+                    creditsSpent = user.getCreditsSpent();  // ✅ עדכן גם את זה
+                    totalCredits.setText(String.valueOf(
+                            user.getCredits() + user.getCreditsSpent()
+                    ));
 
-            Platform.runLater(() -> {
-                availableCredits.setText(String.valueOf(user.getCredits()));
-
-                totalCredits.setText(String.valueOf(
-                        user.getCredits() + user.getCreditsSpent()
-                ));
-            });
+                    System.out.println("✓ Credits updated: " + user.getCredits());
+                });
+            }
         }, (error) -> {
             System.err.println("Failed to refresh user data: " + error);
         });
     }
+
+
 
     // ==================== ALERTS ====================
 
@@ -323,7 +338,12 @@ public class Dheader {
     }
 
     public void setCredits(Integer credits) {
-
+        if (credits != null) {
+            availableCredits.setText(String.valueOf(credits));
+            totalCredits.setText(String.valueOf(
+                    credits + (creditsSpent != null ? creditsSpent : 0)
+            ));
+        }
     }
 }
 

@@ -24,6 +24,7 @@ public class AvailableUsers {
 
     private Consumer<String> onUserSelected;
 
+
     @FXML
     public void initialize() {
         setupTable();
