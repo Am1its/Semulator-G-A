@@ -3,36 +3,54 @@ package resources.execute.header;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import dto.ProgramDTO;
-import resources.execute.ExecuteScreenController;
+import javafx.collections.FXCollections;
 
+/**
+ * Controller for Execution Screen Header
+ * Displays user info, credits, and architecture selector
+ */
 public class EheaderController {
 
     @FXML private Label usernameLabel;
-    @FXML private Label programNameLabel;
-    @FXML private Label availableCreditsLabel;
-    @FXML private ComboBox<Integer> architectureCombo;
+    @FXML private Label programLabel;
+    @FXML private Label creditsLabel;
+    @FXML private ComboBox<String> architectureSelector;
 
-    private ExecuteScreenController parentController;
-
-    public void setParentController(ExecuteScreenController parent) {
-        this.parentController = parent;
-    }
-
-    public void updateHeader(String username, int credits, ProgramDTO program) {
-        usernameLabel.setText(username);
-        availableCreditsLabel.setText(String.valueOf(credits));
-        if (program != null) {
-            programNameLabel.setText(program.getProgramName());
+    public void initialize() {
+        if (architectureSelector != null) {
+            architectureSelector.setItems(FXCollections.observableArrayList("I", "II", "III", "IV"));
+            architectureSelector.setValue("I");
         }
     }
 
-    public int getSelectedArchitecture() {
-        return architectureCombo.getValue() != null ? architectureCombo.getValue() : 1;
+    public void setUsername(String username) {
+        if (usernameLabel != null) {
+            usernameLabel.setText(username);
+        }
     }
 
-    public void setupArchitectures() {
-        architectureCombo.getItems().addAll(1, 2, 3, 4);
-        architectureCombo.setValue(1);
+    public void setProgram(String programName) {
+        if (programLabel != null) {
+            programLabel.setText(programName);
+        }
+    }
+
+    public void setCredits(Integer credits) {
+        if (creditsLabel != null) {
+            creditsLabel.setText(credits != null ? credits.toString() : "0");
+        }
+    }
+
+    public String getSelectedArchitecture() {
+        if (architectureSelector != null) {
+            return architectureSelector.getValue();
+        }
+        return "I";
+    }
+
+    public void setArchitectureSelectionListener(Runnable callback) {
+        if (architectureSelector != null) {
+            architectureSelector.setOnAction(e -> callback.run());
+        }
     }
 }
