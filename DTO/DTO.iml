@@ -7,5 +7,25 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module-library">
+      <library>
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx-swt.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.web.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.base.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.fxml.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.media.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.swing.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.controls.jar!/" />
+          <root url="jar://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib/javafx.graphics.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <NATIVE>
+          <root url="file://$MODULE_DIR$/../../javafx-sdk-21.0.9/lib" />
+        </NATIVE>
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="library" name="google.code.gson" level="project" />
   </component>
 </module>

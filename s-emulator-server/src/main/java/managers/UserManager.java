@@ -15,6 +15,7 @@ public class UserManager {
     private final Map<String, User> users = new ConcurrentHashMap<>();
     private final Map<String, Set<String>> programFunctions = new ConcurrentHashMap<>();
 
+    // ==================== INNER CLASSES ====================
 
     // Inner User class
     private static class User {
@@ -133,6 +134,11 @@ public class UserManager {
             return user.deductCredits(amount);
         }
         return false;
+    }
+
+    public int getUserCreditsSpent(String username) {
+        User user = users.get(username);
+        return user != null ? user.getCreditsSpent() : 0;
     }
 
     /**

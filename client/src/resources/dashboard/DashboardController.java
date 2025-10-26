@@ -196,7 +196,7 @@ public class DashboardController implements Initializable {
 
     // ==================== DATA REFRESH ====================
 
-    private void refreshAllData() {
+    public void refreshAllData() {
         refreshUsers();
         refreshPrograms();
         refreshFunctions();
@@ -205,26 +205,17 @@ public class DashboardController implements Initializable {
 
     private void refreshUsers() {
         HttpClientUtil.sendGet("/api/users", (responseBody) -> {
-            if (responseBody == null || responseBody.trim().isEmpty()) {
-                System.err.println("ERROR: Users response is empty");
-                return;
-            }
-
-            try {
                 List<UserData> userList = gson.fromJson(responseBody,
                         new TypeToken<List<UserData>>(){}.getType());
 
                 Platform.runLater(() -> {
-                    if (userList != null) {
                         availableUsers.clear();
-                        availableUsers.addAll(userList);  // ✅ ObservableList כבר עדכנה אוטומטית
-                        availableUsersGridController.setUsers(availableUsers);
-                    }
+                        availableUsers.addAll(userList);
+
+                        if (availableUsersGridController != null) {
+                            availableUsersGridController.setUsers(availableUsers);
+                        }
                 });
-            } catch (Exception e) {
-                System.err.println("ERROR parsing users: " + e.getMessage());
-                e.printStackTrace();
-            }
         }, this::handleError);
     }
 
@@ -280,14 +271,11 @@ public class DashboardController implements Initializable {
     // ==================== EVENT HANDLERS ====================
 
     private void handleFileLoaded(String filename) {
-        refreshPrograms();
-        refreshFunctions();
-        refreshUsers();
+        refreshAllData();
     }
 
     private void handleCreditsUpdated(Integer amount) {
-        System.out.println("Credits updated: " + amount);
-        refreshUsers();
+        refreshAllData();
     }
 
     private void handleExecuteProgram(String programName) {
@@ -335,7 +323,7 @@ public class DashboardController implements Initializable {
 
     private void handleUserSelected(String username) {
         System.out.println("User selected: " + username);
-        // Filter programs/functions by user
+
     }
 
     // ==================== ERROR HANDLING ====================

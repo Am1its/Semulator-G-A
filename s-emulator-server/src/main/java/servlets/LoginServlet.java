@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 @WebServlet(name = "LoginServlet", urlPatterns = {"/api/login"})
-
 public class LoginServlet extends HttpServlet {
 
     private UserManager userManager = UserManager.getInstance();
