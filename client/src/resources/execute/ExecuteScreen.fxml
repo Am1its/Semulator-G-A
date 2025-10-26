@@ -12,7 +12,7 @@
    <content>
       <BorderPane>
 
-         <!-- TOP: Header Section -->
+         <!-- TOP: Header Section with User Info & Controls -->
          <top>
             <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: #f0f0f0;">
                <!-- Title -->
@@ -32,7 +32,17 @@
                   <Separator orientation="VERTICAL"/>
 
                   <Label text="Architecture:" style="-fx-font-weight: bold;"/>
-                  <ComboBox fx:id="architectureSelector" prefWidth="100"/>
+                  <ComboBox fx:id="architectureSelector" prefWidth="150"/>
+               </HBox>
+
+               <!-- Control Buttons Row -->
+               <HBox spacing="10" alignment="CENTER_LEFT">
+                  <Button fx:id="executeButton" text="▶ Execute"
+                          style="-fx-padding: 10; -fx-font-size: 12px;"/>
+                  <Button fx:id="debugButton" text="🐛 Debug"
+                          style="-fx-padding: 10; -fx-font-size: 12px;"/>
+                  <Button fx:id="stopButton" text="⏹ Stop" disable="true"
+                          style="-fx-padding: 10; -fx-font-size: 12px; -fx-text-fill: red;"/>
                </HBox>
 
                <!-- Back Button -->
@@ -41,7 +51,7 @@
             </VBox>
          </top>
 
-         <!-- CENTER: Main Content (Tabbed) -->
+         <!-- CENTER: Main Content (Tabbed Interface) -->
          <center>
             <TabPane tabClosingPolicy="UNAVAILABLE" style="-fx-font-size: 12px;">
 
@@ -63,30 +73,25 @@
                         </TableView>
                      </VBox>
 
-                     <!-- Summary -->
-                     <TextField fx:id="summaryField" editable="false"
-                                promptText="Program summary..." prefHeight="40"/>
+                     <!-- Program Summary -->
+                     <VBox spacing="5">
+                        <Label text="Program Summary" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+                        <TextField fx:id="summaryField" editable="false"
+                                   promptText="Program summary..." prefHeight="40"/>
+                     </VBox>
 
-                     <!-- Architecture Summary -->
-                     <Label text="Architecture Support" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
-                     <TextArea fx:id="architectureSummaryArea" editable="false"
-                               prefRowCount="4" wrapText="true"/>
+                     <!-- Architecture Support -->
+                     <VBox spacing="5">
+                        <Label text="Architecture Support" style="-fx-font-weight: bold; -fx-font-size: 11px;"/>
+                        <TextArea fx:id="architectureSummaryArea" editable="false"
+                                  prefRowCount="4" wrapText="true"/>
+                     </VBox>
                   </VBox>
                </Tab>
 
                <!-- TAB 2: Execution & Debug -->
-               <Tab text="🔬 Debug &amp; Execute">
+               <Tab text="🔬 Execution">
                   <VBox spacing="10" style="-fx-padding: 10;">
-
-                     <!-- Control Buttons -->
-                     <HBox spacing="10" alignment="CENTER">
-                        <Button fx:id="executeButton" text="▶ Execute"
-                                style="-fx-padding: 10; -fx-font-size: 13px;"/>
-                        <Button fx:id="debugButton" text="🐛 Debug"
-                                style="-fx-padding: 10; -fx-font-size: 13px;"/>
-                        <Button fx:id="stopButton" text="⏹ Stop" disable="true"
-                                style="-fx-padding: 10; -fx-font-size: 13px; -fx-text-fill: red;"/>
-                     </HBox>
 
                      <!-- Variables Table -->
                      <VBox spacing="5">
@@ -99,7 +104,7 @@
                         </TableView>
                      </VBox>
 
-                     <!-- Status Display -->
+                     <!-- Execution Stats -->
                      <HBox spacing="20" alignment="CENTER">
                         <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
                            <Label text="Cycles" style="-fx-font-size: 11px;"/>
@@ -114,6 +119,12 @@
                         </VBox>
 
                         <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
+                           <Label text="Credits Spent" style="-fx-font-size: 11px;"/>
+                           <Label fx:id="creditsSpentLabel" text="0"
+                                  style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        </VBox>
+
+                        <VBox alignment="CENTER" style="-fx-border-color: #ccc; -fx-border-radius: 5; -fx-padding: 10;">
                            <Label text="Status" style="-fx-font-size: 11px;"/>
                            <Label fx:id="statusLabel" text="READY"
                                   style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
@@ -122,16 +133,17 @@
                   </VBox>
                </Tab>
 
-               <!-- TAB 3: History -->
-               <Tab text="📊 History">
+               <!-- TAB 3: Expanded Program -->
+               <Tab text="🔧 Expanded Program">
                   <VBox spacing="10" style="-fx-padding: 10;">
-                     <TableView fx:id="historyTable" prefHeight="300">
+                     <Label text="Expanded Program Instructions" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+                     <TableView fx:id="expandedInstructionsTable" prefHeight="300">
                         <columns>
-                           <TableColumn fx:id="histRunCol" prefWidth="60" text="Run"/>
-                           <TableColumn fx:id="histDegreeCol" prefWidth="60" text="Degree"/>
-                           <TableColumn fx:id="histInputsCol" prefWidth="150" text="Inputs"/>
-                           <TableColumn fx:id="histResultCol" prefWidth="80" text="Result"/>
-                           <TableColumn fx:id="histCyclesCol" prefWidth="80" text="Cycles"/>
+                           <TableColumn fx:id="expInstNumberCol" prefWidth="50" text="#"/>
+                           <TableColumn fx:id="expInstTypeCol" prefWidth="80" text="Type"/>
+                           <TableColumn fx:id="expInstCommandCol" prefWidth="250" text="Command"/>
+                           <TableColumn fx:id="expInstCyclesCol" prefWidth="70" text="Cycles"/>
+                           <TableColumn fx:id="expInstArchCol" prefWidth="70" text="Arch"/>
                         </columns>
                      </TableView>
                   </VBox>

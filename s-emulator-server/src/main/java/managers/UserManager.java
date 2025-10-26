@@ -66,16 +66,9 @@ public class UserManager {
             return creditsSpent;
         }
 
-        public void addProgram(String programName) {
+        public void addProgram(String programName) {uploadedPrograms.add(programName);}
 
-            uploadedPrograms.add(programName);
-        }
-
-
-        public int getProgramCount() {
-
-            return uploadedPrograms.size();
-        }
+        public int getProgramCount() {return uploadedPrograms.size();}
 
         public Set<String> getUploadedPrograms() {
             return new HashSet<>(uploadedPrograms);
@@ -84,40 +77,27 @@ public class UserManager {
 
     // ==================== PUBLIC METHODS ====================
 
-    /**
-     * Add a new user (returns false if user already exists)
-     */
+
     public synchronized boolean addUser(String username) {
         if (username == null || username.trim().isEmpty()) {
             return false;
         }
-
         if (users.containsKey(username)) {
             return false; // User already exists
         }
-
         users.put(username, new User(username));
         return true;
     }
 
-    /**
-     * Check if user exists
-     */
-    public boolean userExists(String username) {
-        return users.containsKey(username);
-    }
 
-    /**
-     * Get user credits
-     */
+    public boolean userExists(String username) {return users.containsKey(username);}
+
+
     public int getUserCredits(String username) {
         User user = users.get(username);
         return user != null ? user.getCredits() : 0;
     }
 
-    /**
-     * Add credits to user
-     */
     public synchronized void addCredits(String username, int amount) {
         User user = users.get(username);
         if (user != null && amount > 0) {
@@ -125,9 +105,6 @@ public class UserManager {
         }
     }
 
-    /**
-     * Deduct credits from user (returns false if insufficient credits)
-     */
     public synchronized boolean deductCredits(String username, int amount) {
         User user = users.get(username);
         if (user != null) {
@@ -141,9 +118,7 @@ public class UserManager {
         return user != null ? user.getCreditsSpent() : 0;
     }
 
-    /**
-     * Record an execution by user
-     */
+
     public synchronized void recordExecution(String username) {
         User user = users.get(username);
         if (user != null) {
@@ -151,9 +126,6 @@ public class UserManager {
         }
     }
 
-    /**
-     * Add a program to user's uploaded programs
-     */
     public synchronized void addProgramToUser(String username, String programName) {
         User user = users.get(username);
         if (user != null) {
@@ -193,9 +165,7 @@ public class UserManager {
         return totalFunctions;
     }
 
-    /**
-     * Get all user data as DTOs
-     */
+
     public List<UserData> getAllUsers() {
         List<UserData> userDataList = new ArrayList<>();
 
@@ -216,6 +186,23 @@ public class UserManager {
         }
 
         return userDataList;
+    }
+
+    public UserData getUserByUsername(String username) {
+        User user = users.get(username);
+        if (user == null) {
+            return null;
+        }
+
+        int functionsCount = getUserFunctionsCount(username);
+        return new UserData(
+                user.getUsername(),
+                user.getProgramCount(),
+                functionsCount,
+                user.getCredits(),
+                user.getCreditsSpent(),
+                user.getExecutionCount()
+        );
     }
 
 

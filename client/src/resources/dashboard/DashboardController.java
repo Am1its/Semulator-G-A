@@ -38,7 +38,7 @@ public class DashboardController implements Initializable {
 
     private final Gson gson = new Gson();
     private String currentUsername;
-    private Integer currentCredits;
+    private Integer currentCredits = 0;
 
     // Observable Lists for data
     private final ObservableList<UserData> availableUsers = FXCollections.observableArrayList();
@@ -80,16 +80,6 @@ public class DashboardController implements Initializable {
         if (headerController != null) {
             headerController.setOnLoadFileAction(this::handleFileLoaded);
             headerController.setOnCreditsUpdated(this::handleCreditsUpdated);
-        }
-
-        // Programs controller callbacks
-        if (programsGridController != null) {
-            programsGridController.setOnExecuteAction(this::handleExecuteProgram);
-        }
-
-        // Functions controller callbacks
-        if (functionsGridController != null) {
-            functionsGridController.setOnExecuteAction(this::handleExecuteFunction);
         }
 
         // Available Users controller callbacks
@@ -147,6 +137,7 @@ public class DashboardController implements Initializable {
             }
 
             executionController.setUsername(this.currentUsername);
+            executionController.setAvailableCredits(this.currentCredits);
             System.out.println("✓ Username set: " + this.currentUsername);
 
             // Switch scene
@@ -278,48 +269,6 @@ public class DashboardController implements Initializable {
         refreshAllData();
     }
 
-    private void handleExecuteProgram(String programName) {
-        System.out.println("Executing program: " + programName);
-
-        // Send execute request to server
-        String json = gson.toJson(new ExecuteRequest(currentUsername, programName, "PROGRAM"));
-
-        HttpClientUtil.sendPost("/api/execute", json, (responseBody) -> {
-            ExecuteResponse response = gson.fromJson(responseBody, ExecuteResponse.class);
-
-            Platform.runLater(() -> {
-                if (response.isSuccess()) {
-                    showInfo("Execution Complete",
-                            "Program executed successfully!\nResult: " + response.getResult());
-                    refreshStatistics();
-                    refreshUsers();
-                } else {
-                    showAlert("Execution Failed", response.getMessage());
-                }
-            });
-        }, this::handleError);
-    }
-
-    private void handleExecuteFunction(String functionName) {
-        System.out.println("Executing function: " + functionName);
-
-        String json = gson.toJson(new ExecuteRequest(currentUsername, functionName, "FUNCTION"));
-
-        HttpClientUtil.sendPost("/api/execute", json, (responseBody) -> {
-            ExecuteResponse response = gson.fromJson(responseBody, ExecuteResponse.class);
-
-            Platform.runLater(() -> {
-                if (response.isSuccess()) {
-                    showInfo("Execution Complete",
-                            "Function executed successfully!\nResult: " + response.getResult());
-                    refreshStatistics();
-                    refreshUsers();
-                } else {
-                    showAlert("Execution Failed", response.getMessage());
-                }
-            });
-        }, this::handleError);
-    }
 
     private void handleUserSelected(String username) {
         System.out.println("User selected: " + username);

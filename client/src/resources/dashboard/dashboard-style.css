@@ -15,6 +15,8 @@
 .scroll-pane {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-focus-color: transparent;
 }
 
 .scroll-pane > .viewport {
@@ -22,7 +24,7 @@
 }
 
 /* ========================================
-   TABLE VIEW
+   TABLE VIEW - OPTIMIZED
    ======================================== */
 .table-view {
     -fx-background-color: white;
@@ -31,6 +33,9 @@
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 6, 0, 0, 2);
+    -fx-padding: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
 .table-view .column-header-background {
@@ -50,7 +55,12 @@
 .table-view .table-cell {
     -fx-padding: 6px 8px;
     -fx-text-fill: #2d3748;
-    -fx-border-color: transparent transparent #e2e8f0 transparent;
+    -fx-border-color: transparent transparent #f0f0f0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
 }
 
 .table-row-cell:hover {

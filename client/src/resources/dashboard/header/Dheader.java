@@ -32,7 +32,6 @@ public class Dheader {
     @FXML private TextField filePath;
 
     private DashboardController dashboardController;
-    private Integer creditsSpent = 0;
 
 
     // Callbacks
@@ -211,7 +210,7 @@ public class Dheader {
     private void handleLogout() {
         try {
             dashboardController.resetAllData();
-
+            resetHeaderData();
             FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/resources/login/Login.fxml"));
             Parent loginRoot = loader.load();
             Stage stage = (javafx.stage.Stage) logout.getScene().getWindow();
@@ -227,6 +226,12 @@ public class Dheader {
         this.dashboardController = parent;
     }
 
+    private void resetHeaderData(){
+        availableCredits.setText("0");
+        totalCredits.setText("0");
+        username.setText("");
+        filePath.setText("");
+    }
 
 
     // ==================== CREDITS ====================
@@ -271,18 +276,14 @@ public class Dheader {
                     if (newCreditsNum != null) {
                         int newCredits = newCreditsNum.intValue();
                         availableCredits.setText(String.valueOf(newCredits));
-                        creditsSpent = 0;  // ✅ הוסף
                     }
 
                     showInfo("Success", "Added " + amount + " credits successfully!");
 
-                    // ✅ עדכן את Dashboard כולו
                     if (dashboardController != null) {
-                        dashboardController.refreshAllData();  // זה יקרא refreshUsers()
+                        dashboardController.refreshAllData();
                     }
 
-                    // אם לא רוצה refreshAllData אלא רק users:
-                    // refreshUserData();
                 });
             } else {
                 Platform.runLater(() ->
@@ -304,7 +305,6 @@ public class Dheader {
             if (user != null) {
                 Platform.runLater(() -> {
                     availableCredits.setText(String.valueOf(user.getCredits()));
-                    creditsSpent = user.getCreditsSpent();  // ✅ עדכן גם את זה
                     totalCredits.setText(String.valueOf(
                             user.getCredits() + user.getCreditsSpent()
                     ));
@@ -338,12 +338,8 @@ public class Dheader {
     }
 
     public void setCredits(Integer credits) {
-        if (credits != null) {
-            availableCredits.setText(String.valueOf(credits));
-            totalCredits.setText(String.valueOf(
-                    credits + (creditsSpent != null ? creditsSpent : 0)
-            ));
-        }
+        availableCredits.setText(String.valueOf(credits));
+        totalCredits.setText(String.valueOf(credits));
     }
 }
 

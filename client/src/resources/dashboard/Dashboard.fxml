@@ -13,6 +13,7 @@
             fitToWidth="true" fitToHeight="true"
             prefWidth="1000" prefHeight="650"
             fx:controller="resources.dashboard.DashboardController"
+            stylesheets="@dashboard-style.css"
 
 >
 
