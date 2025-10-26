@@ -2,6 +2,7 @@ package main.java.servlets;
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,7 +12,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-//@WebServlet(name = "AddCreditsServlet", urlPatterns = {"/api/credits/add"})
+@WebServlet(name = "AddCreditsServlet", urlPatterns = {"/api/credits/add"})
 public class AddCreditsServlet extends HttpServlet {
 
     private final Gson gson = new Gson();

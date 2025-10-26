@@ -214,6 +214,7 @@ public class Dheader {
     private void handleLogout() {
         try {
             dashboardController.resetAllData();
+
             FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/resources/login/Login.fxml"));
             Parent loginRoot = loader.load();
             Stage stage = (javafx.stage.Stage) logout.getScene().getWindow();

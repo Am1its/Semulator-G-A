@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 public class HttpClientUtil {
 
     private static final Gson GSON = new Gson();
-    private static final String BASE_URL = "http://localhost:8088/s_emulator_server_war_exploded";
+    private static final String BASE_URL = "http://localhost:8080/s_emulator_server_war_exploded";
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
 
     private static final CookieManager simpleCookieManager = new CookieManager();
