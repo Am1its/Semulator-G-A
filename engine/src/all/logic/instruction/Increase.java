@@ -38,4 +38,9 @@ public class Increase extends AbstractInstruction {
 
     }
 
+    @Override
+    public int getArchitecture() {
+        return 1;  // Architecture I
+    }
+
 }

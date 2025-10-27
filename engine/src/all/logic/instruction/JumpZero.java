@@ -78,5 +78,10 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
         jumpLabel=label;
     }
 
+    @Override
+    public int getArchitecture() {
+        return 3;  // Architecture III
+    }
+
 
 }

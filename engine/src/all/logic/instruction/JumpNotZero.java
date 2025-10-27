@@ -49,4 +49,8 @@ public class JumpNotZero extends AbstractInstruction {
         jnzLabel = label;
     }
 
+    @Override
+    public int getArchitecture() {
+        return 1;  // Architecture I
+    }
 }

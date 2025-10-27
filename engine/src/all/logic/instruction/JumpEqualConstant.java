@@ -93,4 +93,10 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
     public long getConstantValue() {
         return constantValue;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 3;  // Architecture III
+    }
+
 }

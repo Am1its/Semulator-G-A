@@ -32,4 +32,9 @@ public class Neutral extends AbstractInstruction {
         return String.format ("%s <- %s",getVariable().getRepresentation(),getVariable().getRepresentation());
 
     }
+
+    @Override
+    public int getArchitecture() {
+        return 1;  // Architecture I
+    }
 }

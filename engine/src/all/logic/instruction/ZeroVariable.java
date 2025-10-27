@@ -65,4 +65,10 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
     }
     @Override
     public void setJumpLabel(Label label) {}
+
+    @Override
+    public int getArchitecture() {
+        return 2;  // Architecture II
+    }
+
 }

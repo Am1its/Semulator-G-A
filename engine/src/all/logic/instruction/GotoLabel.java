@@ -68,4 +68,10 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
     public void setJumpLabel(Label label) {
         goToLabelTarget=label;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 2;  // Architecture II
+    }
+
 }

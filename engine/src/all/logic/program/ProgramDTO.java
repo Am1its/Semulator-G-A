@@ -35,19 +35,46 @@ public class ProgramDTO {
     public void increaseMaxDegree() {
         maxDegree=4;
     }
+
     public List<InstructionDTO> getInstructionsDTO() {
         int instructionNumber = 1;
-        List <InstructionDTO> instructionDTOs = new ArrayList<>();
-        for (Instruction instruction : instructions) {
+        List<InstructionDTO> instructionDTOs = new ArrayList<>();
 
+        for (Instruction instruction : instructions) {
+            // Get type (Basic or Synthetic)
             char type = getType(instruction);
+
+            // Set instruction number
             instruction.setInstructionNumber(instructionNumber);
-           InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),changeToDTO(instruction.getParent()));
-           instructionNumber++;
-           instructionDTOs.add(instructionDTO);
+
+            // ✅ GET ARCHITECTURE AND TYPE NAME FROM INSTRUCTION FIRST
+            int architecture = instruction.getArchitecture();
+            String instructionType = getInstructionTypeName(instruction);
+
+            // NOW create the DTO with all values
+            InstructionDTO instructionDTO = new InstructionDTO(
+                    instruction.getInstructionNumber(),
+                    type,
+                    instruction.getLabel(),
+                    instruction.toString(),
+                    instruction.cycles(),
+                    changeToDTO(instruction.getParent()),
+                    architecture,  // ✅ NOW it's ready
+                    instructionType  // ✅ NOW it's ready
+            );
+
+            instructionNumber++;
+            instructionDTOs.add(instructionDTO);
         }
         return instructionDTOs;
     }
+
+    public static String getInstructionTypeName(Instruction instruction) {
+        if (instruction == null) return "UNKNOWN";
+        String className = instruction.getClass().getSimpleName();
+        return className.toUpperCase();
+    }
+
 
     public static char getType(Instruction inst) {
         if (inst instanceof SyntheticInstruction)
@@ -61,13 +88,29 @@ public class ProgramDTO {
     }
 
 
+
+
     public static InstructionDTO changeToDTO(Instruction instruction) {
-        if (instruction != null ) {
-            char type =
-                    getType(instruction);
-            return new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(), instruction.cycles(), changeToDTO(instruction.getParent()));
+        if (instruction != null) {
+            char type = getType(instruction);
+
+            // ✅ GET VALUES FIRST
+            int architecture = instruction.getArchitecture();
+            String instructionType = getInstructionTypeName(instruction);
+
+            // NOW create the DTO
+            return new InstructionDTO(
+                    instruction.getInstructionNumber(),
+                    type,
+                    instruction.getLabel(),
+                    instruction.toString(),
+                    instruction.cycles(),
+                    changeToDTO(instruction.getParent()),
+                    architecture,  // ✅ NOW it's ready
+                    instructionType  // ✅ NOW it's ready (fixed typo)
+            );
         }
         return null;
     }
-
 }
+

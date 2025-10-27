@@ -362,6 +362,41 @@ public class Engine {
 
     }
 
+    /**
+     * Count instructions by architecture level
+     */
+    public Map<Integer, Integer> countInstructionsByArchitecture(Program program) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        counts.put(1, 0);
+        counts.put(2, 0);
+        counts.put(3, 0);
+        counts.put(4, 0);
+
+        for (Function function : program.getFunctions()) {
+            for (Instruction instruction : function.getInstructions()) {
+                int archLevel = instruction.getArchitecture();
+                counts.put(archLevel, counts.get(archLevel) + 1);
+            }
+        }
+
+        return counts;
+    }
+
+    /**
+     * Find minimum architecture required for program
+     */
+    public int getMinimumArchitectureRequired(Program program) {
+        int minArch = 1;
+
+        for (Function function : program.getFunctions()) {
+            for (Instruction instruction : function.getInstructions()) {
+                minArch = Math.max(minArch, instruction.getArchitecture());
+            }
+        }
+
+        return minArch;
+    }
+
 
 }
 

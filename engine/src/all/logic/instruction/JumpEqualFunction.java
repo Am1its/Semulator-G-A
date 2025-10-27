@@ -128,4 +128,10 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
     public Program getProgram() {
         return program;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 4;  // Architecture IV
+    }
+
 }

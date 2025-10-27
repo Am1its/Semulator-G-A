@@ -76,7 +76,7 @@ public abstract class AbstractInstruction implements Instruction {
         this.parent=parent;
     }
 
-
-
+    @Override
+    public abstract int getArchitecture();
 
 }

@@ -29,6 +29,9 @@ public class InstructionsController {
     @FXML private TableColumn<InstructionDTO, String> labelColumn;
     @FXML private TableColumn<InstructionDTO, String> commandColumn;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
+    @FXML private TableColumn<InstructionDTO, Integer> archColumn;
+
+
 
     @FXML private TableView<InstructionDTO> instructionTable1;
     @FXML private TableColumn<InstructionDTO, Integer> numberColumn1;
@@ -36,6 +39,7 @@ public class InstructionsController {
     @FXML private TableColumn<InstructionDTO, String> labelColumn1;
     @FXML private TableColumn<InstructionDTO, String> commandColumn1;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn1;
+    @FXML private TableColumn<InstructionDTO, Integer> archColumn1;
 
     @FXML private TextField summary;
 
@@ -63,7 +67,9 @@ public class InstructionsController {
         if (labelColumn != null) labelColumn.setCellValueFactory(new PropertyValueFactory<>("label"));
         if (commandColumn != null) commandColumn.setCellValueFactory(new PropertyValueFactory<>("command"));
         if (cyclesColumn != null) cyclesColumn.setCellValueFactory(new PropertyValueFactory<>("cycles"));
+        if (archColumn != null) archColumn.setCellValueFactory(new PropertyValueFactory<>("architecture"));
         if (instructionTable != null) instructionTable.setItems(originalInstructions);
+
 
         // Expanded Program Table
         if (numberColumn1 != null) numberColumn1.setCellValueFactory(new PropertyValueFactory<>("number"));
@@ -71,6 +77,7 @@ public class InstructionsController {
         if (labelColumn1 != null) labelColumn1.setCellValueFactory(new PropertyValueFactory<>("label"));
         if (commandColumn1 != null) commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
         if (cyclesColumn1 != null) cyclesColumn1.setCellValueFactory(new PropertyValueFactory<>("cycles"));
+        if (archColumn != null) archColumn1.setCellValueFactory(new PropertyValueFactory<>("architecture"));
         if (instructionTable1 != null) instructionTable1.setItems(expandedInstructions);
     }
 

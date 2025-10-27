@@ -73,12 +73,31 @@ public class Function implements Program {
 
     public List<InstructionDTO> getInstructionsDTO() {
         int instructionNumber = 1;
-        List <InstructionDTO> instructionDTOs = new ArrayList<>();
-        for (Instruction instruction : instructions) {
+        List<InstructionDTO> instructionDTOs = new ArrayList<>();
 
+        for (Instruction instruction : instructions) {
+            // Get type (Basic or Synthetic)
             char type = getType(instruction);
+
+            // Set instruction number
             instruction.setInstructionNumber(instructionNumber);
-            InstructionDTO instructionDTO = new InstructionDTO(instruction.getInstructionNumber(), type, instruction.getLabel(), instruction.toString(),instruction.cycles(),all.logic.program.ProgramDTO.changeToDTO(instruction.getParent()));
+
+            // ✅ GET ARCHITECTURE AND TYPE NAME FROM INSTRUCTION FIRST
+            int architecture = instruction.getArchitecture();
+            String instructionType = getInstructionTypeName(instruction);
+
+            // NOW create the DTO with all values
+            InstructionDTO instructionDTO = new InstructionDTO(
+                    instruction.getInstructionNumber(),
+                    type,
+                    instruction.getLabel(),
+                    instruction.toString(),
+                    instruction.cycles(),
+                    ProgramDTO.changeToDTO(instruction.getParent()),
+                    architecture,  // ✅ NOW it's ready
+                    instructionType  // ✅ NOW it's ready
+            );
+
             instructionNumber++;
             instructionDTOs.add(instructionDTO);
         }
@@ -153,6 +172,13 @@ public class Function implements Program {
 
     public ProgramImpl getOwnerProgram() {
         return ownerProgram;
+    }
+
+
+    public String getInstructionTypeName(Instruction instruction) {
+        if (instruction == null) return "UNKNOWN";
+        String className = instruction.getClass().getSimpleName();
+        return className.toUpperCase();
     }
 
 

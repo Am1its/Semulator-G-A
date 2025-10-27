@@ -66,4 +66,10 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
     public long getConstantValue() {
         return constantValue;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 2;  // Architecture II
+    }
+
 }

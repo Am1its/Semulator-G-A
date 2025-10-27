@@ -113,4 +113,11 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
     public void setAssignedVariable(Variable assignedVariable) {
         this.compareVariable = assignedVariable;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 3;  // Architecture III
+    }
+
 }
+

@@ -16,5 +16,6 @@ public interface Instruction {
     void setLabel(Label label);
     void setVariable(Variable variable);
     void setParent(Instruction parent);
+    int getArchitecture();
 
 }

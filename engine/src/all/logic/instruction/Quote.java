@@ -607,6 +607,12 @@ public class Quote extends AbstractInstruction implements SyntheticInstruction {
         return program;
     }
 
+    @Override
+    public int getArchitecture() {
+        return 4;  // Architecture IV
+    }
+
+
 
 }
 

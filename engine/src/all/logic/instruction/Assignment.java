@@ -116,4 +116,10 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
     public void setAssignedVariable(Variable assignedVariable) {
         this.assignedVariable = assignedVariable;
     }
+
+    @Override
+    public int getArchitecture() {
+        return 3;  // Architecture III
+    }
+
 }
