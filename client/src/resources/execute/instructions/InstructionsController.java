@@ -15,9 +15,9 @@ import resources.execute.ExecuteScreenController;
 import java.util.List;
 
 /**
- * Instructions Controller - Task 3
+ * Instructions Controller - Task 3 FIXED
  * Manages Original & Expanded instruction tables
- * Works with InstructionDTO (not InstructionData enum)
+ * Works with InstructionDTO (with architecture support)
  */
 public class InstructionsController {
 
@@ -25,21 +25,19 @@ public class InstructionsController {
 
     @FXML private TableView<InstructionDTO> instructionTable;
     @FXML private TableColumn<InstructionDTO, Integer> numberColumn;
-    @FXML private TableColumn<InstructionDTO, String> typeColumn;
+    @FXML private TableColumn<InstructionDTO, Character> typeColumn;
     @FXML private TableColumn<InstructionDTO, String> labelColumn;
     @FXML private TableColumn<InstructionDTO, String> commandColumn;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn;
-    @FXML private TableColumn<InstructionDTO, Integer> archColumn;
-
-
+    @FXML private TableColumn<InstructionDTO, Integer> architectureColumn;
 
     @FXML private TableView<InstructionDTO> instructionTable1;
     @FXML private TableColumn<InstructionDTO, Integer> numberColumn1;
-    @FXML private TableColumn<InstructionDTO, String> typeColumn1;
+    @FXML private TableColumn<InstructionDTO, Character> typeColumn1;
     @FXML private TableColumn<InstructionDTO, String> labelColumn1;
     @FXML private TableColumn<InstructionDTO, String> commandColumn1;
     @FXML private TableColumn<InstructionDTO, Integer> cyclesColumn1;
-    @FXML private TableColumn<InstructionDTO, Integer> archColumn1;
+    @FXML private TableColumn<InstructionDTO, Integer> architectureColumn1;
 
     @FXML private TextField summary;
 
@@ -67,9 +65,8 @@ public class InstructionsController {
         if (labelColumn != null) labelColumn.setCellValueFactory(new PropertyValueFactory<>("label"));
         if (commandColumn != null) commandColumn.setCellValueFactory(new PropertyValueFactory<>("command"));
         if (cyclesColumn != null) cyclesColumn.setCellValueFactory(new PropertyValueFactory<>("cycles"));
-        if (archColumn != null) archColumn.setCellValueFactory(new PropertyValueFactory<>("architecture"));
+        if (architectureColumn != null) architectureColumn.setCellValueFactory(new PropertyValueFactory<>("architecture"));
         if (instructionTable != null) instructionTable.setItems(originalInstructions);
-
 
         // Expanded Program Table
         if (numberColumn1 != null) numberColumn1.setCellValueFactory(new PropertyValueFactory<>("number"));
@@ -77,14 +74,13 @@ public class InstructionsController {
         if (labelColumn1 != null) labelColumn1.setCellValueFactory(new PropertyValueFactory<>("label"));
         if (commandColumn1 != null) commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
         if (cyclesColumn1 != null) cyclesColumn1.setCellValueFactory(new PropertyValueFactory<>("cycles"));
-        if (archColumn != null) archColumn1.setCellValueFactory(new PropertyValueFactory<>("architecture"));
+        if (architectureColumn1 != null) architectureColumn1.setCellValueFactory(new PropertyValueFactory<>("architecture"));
         if (instructionTable1 != null) instructionTable1.setItems(expandedInstructions);
     }
 
     /**
      * Setup row highlighting for unsupported instructions
-     * Note: Since we don't have getArchitecture() on InstructionDTO,
-     * we show all instructions without filtering by architecture level
+     * Color: Green for current instruction, Red for unsupported in current architecture
      */
     private void setupRowFactories() {
         // Original table row factory
@@ -98,8 +94,13 @@ public class InstructionsController {
                     } else {
                         // Highlight current execution instruction (green)
                         if (getIndex() == highlightedInstructionIndex) {
-                            setStyle("-fx-background-color: #ccffcc; -fx-text-fill: #006600;");
-                        } else {
+                            setStyle("-fx-background-color: #90EE90; -fx-text-fill: #006600;");
+                        }
+                        // Mark unsupported in current architecture (red)
+                        else if (item.getArchitecture() > selectedArchitecture) {
+                            setStyle("-fx-background-color: #FFB6C6; -fx-text-fill: #990000;");
+                        }
+                        else {
                             setStyle("");
                         }
                     }
@@ -117,8 +118,12 @@ public class InstructionsController {
                         setStyle("");
                     } else {
                         if (getIndex() == highlightedInstructionIndex) {
-                            setStyle("-fx-background-color: #ccffcc; -fx-text-fill: #006600;");
-                        } else {
+                            setStyle("-fx-background-color: #90EE90; -fx-text-fill: #006600;");
+                        }
+                        else if (item.getArchitecture() > selectedArchitecture) {
+                            setStyle("-fx-background-color: #FFB6C6; -fx-text-fill: #990000;");
+                        }
+                        else {
                             setStyle("");
                         }
                     }
@@ -174,12 +179,12 @@ public class InstructionsController {
     }
 
     /**
-     * Get count of unsupported instructions
-     * For now returns 0 since InstructionDTO doesn't have architecture level
+     * Get count of unsupported instructions for current architecture
      */
     public int getUnsupportedInstructionCount(int architecture) {
-        // TODO: Implement when InstructionDTO has architecture field
-        return 0;
+        return (int) originalInstructions.stream()
+                .filter(inst -> inst.getArchitecture() > architecture)
+                .count();
     }
 
     public void highlightInstruction(int lineIndex) {

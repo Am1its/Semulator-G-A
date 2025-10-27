@@ -386,7 +386,7 @@ public class DebugExecuteController {
 
     // ==================== INNER CLASSES ====================
 
-    public static class VariableState {
+    public class VariableState {
         private String name;
         private int value;
 
@@ -396,7 +396,8 @@ public class DebugExecuteController {
         }
 
         public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
         public int getValue() { return value; }
-        public void setValue(int v) { this.value = v; }
+        public void setValue(int value) { this.value = value; }
     }
 }
