@@ -5,18 +5,18 @@ import com.google.gson.JsonObject;
 import dto.ProgramDTO;
 import http.HttpClientUtil;
 import javafx.application.Platform;
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
-
-import java.util.*;
+import resources.execute.ExecuteScreenController;
 
 /**
- * Controller for Debug/Execution with step-by-step debugging
- * Handles variable display, cycles tracking, credit deduction per step
+ * Debug/Execution Controller - Task 3
+ * Handles program execution and step-by-step debugging
+ * Tracks credits spent per instruction
  */
 public class DebugExecuteController {
 
@@ -28,7 +28,6 @@ public class DebugExecuteController {
     @FXML private Button resumeExecution;
     @FXML private Button stepOver;
     @FXML private Button newRun;
-    @FXML private Button back;
 
     @FXML private VBox inputsContainer;
     @FXML private TableView<VariableState> variablesTable;
@@ -37,14 +36,16 @@ public class DebugExecuteController {
 
     @FXML private Label cyclesLabel;
     @FXML private Label resultLabel;
+    @FXML private Label creditsSpentLabel;
     @FXML private Label statusLabel;
-    @FXML private ComboBox<String> generation;
+    @FXML private Label statusIcon;
 
     // ==================== DATA ====================
 
     private String currentUsername;
     private ProgramDTO currentProgram;
     private Integer currentCredits = 0;
+    private ExecuteScreenController parentController;
 
     private boolean isExecuting = false;
     private boolean isDebugging = false;
@@ -63,8 +64,7 @@ public class DebugExecuteController {
     public void initialize() {
         setupTableColumns();
         setupEventHandlers();
-        setupGenerationSelector();
-        updateStatusDisplay("READY");
+        updateStatusDisplay("READY", "🔴");
     }
 
     private void setupTableColumns() {
@@ -80,15 +80,13 @@ public class DebugExecuteController {
         resumeExecution.setOnAction(e -> onResume());
         stepOver.setOnAction(e -> onStepOver());
         newRun.setOnAction(e -> onNewRun());
-        back.setOnAction(e -> onBack());
-    }
-
-    private void setupGenerationSelector() {
-        generation.setItems(FXCollections.observableArrayList("I", "II", "III", "IV"));
-        generation.setValue("I");
     }
 
     // ==================== PUBLIC SETTERS ====================
+
+    public void setParentController(ExecuteScreenController parent) {
+        this.parentController = parent;
+    }
 
     public void setUsername(String username) {
         this.currentUsername = username;
@@ -106,60 +104,31 @@ public class DebugExecuteController {
 
     private void onExecute() {
         if (currentProgram == null || isExecuting) return;
+        if (!validateExecution()) return;
+
+        // Get architecture from parent
+        int architecture = parentController != null ?
+                parentController.getSelectedArchitecture() : 1;
+
+        // Confirm execution
+        if (!confirmExecution(architecture, false)) return;
 
         isExecuting = true;
         isDebugging = false;
-        updateStatusDisplay("RUNNING...");
+        updateStatusDisplay("RUNNING...", "⏳");
         disableButtons(true);
 
-        new Thread(() -> {
-            try {
-                String arch = generation.getValue();
-                JsonObject request = new JsonObject();
-                request.addProperty("username", currentUsername);
-                request.addProperty("programName", currentProgram.getProgramName());
-                request.addProperty("architecture", arch);
-                request.addProperty("debug", false);
-
-                System.out.println("Executing program: " + request.toString());
-
-                String response = HttpClientUtil.sendPost(EXECUTE_URL, request.toString());
-                JsonObject result = gson.fromJson(response, JsonObject.class);
-
-                Platform.runLater(() -> {
-                    if (result.has("success") && result.get("success").getAsBoolean()) {
-                        totalCycles = result.get("cycles").getAsLong();
-                        executionResult = result.get("result").getAsLong();
-                        creditsSpent = result.get("creditSpent").getAsInt();
-                        currentCredits = result.get("creditsRemaining").getAsInt();
-
-                        updateDisplay(totalCycles, executionResult);
-                        updateStatusDisplay("COMPLETED ✅");
-
-                        isExecuting = false;
-                        disableButtons(false);
-                    } else {
-                        String error = result.has("message") ? result.get("message").getAsString() : "Unknown error";
-                        showAlert("Execution Failed", error);
-                        updateStatusDisplay("FAILED ❌");
-                        isExecuting = false;
-                        disableButtons(false);
-                    }
-                });
-            } catch (Exception e) {
-                Platform.runLater(() -> {
-                    showAlert("Error", "Execution error: " + e.getMessage());
-                    updateStatusDisplay("ERROR ❌");
-                    isExecuting = false;
-                    disableButtons(false);
-                });
-                e.printStackTrace();
-            }
-        }).start();
+        new Thread(() -> executeProgram(architecture, false)).start();
     }
 
     private void onDebug() {
         if (currentProgram == null || isDebugging) return;
+        if (!validateExecution()) return;
+
+        int architecture = parentController != null ?
+                parentController.getSelectedArchitecture() : 1;
+
+        if (!confirmExecution(architecture, true)) return;
 
         isDebugging = true;
         isExecuting = true;
@@ -167,7 +136,7 @@ public class DebugExecuteController {
         creditsSpent = 0;
         variables.clear();
 
-        updateStatusDisplay("DEBUG MODE 🐛");
+        updateStatusDisplay("DEBUG MODE", "🐛");
         disableButtons(true);
         stepOver.setDisable(false);
         resumeExecution.setDisable(false);
@@ -175,7 +144,69 @@ public class DebugExecuteController {
     }
 
     /**
-     * Step over - execute ONE instruction
+     * Execute program (regular or debug mode)
+     */
+    private void executeProgram(int architecture, boolean debug) {
+        try {
+            JsonObject request = new JsonObject();
+            request.addProperty("username", currentUsername);
+            request.addProperty("programName", currentProgram.getProgramName());
+            request.addProperty("architecture", architecture);
+            request.addProperty("debug", debug);
+
+            System.out.println("Executing: " + request.toString());
+
+            String response = HttpClientUtil.sendPost(EXECUTE_URL, request.toString());
+            JsonObject result = gson.fromJson(response, JsonObject.class);
+
+            Platform.runLater(() -> handleExecutionResult(result));
+
+        } catch (Exception e) {
+            Platform.runLater(() -> {
+                showAlert("Error", "Execution error: " + e.getMessage());
+                updateStatusDisplay("ERROR", "❌");
+                isExecuting = false;
+                disableButtons(false);
+            });
+            e.printStackTrace();
+        }
+    }
+
+    private void handleExecutionResult(JsonObject result) {
+        if (result.has("success") && result.get("success").getAsBoolean()) {
+            // ✅ Success
+            totalCycles = result.get("cycles").getAsLong();
+            executionResult = result.get("result").getAsLong();
+            creditsSpent = result.get("creditSpent").getAsInt();
+            currentCredits = result.get("creditsRemaining").getAsInt();
+
+            // Update UI
+            updateCycles(totalCycles);
+            updateResult(executionResult);
+            updateCreditsSpent(creditsSpent);
+            updateStatusDisplay("COMPLETED", "✅");
+
+            // Update parent credits
+            if (parentController != null) {
+                parentController.setAvailableCredits(currentCredits);
+            }
+
+            isExecuting = false;
+            disableButtons(false);
+
+        } else {
+            // ❌ Error
+            String error = result.has("message") ?
+                    result.get("message").getAsString() : "Unknown error";
+            showAlert("Execution Failed", error);
+            updateStatusDisplay("FAILED", "❌");
+            isExecuting = false;
+            disableButtons(false);
+        }
+    }
+
+    /**
+     * Step Over - execute ONE instruction (debug mode)
      */
     private void onStepOver() {
         if (!isDebugging) return;
@@ -190,50 +221,63 @@ public class DebugExecuteController {
                 String response = HttpClientUtil.sendPost(STEP_URL, request.toString());
                 JsonObject result = gson.fromJson(response, JsonObject.class);
 
-                Platform.runLater(() -> {
-                    if (result.has("success") && result.get("success").getAsBoolean()) {
-                        // Update variables
-                        if (result.has("variables")) {
-                            updateVariablesFromJson(result.get("variables").getAsJsonObject());
-                        }
+                Platform.runLater(() -> handleStepResult(result));
 
-                        // Update cycles & credits
-                        long stepCycles = result.get("cycles").getAsLong();
-                        int stepCredits = result.get("creditSpent").getAsInt();
-
-                        totalCycles += stepCycles;
-                        creditsSpent += stepCredits;
-                        currentCredits -= stepCredits;
-
-                        // Update display
-                        cyclesLabel.setText("⏱️ Cycles: " + totalCycles);
-                        resultLabel.setText("💳 Credits: " + currentCredits);
-
-                        // Check if finished
-                        if (result.get("finished").getAsBoolean()) {
-                            executionResult = result.get("result").getAsLong();
-                            updateStatusDisplay("DEBUG FINISHED ✅");
-                            isDebugging = false;
-                            disableButtons(false);
-                        }
-                    }
-                });
             } catch (Exception e) {
+                Platform.runLater(() -> {
+                    showAlert("Error", "Step error: " + e.getMessage());
+                });
                 e.printStackTrace();
             }
         }).start();
     }
 
+    private void handleStepResult(JsonObject result) {
+        if (result.has("success") && result.get("success").getAsBoolean()) {
+            // Update variables
+            if (result.has("variables")) {
+                updateVariablesFromJson(result.get("variables").getAsJsonObject());
+            }
+
+            // Update cycles & credits
+            long stepCycles = result.get("cycles").getAsLong();
+            int stepCredits = result.get("creditSpent").getAsInt();
+
+            totalCycles += stepCycles;
+            creditsSpent += stepCredits;
+            currentCredits -= stepCredits;
+
+            updateCycles(totalCycles);
+            updateCreditsSpent(creditsSpent);
+
+            // Update parent
+            if (parentController != null) {
+                parentController.setAvailableCredits(currentCredits);
+            }
+
+            // Check if finished
+            if (result.get("finished").getAsBoolean()) {
+                executionResult = result.get("result").getAsLong();
+                updateResult(executionResult);
+                updateStatusDisplay("DEBUG FINISHED", "✅");
+                isDebugging = false;
+                disableButtons(false);
+            }
+        }
+    }
+
     private void onResume() {
-        // Resume debug - execute remaining instructions
         if (!isDebugging) return;
-        onExecute();  // Re-execute from current point
+        // Resume from debug → execute remaining instructions
+        int architecture = parentController != null ?
+                parentController.getSelectedArchitecture() : 1;
+        new Thread(() -> executeProgram(architecture, false)).start();
     }
 
     private void onStop() {
         isExecuting = false;
         isDebugging = false;
-        updateStatusDisplay("STOPPED ⏹");
+        updateStatusDisplay("STOPPED", "⏹");
         disableButtons(false);
     }
 
@@ -242,15 +286,35 @@ public class DebugExecuteController {
         creditsSpent = 0;
         executionResult = 0;
         variables.clear();
-        updateDisplay(0, 0);
-        updateStatusDisplay("READY");
+        updateCycles(0);
+        updateResult(0);
+        updateCreditsSpent(0);
+        updateStatusDisplay("READY", "🔴");
         disableButtons(false);
     }
 
-    private void onBack() {
-        // Navigate back to dashboard
-        System.out.println("Back to dashboard");
-        // TODO: Implement navigation
+    // ==================== VALIDATION & CONFIRMATION ====================
+
+    private boolean validateExecution() {
+        if (parentController == null) return false;
+        return parentController.validateCreditsForExecution();
+    }
+
+    private boolean confirmExecution(int architecture, boolean debug) {
+        String archStr = toRoman(architecture);
+        String mode = debug ? "Debug" : "Execute";
+
+        Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmDialog.setTitle("Confirm " + mode);
+        confirmDialog.setHeaderText(mode + " Program?");
+        confirmDialog.setContentText(
+                "Program: " + currentProgram.getProgramName() + "\n" +
+                        "Architecture: " + archStr + "\n" +
+                        "Available Credits: " + currentCredits + "\n\n" +
+                        "Continue?"
+        );
+
+        return confirmDialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
     // ==================== UI UPDATE METHODS ====================
@@ -264,19 +328,40 @@ public class DebugExecuteController {
         variablesTable.refresh();
     }
 
-    private void updateDisplay(long cycles, long result) {
-        cyclesLabel.setText("⏱️ Cycles: " + cycles);
-        resultLabel.setText("🎯 Result: " + result);
+    public void updateCycles(long cycles) {
+        if (cyclesLabel != null) {
+            cyclesLabel.setText(String.valueOf(cycles));
+        }
     }
 
-    private void updateStatusDisplay(String status) {
-        statusLabel.setText(status);
+    public void updateResult(long result) {
+        if (resultLabel != null) {
+            resultLabel.setText(String.valueOf(result));
+        }
+    }
+
+    public void updateCreditsSpent(int spent) {
+        if (creditsSpentLabel != null) {
+            creditsSpentLabel.setText(String.valueOf(spent));
+        }
+    }
+
+    private void updateStatusDisplay(String status, String icon) {
+        if (statusLabel != null) {
+            statusLabel.setText(status);
+        }
+        if (statusIcon != null) {
+            statusIcon.setText(icon);
+        }
     }
 
     private void disableButtons(boolean disable) {
         startExecution.setDisable(disable);
         startDebug.setDisable(disable);
         newRun.setDisable(disable);
+        stepOver.setDisable(true);
+        resumeExecution.setDisable(true);
+        stopExecution.setDisable(disable);
     }
 
     private void showAlert(String title, String message) {
@@ -287,6 +372,16 @@ public class DebugExecuteController {
             alert.setContentText(message);
             alert.showAndWait();
         });
+    }
+
+    private String toRoman(int num) {
+        return switch (num) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            default -> String.valueOf(num);
+        };
     }
 
     // ==================== INNER CLASSES ====================

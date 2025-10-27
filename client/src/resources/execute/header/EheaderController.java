@@ -1,56 +1,167 @@
 package resources.execute.header;
 
+import dto.ProgramDTO;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.collections.FXCollections;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import resources.execute.ExecuteScreenController;
+import java.util.function.Consumer;
 
 /**
- * Controller for Execution Screen Header
- * Displays user info, credits, and architecture selector
+ * Header Controller for Execute Screen
+ * Displays: Username, Program Name, Credits, Architecture Selector
+ * Also includes: Expand & Collapse buttons for program expansion control
  */
 public class EheaderController {
 
-    @FXML private Label usernameLabel;
-    @FXML private Label programLabel;
-    @FXML private Label creditsLabel;
-    @FXML private ComboBox<String> architectureSelector;
+    // ==================== FXML COMPONENTS ====================
+    @FXML private Label username;
+    @FXML private Label programName;
+    @FXML private Label credits;
+    @FXML private Label currentArchitecture;
+    @FXML private ComboBox<Integer> architectureSelector;
 
+    // Expand/Collapse Buttons
+    @FXML private Button expandButton;
+    @FXML private Button collapseButton;
+    @FXML private ComboBox<Integer> expandLevel;
+    @FXML private ComboBox<Integer> collapseLevel;
+
+    // Back Button
+    @FXML private Button backButton;
+
+    // ==================== DATA ====================
+    private ExecuteScreenController parentController;
+    private Consumer<Integer> onExpandAction;
+    private Consumer<Integer> onCollapseAction;
+
+    // ==================== INITIALIZATION ====================
+    @FXML
     public void initialize() {
+        System.out.println("✓ EheaderController initialized");
+
+        // Setup Architecture ComboBox (I-IV)
         if (architectureSelector != null) {
-            architectureSelector.setItems(FXCollections.observableArrayList("I", "II", "III", "IV"));
-            architectureSelector.setValue("I");
+            architectureSelector.getItems().addAll(1, 2, 3, 4);
+            architectureSelector.setValue(1); // Default to I
+            architectureSelector.setOnAction(event -> handleArchitectureChange());
+        }
+
+        // Setup Expand ComboBox (0-4)
+        if (expandLevel != null) {
+            expandLevel.getItems().addAll(0, 1, 2, 3, 4);
+            expandLevel.setPromptText("Select Level");
+        }
+
+        // Setup Collapse ComboBox (0-3)
+        if (collapseLevel != null) {
+            collapseLevel.getItems().addAll(0, 1, 2, 3);
+            collapseLevel.setPromptText("Select Level");
+        }
+
+        // Setup Expand Button
+        if (expandButton != null) {
+            expandButton.setOnAction(event -> {
+                if (expandLevel.getValue() != null && onExpandAction != null) {
+                    onExpandAction.accept(expandLevel.getValue());
+                }
+            });
+        }
+
+        // Setup Collapse Button
+        if (collapseButton != null) {
+            collapseButton.setOnAction(event -> {
+                if (collapseLevel.getValue() != null && onCollapseAction != null) {
+                    onCollapseAction.accept(collapseLevel.getValue());
+                }
+            });
+        }
+
+        // Setup Back Button
+        if (backButton != null) {
+            backButton.setOnAction(event -> onBackToDashboard());
         }
     }
 
-    public void setUsername(String username) {
-        if (usernameLabel != null) {
-            usernameLabel.setText(username);
+    // ==================== PUBLIC SETTERS ====================
+
+    public void setParentController(ExecuteScreenController parent) {
+        this.parentController = parent;
+    }
+
+    public void setUsername(String user) {
+        if (username != null) {
+            username.setText("👤 " + user);
         }
     }
 
-    public void setProgram(String programName) {
-        if (programLabel != null) {
-            programLabel.setText(programName);
+    public void setProgramName(String name) {
+        if (programName != null) {
+            programName.setText("📋 " + name);
         }
     }
 
     public void setCredits(Integer credits) {
-        if (creditsLabel != null) {
-            creditsLabel.setText(credits != null ? credits.toString() : "0");
+        if (this.credits != null) {
+            this.credits.setText("💳 Credits: " + credits);
         }
     }
 
-    public String getSelectedArchitecture() {
-        if (architectureSelector != null) {
-            return architectureSelector.getValue();
+    public void setArchitectureSummary(String summary) {
+        if (currentArchitecture != null) {
+            currentArchitecture.setText(summary);
         }
-        return "I";
     }
 
-    public void setArchitectureSelectionListener(Runnable callback) {
-        if (architectureSelector != null) {
-            architectureSelector.setOnAction(e -> callback.run());
+    public void setOnExpand(Consumer<Integer> action) {
+        this.onExpandAction = action;
+    }
+
+    public void setOnCollapse(Consumer<Integer> action) {
+        this.onCollapseAction = action;
+    }
+
+    // ==================== EVENT HANDLERS ====================
+
+    @FXML
+    private void handleArchitectureChange() {
+        Integer selected = architectureSelector.getValue();
+        if (selected != null && parentController != null) {
+            parentController.onArchitectureChanged(selected);
+            updateArchitectureDisplay(selected);
         }
+    }
+
+    private void updateArchitectureDisplay(Integer level) {
+        String display = switch (level) {
+            case 1 -> "Architecture I";
+            case 2 -> "Architecture II";
+            case 3 -> "Architecture III";
+            case 4 -> "Architecture IV";
+            default -> "Unknown";
+        };
+
+        if (currentArchitecture != null) {
+            currentArchitecture.setText("🏗️ " + display);
+        }
+    }
+
+    private void onBackToDashboard() {
+        if (parentController != null) {
+            parentController.onBackToDashboard();
+        }
+    }
+
+    // ==================== GETTERS ====================
+
+    public Button getBackButton() {
+        return backButton;
+    }
+
+    public Integer getSelectedArchitecture() {
+        return architectureSelector != null ? architectureSelector.getValue() : 1;
     }
 }
