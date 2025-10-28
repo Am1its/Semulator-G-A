@@ -1,122 +1,170 @@
 package main.java.servlets;
 
+
+import java.io.*;
+import java.util.*;
+
+import all.logic.Engine;
+import all.logic.program.Program;
+import all.logic.variable.Variable;
 import com.google.gson.Gson;
-import dto.UserData;
+import com.google.gson.GsonBuilder;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
+
+import dto.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import all.logic.Engine;
-import main.java.utils.ServletUtils;
+import main.java.managers.ExecutionSessionManager;
+import main.java.managers.ProgramManager;
 import main.java.managers.UserManager;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
-@WebServlet(name = "ExecuteServlet", urlPatterns = {"/api/execute"})
+@WebServlet("/api/execute")
 public class ExecuteServlet extends HttpServlet {
 
-    private final Gson gson = new Gson();
-    private static final int CREDIT_COST_PER_EXECUTION = 5;
+    private Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private ProgramManager programManager = ProgramManager.getInstance();
+    private UserManager userManager = UserManager.getInstance();
 
-    // Get request - input Variable
-    //  post request will give - execute Results (Cycles, Y Result , credits spend) and Variable state - will send with the architure option and availble credits and inputs
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
 
-}
-
-
-    /*    Map<String, Object> responseData = new HashMap<>();
+        response.setContentType("application/json");
+        response.setHeader("Access-Control-Allow-Origin", "*");
 
         try {
-            // ==================== PARSE REQUEST ====================
-            String requestBody = request.getReader().lines()
-                    .reduce("", (accumulator, actual) -> accumulator + actual);
+            // קרא את ה-JSON
+            StringBuilder sb = new StringBuilder();
+            BufferedReader reader = request.getReader();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
 
-            @SuppressWarnings("unchecked")
-            Map<String, String> requestData = gson.fromJson(requestBody, Map.class);
+            ExecutionRequest execRequest = gson.fromJson(sb.toString(), ExecutionRequest.class);
+            ExecutionResponse execResponse = new ExecutionResponse();
 
-            String username = requestData.get("username");
-            String name = requestData.get("name");
-            String type = requestData.get("type"); // "PROGRAM" or "FUNCTION"
-
-            // ==================== VALIDATION ====================
-            if (username == null || name == null || type == null) {
-                responseData.put("success", false);
-                responseData.put("message", "Missing required parameters");
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write(gson.toJson(responseData));
+            // ✅ בדיקה 1: משתמש קיים
+            if (!userManager.userExists(execRequest.getUsername())) {
+                execResponse.setSuccess(false);
+                execResponse.setMessage("User not found");
+                sendResponse(response, execResponse);
                 return;
             }
 
-            // ==================== CHECK CREDITS ✅ ====================
-            UserManager userMgr = UserManager.getInstance();
-            UserData user = userMgr.getUserByUsername(username);
-
-            if (user == null) {
-                responseData.put("success", false);
-                responseData.put("message", "User not found");
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write(gson.toJson(responseData));
+            // ✅ בדיקה 2: ארכיטקטורה תקינה
+            int architecture = execRequest.getArchitecture();
+            if (architecture < 1 || architecture > 4) {
+                execResponse.setSuccess(false);
+                execResponse.setMessage("Invalid architecture (must be 1-4)");
+                sendResponse(response, execResponse);
                 return;
             }
 
-            // ✅ בדוק אם יש מספיק קרדיטים
-            if (user.getCredits() < CREDIT_COST_PER_EXECUTION) {
-                responseData.put("success", false);
-                responseData.put("message", "Insufficient credits. Need " + CREDIT_COST_PER_EXECUTION +
-                        ", have " + user.getCredits());
-                responseData.put("creditsNeeded", CREDIT_COST_PER_EXECUTION);
-                responseData.put("creditsAvailable", user.getCredits());
-                response.setStatus(HttpServletResponse.SC_PAYMENT_REQUIRED); // 402
-                response.getWriter().write(gson.toJson(responseData));
+            // ✅ בדיקה 3: עלות ארכיטקטורה
+            int architectureCost = ExecutionSessionManager.getArchitectureCost(architecture);
+            int userCredits = userManager.getUserCredits(execRequest.getUsername());
+
+            if (userCredits < architectureCost) {
+                execResponse.setSuccess(false);
+                execResponse.setMessage("Insufficient credits. Architecture cost: " +
+                        architectureCost + ", Your credits: " + userCredits);
+                sendResponse(response, execResponse);
                 return;
             }
 
-            // ==================== GET ENGINE ====================
-            Engine engine = ServletUtils.getEngine(getServletContext());
+            // ✅ גביית עלות ארכיטקטורה
+            userManager.deductCredits(execRequest.getUsername(), architectureCost);
 
-            // ==================== EXECUTE ====================
-            int result = 0;
-            if ("PROGRAM".equalsIgnoreCase(type)) {
-                // TODO: Implement program execution
-                System.out.println("Executing PROGRAM: " + name);
-                result = 42; // Placeholder result
-            } else if ("FUNCTION".equalsIgnoreCase(type)) {
-                // TODO: Implement function execution
-                System.out.println("Executing FUNCTION: " + name);
-                result = 100; // Placeholder result
-            } else {
-                responseData.put("success", false);
-                responseData.put("message", "Invalid execution type: " + type);
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write(gson.toJson(responseData));
-                return;
+            // ✅ הרצת התוכנית
+            try {
+                Program program = programManager.getProgram(execRequest.getProgramName());
+                if (program == null) {
+                    execResponse.setSuccess(false);
+                    execResponse.setMessage("Program not found");
+                    sendResponse(response, execResponse);
+                    return;
+                }
+
+                Engine engine = new Engine(program);
+                Map<Variable, Long> results = engine.run(architecture, execRequest.getInputs());
+
+                // ✅ קבל מספר cycles
+                int cycleCount = program.getAddedCycles();
+
+                // ✅ הפחת cycles כ-credits
+                userCredits = userManager.getUserCredits(execRequest.getUsername());
+                if (userCredits < cycleCount) {
+                    // ✅ אין מספיק קרדיטים - עצור ובטל
+                    execResponse.setSuccess(false);
+                    execResponse.setMessage("Ran out of credits during execution. " +
+                            "Used: " + cycleCount + " cycles");
+                    sendResponse(response, execResponse);
+                    return;
+                }
+
+                userManager.deductCredits(execRequest.getUsername(), cycleCount);
+
+                // ✅ בנה תשובה מוצלחת
+                execResponse.setSuccess(true);
+                execResponse.setMessage("Execution completed successfully");
+                execResponse.setCycleCount(cycleCount);
+                execResponse.setArchitecture(architecture);
+
+                // ✅ חלץ תוצאה סופית (y)
+                long yResult = 0;
+                for (Map.Entry<Variable, Long> entry : results.entrySet()) {
+                    if (entry.getKey().getRepresentation().equals("y")) {
+                        yResult = entry.getValue();
+                        break;
+                    }
+                }
+                execResponse.setResult(yResult);
+
+                // ✅ המר variables לstring map
+                Map<String, String> varStates = new HashMap<>();
+                for (Map.Entry<Variable, Long> entry : results.entrySet()) {
+                    varStates.put(entry.getKey().getRepresentation(),
+                            String.valueOf(entry.getValue()));
+                }
+                execResponse.setVariableStates(varStates);
+
+                // ✅ עדכן קרדיטים נותרים
+                int creditsSpent = architectureCost + cycleCount;
+                int creditsRemaining = userManager.getUserCredits(execRequest.getUsername());
+                execResponse.setCreditsSpent(creditsSpent);
+                execResponse.setCreditsRemaining(creditsRemaining);
+
+                // ✅ הוסף להיסטוריה
+                addToHistory(execRequest.getUsername(), execRequest.getProgramName(),
+                        architecture, yResult, cycleCount, creditsSpent);
+
+            } catch (Exception e) {
+                execResponse.setSuccess(false);
+                execResponse.setMessage("Execution error: " + e.getMessage());
             }
 
-            // ==================== DEDUCT CREDITS ✅ ====================
-            userMgr.deductCredits(username, CREDIT_COST_PER_EXECUTION);
-
-            // ==================== GET NEW CREDITS ====================
-            int newCredits = userMgr.getUserByUsername(username).getCredits();
-
-            // ==================== SEND SUCCESS RESPONSE ====================
-            responseData.put("success", true);
-            responseData.put("message", "Execution completed successfully");
-            responseData.put("result", result);
-            responseData.put("creditSpent", CREDIT_COST_PER_EXECUTION);
-            responseData.put("creditsRemaining", newCredits);
-
-            response.setStatus(HttpServletResponse.SC_OK);
-            response.getWriter().write(gson.toJson(responseData));
+            sendResponse(response, execResponse);
 
         } catch (Exception e) {
-            responseData.put("success", false);
-            responseData.put("message", e.getMessage());
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write(gson.toJson(responseData));
+            ExecutionResponse execResponse = new ExecutionResponse();
+            execResponse.setSuccess(false);
+            execResponse.setMessage("Server error: " + e.getMessage());
+            sendResponse(response, execResponse);
         }
     }
+
+    private void sendResponse(HttpServletResponse response, ExecutionResponse execResponse)
+            throws IOException {
+        response.getWriter().write(gson.toJson(execResponse));
+    }
+
+    private void addToHistory(String username, String programName, int architecture,
+                              long result, int cycles, int creditsSpent) {
+        // ✅ הוסף להיסטוריה של המשתמש
+        // TODO: Implement if needed
+    }
 }
-*/

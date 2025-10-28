@@ -182,4 +182,10 @@ public class Function implements Program {
     }
 
 
+    @Override
+    public int getAddedCycles() {
+        return ownerProgram != null ? ownerProgram.getAddedCycles() : 0;
+
+
+    }
 }

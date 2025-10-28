@@ -1,5 +1,8 @@
 package main.java.managers;
 
+import all.logic.program.Program;
+import all.logic.program.ProgramImpl;
+import all.logic.program.Function;
 import dto.FunctionDTO;
 import dto.ProgramDTO;
 import dto.StatisticsDTO;
@@ -8,19 +11,31 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * ProgramManager - Task 3 Updated
+ * Now stores both metadata AND actual Program/Function objects
+ */
 public class ProgramManager {
+
     private static final ProgramManager instance = new ProgramManager();
+
     public static ProgramManager getInstance() {
         return instance;
     }
 
-    // Thread-safe storage
+    // STORAGE
+    // Metadata storage (existing)
     private final Map<String, ProgramInfo> programs = new ConcurrentHashMap<>();
     private final Map<String, FunctionInfo> functions = new ConcurrentHashMap<>();
-    private final List<ExecutionRecord> executionHistory = Collections.synchronizedList(new ArrayList<>());
+    private final List<ExecutionInfo> executionHistory = Collections.synchronizedList(new ArrayList<>());
     private final AtomicInteger executionCounter = new AtomicInteger(0);
 
-    // Inner classes for storage (לא צריכים את program.Program/Function!)
+    // NEW: Actual object storage
+    private final Map<String, ProgramImpl> programObjects = new ConcurrentHashMap<>();
+    private final Map<String, Function> functionObjects = new ConcurrentHashMap<>();
+
+    // ===== INNER CLASSES =====
+
     private static class ProgramInfo {
         private final String programName;
         private final String owner;
@@ -35,6 +50,13 @@ public class ProgramManager {
             this.maxDegree = maxDegree;
             this.executionCount = 0;
         }
+
+        public String getProgramName() { return programName; }
+        public String getOwner() { return owner; }
+        public int getBasicInstructions() { return basicInstructions; }
+        public int getMaxDegree() { return maxDegree; }
+        public int getExecutionCount() { return executionCount; }
+        public void incrementExecutionCount() { executionCount++; }
     }
 
     private static class FunctionInfo {
@@ -52,171 +74,235 @@ public class ProgramManager {
             this.basicInstructions = basicInstructions;
             this.maxDegree = maxDegree;
         }
+
+        public String getFunctionName() { return functionName; }
+        public String getProgramName() { return programName; }
+        public String getOwner() { return owner; }
+        public int getBasicInstructions() { return basicInstructions; }
+        public int getMaxDegree() { return maxDegree; }
     }
 
-    private static class ExecutionRecord {
-        private final int runNumber;
-        private final String type; // "PROGRAM" or "FUNCTION"
-        private final String name;
-        private final int generation;
-        private final int runDegree;
-        private final int yResult;
+    private static class ExecutionInfo {
+        private final String username;
+        private final String programName;
+        private final long result;
+        private final int cycles;
+        private final long timestamp;
 
-        public ExecutionRecord(int runNumber, String type, String name,
-                               int generation, int runDegree, int yResult) {
-            this.runNumber = runNumber;
-            this.type = type;
-            this.name = name;
-            this.generation = generation;
-            this.runDegree = runDegree;
-            this.yResult = yResult;
+        public ExecutionInfo(String username, String programName, long result, int cycles) {
+            this.username = username;
+            this.programName = programName;
+            this.result = result;
+            this.cycles = cycles;
+            this.timestamp = System.currentTimeMillis();
         }
+
+        public String getUsername() { return username; }
+        public String getProgramName() { return programName; }
+        public long getResult() { return result; }
+        public int getCycles() { return cycles; }
+        public long getTimestamp() { return timestamp; }
     }
 
-    // ==================== PROGRAM MANAGEMENT ====================
+    // ===== PROGRAM MANAGEMENT =====
 
-    /**
-     * Add a program (Engine calls this with metadata)
-     */
-    public synchronized void addProgram(String programName, String owner,
-                                        int basicInstructions, int maxDegree) {
+    public void addProgram(String programName, String owner, int basicInstructions, int maxDegree) {
         programs.put(programName, new ProgramInfo(programName, owner, basicInstructions, maxDegree));
     }
 
-    /**
-     * Check if program exists
-     */
+    public void addFunction(String functionName, String programName, String owner,
+                            int basicInstructions, int maxDegree) {
+        String key = programName + ":" + functionName;
+        functions.put(key, new FunctionInfo(functionName, programName, owner, basicInstructions, maxDegree));
+    }
+
+    // ✅ NEW: Store actual Program object
+    public void addProgramObject(String programName, ProgramImpl program) {
+        programObjects.put(programName, program);
+    }
+
+    // ✅ NEW: Retrieve Program (returns Program interface, not ProgramImpl)
+    public Program getProgram(String programName) {
+        return programObjects.get(programName);
+    }
+
+    // ✅ NEW: Retrieve actual ProgramImpl object (for cases that specifically need ProgramImpl)
+    public ProgramImpl getProgramImpl(String programName) {
+        return programObjects.get(programName);
+    }
+
+    // NEW: Store actual Function object
+    public void addFunctionObject(String functionKey, Function function) {
+        functionObjects.put(functionKey, function);
+    }
+
+    // NEW: Retrieve actual Function object
+    public Function getFunctionByKey(String functionKey) {
+        return functionObjects.get(functionKey);
+    }
+
+    // ===== PROGRAM RETRIEVAL WITH SETTERS =====
+
+    public List<ProgramDTO> getProgramsByUser(String username) {
+        List<ProgramDTO> userPrograms = new ArrayList<>();
+        for (ProgramInfo info : programs.values()) {
+            if (info.getOwner().equals(username)) {
+                // ✅ USE SETTERS instead of constructor
+                ProgramDTO dto = new ProgramDTO();
+                dto.setProgramName(info.getProgramName());
+                dto.setBasicInstructions(info.getBasicInstructions());
+                dto.setMaxDegree(info.getMaxDegree());
+                dto.setExecuteNums(info.getExecutionCount());
+                userPrograms.add(dto);
+            }
+        }
+        return userPrograms;
+    }
+
+    public List<FunctionDTO> getFunctionsByProgram(String programName) {
+        List<FunctionDTO> programFunctions = new ArrayList<>();
+        for (FunctionInfo info : functions.values()) {
+            if (info.getProgramName().equals(programName)) {
+                // ✅ USE SETTERS instead of constructor
+                FunctionDTO dto = new FunctionDTO();
+                dto.setFunctionName(info.getFunctionName());
+                dto.setProgramName(info.getProgramName());
+                dto.setBasicInstructions(info.getBasicInstructions());
+                dto.setMaxDegree(info.getMaxDegree());
+                programFunctions.add(dto);
+            }
+        }
+        return programFunctions;
+    }
+
+    public ProgramDTO getProgramDTOByName(String programName) {
+        ProgramInfo info = programs.get(programName);
+        if (info != null) {
+            // ✅ USE SETTERS instead of constructor
+            ProgramDTO dto = new ProgramDTO();
+            dto.setProgramName(info.getProgramName());
+            dto.setBasicInstructions(info.getBasicInstructions());
+            dto.setMaxDegree(info.getMaxDegree());
+            dto.setExecuteNums(info.getExecutionCount());
+            return dto;
+        }
+        return null;
+    }
+
+    public FunctionDTO getFunctionDTO(String programName, String functionName) {
+        String key = programName + ":" + functionName;
+        FunctionInfo info = functions.get(key);
+        if (info != null) {
+            // ✅ USE SETTERS instead of constructor
+            FunctionDTO dto = new FunctionDTO();
+            dto.setFunctionName(info.getFunctionName());
+            dto.setProgramName(info.getProgramName());
+            dto.setBasicInstructions(info.getBasicInstructions());
+            dto.setMaxDegree(info.getMaxDegree());
+            return dto;
+        }
+        return null;
+    }
+
+    // ✅ NEW: Get ALL programs
+    public List<ProgramDTO> getAllPrograms() {
+        List<ProgramDTO> allPrograms = new ArrayList<>();
+        for (ProgramInfo info : programs.values()) {
+            ProgramDTO dto = new ProgramDTO();
+            dto.setProgramName(info.getProgramName());
+            dto.setBasicInstructions(info.getBasicInstructions());
+            dto.setMaxDegree(info.getMaxDegree());
+            dto.setExecuteNums(info.getExecutionCount());
+            allPrograms.add(dto);
+        }
+        return allPrograms;
+    }
+
+    // ✅ NEW: Get ALL functions
+    public List<FunctionDTO> getAllFunctions() {
+        List<FunctionDTO> allFunctions = new ArrayList<>();
+        for (FunctionInfo info : functions.values()) {
+            FunctionDTO dto = new FunctionDTO();
+            dto.setFunctionName(info.getFunctionName());
+            dto.setProgramName(info.getProgramName());
+            dto.setBasicInstructions(info.getBasicInstructions());
+            dto.setMaxDegree(info.getMaxDegree());
+            allFunctions.add(dto);
+        }
+        return allFunctions;
+    }
+
+    // ===== STATISTICS =====
+
+    public void recordExecution(String username, String programName, long result, int cycles) {
+        executionHistory.add(new ExecutionInfo(username, programName, result, cycles));
+
+        // Increment program execution count
+        ProgramInfo info = programs.get(programName);
+        if (info != null) {
+            info.incrementExecutionCount();
+        }
+    }
+
+    public List<StatisticsDTO> getExecutionStatistics(String username) {
+        List<StatisticsDTO> stats = new ArrayList<>();
+        Map<String, Integer> programExecutions = new HashMap<>();
+
+        for (ExecutionInfo exec : executionHistory) {
+            if (exec.getUsername().equals(username)) {
+                programExecutions.put(
+                        exec.getProgramName(),
+                        programExecutions.getOrDefault(exec.getProgramName(), 0) + 1
+                );
+            }
+        }
+
+        for (Map.Entry<String, Integer> entry : programExecutions.entrySet()) {
+            // ✅ USE SETTERS instead of constructor
+            StatisticsDTO dto = new StatisticsDTO();
+            dto.setName(entry.getKey());
+            //dto.setExecutionCount(entry.getValue());
+            stats.add(dto);
+        }
+
+        return stats;
+    }
+
+    public List<ExecutionInfo> getExecutionHistory() {
+        return new ArrayList<>(executionHistory);
+    }
+
+    public int getTotalExecutions() {
+        return executionCounter.get();
+    }
+
+    // ===== QUERIES =====
+
     public boolean programExists(String programName) {
         return programs.containsKey(programName);
     }
 
-    /**
-     * Get all programs as DTOs
-     */
-    public List<ProgramDTO> getAllPrograms() {
-        List<ProgramDTO> programDataList = new ArrayList<>();
-
-        for (ProgramInfo info : programs.values()) {
-            ProgramDTO data = new ProgramDTO();
-            data.setProgramName(info.programName);
-            data.setUserName(info.owner);
-            data.setBasicInstructions(info.basicInstructions);
-            data.setMaxDegree(info.maxDegree);
-            //data.setExecuteCount(info.executionCount);
-
-            programDataList.add(data);
-        }
-
-        return programDataList;
+    public boolean functionExists(String programName, String functionName) {
+        String key = programName + ":" + functionName;
+        return functions.containsKey(key);
     }
 
-    /**
-     * Record program execution
-     */
-    public synchronized void recordProgramExecution(String programName) {
-        ProgramInfo info = programs.get(programName);
-        if (info != null) {
-            info.executionCount++;
-        }
-    }
-
-    // ==================== FUNCTION MANAGEMENT ====================
-
-    /**
-     * Add a function (Engine calls this with metadata)
-     */
-    public synchronized void addFunction(String functionName, String programName, String owner,
-                                         int basicInstructions, int maxDegree) {
-        String functionKey = programName + "." + functionName;
-        functions.put(functionKey, new FunctionInfo(
-                functionName, programName, owner, basicInstructions, maxDegree));
-    }
-
-    /**
-     * Get all functions as DTOs
-     */
-    public List<FunctionDTO> getAllFunctions() {
-        List<FunctionDTO> functionDataList = new ArrayList<>();
-
-        for (FunctionInfo info : functions.values()) {
-            FunctionDTO data = new FunctionDTO();
-            data.setFunctionName(info.functionName);
-            data.setProgramName(info.programName);
-            data.setUserName(info.owner);
-            data.setBasicInstructions(info.basicInstructions);
-            data.setMaxDegree(info.maxDegree);
-
-            functionDataList.add(data);
-        }
-
-        return functionDataList;
-    }
-
-    /**
-     * Get function count for a user
-     */
-    public int getFunctionCountForUser(String username) {
-        return (int) functions.values().stream()
-                .filter(f -> f.owner.equals(username))
-                .count();
-    }
-
-    // ==================== EXECUTION STATISTICS ====================
-
-    /**
-     * Record execution statistics
-     */
-    public synchronized void recordExecution(String type, String name,
-                                             int generation, int runDegree, int yResult) {
-        int runNumber = executionCounter.incrementAndGet();
-        executionHistory.add(new ExecutionRecord(runNumber, type, name,
-                generation, runDegree, yResult));
-    }
-
-    /**
-     * Get all execution statistics as DTOs
-     */
-    public List<StatisticsDTO> getAllStatistics() {
-        List<StatisticsDTO> statsList = new ArrayList<>();
-
-        synchronized (executionHistory) {
-            for (ExecutionRecord record : executionHistory) {
-                StatisticsDTO data = new StatisticsDTO();
-                data.setRunNum(record.runNumber);
-                data.setType(record.type);
-                data.setName(record.name);
-                data.setGeneration(record.generation);
-                data.setRunDegree(record.runDegree);
-               // data.setyResult(record.yResult);
-
-                statsList.add(data);
-            }
-        }
-
-        return statsList;
-    }
-
-    /**
-     * Clear all data (for testing)
-     */
-    public synchronized void clearAll() {
-        programs.clear();
-        functions.clear();
-        executionHistory.clear();
-        executionCounter.set(0);
-    }
-
-    /**
-     * Get total program count
-     */
     public int getProgramCount() {
         return programs.size();
     }
 
-    /**
-     * Get total function count
-     */
     public int getFunctionCount() {
         return functions.size();
+    }
+
+    // ===== RESET =====
+
+    public void clear() {
+        programs.clear();
+        functions.clear();
+        executionHistory.clear();
+        programObjects.clear();
+        functionObjects.clear();
+        executionCounter.set(0);
     }
 }

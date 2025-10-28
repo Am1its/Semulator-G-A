@@ -39,4 +39,6 @@ public class StatisticsDTO {
 
     public int getYResult() { return yResult; }
     public void setYResult(int yResult) { this.yResult = yResult; }
+
+
 }

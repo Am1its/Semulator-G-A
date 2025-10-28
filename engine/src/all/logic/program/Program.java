@@ -15,6 +15,7 @@ public interface Program {
     List<String> getLabels();
     List<Function> getFunctions();
     int getBasicInstructions();
+    int getAddedCycles();
 
 
 }
