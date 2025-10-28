@@ -7,58 +7,81 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.control.ScrollPane?>
 
+<!--
+    ✅ FINAL COMPACT DASHBOARD
+    - Modern CSS applied
+    - No empty spaces in tables
+    - Beautiful header with badges
+-->
 
 <ScrollPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fitToWidth="true" fitToHeight="true"
-            prefWidth="1000" prefHeight="650"
+            fitToWidth="true"
+            fitToHeight="true"
+            prefWidth="1000"
+            prefHeight="700"
             fx:controller="resources.dashboard.DashboardController"
-            stylesheets="@dashboard-style.css"
-
->
+            stylesheets="@dashboard-modern.css">
 
    <content>
-      <BorderPane prefWidth="1000" prefHeight="650">
+      <BorderPane minWidth="980" minHeight="680">
 
-         <!-- הכותרת העליונה -->
+         <!-- ✅ Beautiful Header with Emojis -->
          <top>
             <fx:include fx:id="header" source="header/Dheader.fxml"/>
          </top>
 
-         <!-- 4 הפנלים הראשיים: משתמשים/תכניות/סטטיסטיקות/פונקציות -->
+         <!-- ✅ 4 Panels Grid -->
          <center>
-            <GridPane hgap="12" vgap="12">
+            <GridPane hgap="12" vgap="12"
+                      styleClass="grid-pane">
                <padding>
-                  <Insets top="10" right="10" bottom="10" left="10"/>
+                  <Insets top="12" right="12" bottom="12" left="12"/>
                </padding>
 
-               <!-- שתי עמודות שוות -->
+               <!-- ✅ 2 equal columns -->
                <columnConstraints>
-                  <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
-                  <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                  <ColumnConstraints percentWidth="50"
+                                     hgrow="ALWAYS"
+                                     minWidth="475"/>
+                  <ColumnConstraints percentWidth="50"
+                                     hgrow="ALWAYS"
+                                     minWidth="475"/>
                </columnConstraints>
 
-               <!-- שתי שורות שוות -->
+               <!-- ✅ 2 compact rows -->
                <rowConstraints>
-                  <RowConstraints percentHeight="50" vgrow="ALWAYS"/>
-                  <RowConstraints percentHeight="50" vgrow="ALWAYS"/>
+                  <RowConstraints vgrow="SOMETIMES"
+                                  minHeight="270"
+                                  prefHeight="280"/>
+                  <RowConstraints vgrow="SOMETIMES"
+                                  minHeight="270"
+                                  prefHeight="280"/>
                </rowConstraints>
 
-               <!-- ריבוע שמאל-עליון: Available Users -->
-               <fx:include fx:id="availableUsersGrid" source="availableUsers/AvailableUsers.fxml"
-                           GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+               <!-- ✅ Available Users - Top Left -->
+               <fx:include fx:id="availableUsersGrid"
+                           source="availableUsers/AvailableUsers.fxml"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="0"/>
 
-               <!-- ריבוע ימין-עליון: Available Programs -->
-               <fx:include fx:id="programsGrid" source="programs/Programs.fxml"
-                           GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+               <!-- ✅ Available Programs - Top Right -->
+               <fx:include fx:id="programsGrid"
+                           source="programs/Programs.fxml"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="0"/>
 
-               <!-- ריבוע שמאל-תחתון: Users History / Statistics -->
-               <fx:include fx:id="statisticsGrid" source="statistics/statistics.fxml"
-                           GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+               <!-- ✅ Statistics - Bottom Left -->
+               <fx:include fx:id="statisticsGrid"
+                           source="statistics/statistics.fxml"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="1"/>
 
-               <!-- ריבוע ימין-תחתון: Available Functions -->
-               <fx:include fx:id="functionsGrid" source="functions/Functions.fxml"
-                           GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+               <!-- ✅ Available Functions - Bottom Right -->
+               <fx:include fx:id="functionsGrid"
+                           source="functions/Functions.fxml"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="1"/>
 
             </GridPane>
          </center>

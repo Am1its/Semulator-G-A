@@ -1,28 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
 
-<ScrollPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="278.0" prefWidth="483.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="resources.dashboard.statistics.Statistics"
->
-    <content>
-        <VBox prefHeight="270.0" prefWidth="480.0">
-            <children>
-                <TableView prefHeight="479.0" prefWidth="597.0">
-                    <columns>
-                        <TableColumn fx:id="runNum" prefWidth="77.5" text="Run Number" />
-                        <TableColumn fx:id="type" prefWidth="133.5" text="Function/Program" />
-                        <TableColumn fx:id="name" prefWidth="55.5" text="Name" />
-                        <TableColumn fx:id="generation" prefWidth="88.0" text="Generation" />
-                        <TableColumn fx:id="runDegree" prefWidth="52.5" text="Degree" />
-                        <TableColumn fx:id="Yresult" prefWidth="93.0" text="Y Result" />
-                        <TableColumn fx:id="cycles" prefWidth="96.0" text="Cycles" />
-                    </columns>
-                </TableView>
-            </children>
-        </VBox>
-    </content>
-</ScrollPane>
+<!--
+    ✅ FIXED: Statistics - NO columnResizePolicy error
+-->
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="resources.dashboard.statistics.Statistics"
+      minHeight="270"
+      maxHeight="320"
+      styleClass="component-container">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ✅ TableView with VBox.vgrow -->
+    <TableView fx:id="table"
+               VBox.vgrow="ALWAYS"
+               minHeight="254">
+        <columns>
+            <TableColumn fx:id="runNum"
+                         text="🔢 Run #"
+                         prefWidth="70"
+                         minWidth="55"/>
+            <TableColumn fx:id="type"
+                         text="📂 Type"
+                         prefWidth="110"
+                         minWidth="85"/>
+            <TableColumn fx:id="name"
+                         text="📝 Name"
+                         prefWidth="95"
+                         minWidth="70"/>
+            <TableColumn fx:id="generation"
+                         text="🧬 Gen"
+                         prefWidth="70"
+                         minWidth="55"/>
+            <TableColumn fx:id="runDegree"
+                         text="🎯 Degree"
+                         prefWidth="75"
+                         minWidth="60"/>
+            <TableColumn fx:id="Yresult"
+                         text="✅ Y Result"
+                         prefWidth="90"
+                         minWidth="70"/>
+            <TableColumn fx:id="cycles"
+                         text="🔄 Cycles"
+                         prefWidth="85"
+                         minWidth="65"/>
+        </columns>
+    </TableView>
+
+</VBox>

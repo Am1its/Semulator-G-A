@@ -1,43 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.geometry.Insets?>
 
-<ScrollPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="285.0" prefWidth="503.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="resources.dashboard.functions.Functions">
-    <content>
-        <VBox prefHeight="282.0" prefWidth="495.0">
-            <children>
-                <VBox prefHeight="405.0" prefWidth="495.0">
-                    <children>
-                        <TableView fx:id="table" prefHeight="405.0" prefWidth="495.0">
-                            <columns>
-                                <TableColumn fx:id="functions" prefWidth="121.5" text="Function" />
-                                <TableColumn fx:id="programs" prefWidth="127.5" text="Program " />
-                                <TableColumn fx:id="users" prefWidth="92.0" text="User" />
-                                <TableColumn fx:id="Binstructions" prefWidth="115.5" text="Basic Instructions" />
-                                <TableColumn fx:id="maxDegree" prefWidth="138.0" text="Max Degree" />
-                            </columns>
-                        </TableView>
-                    </children>
-                </VBox>
-                <VBox prefHeight="200.0" prefWidth="100.0">
-                    <children>
-                        <HBox prefHeight="100.0" prefWidth="200.0">
-                            <children>
-                                <HBox alignment="CENTER_RIGHT" prefHeight="39.0" prefWidth="497.0">
-                                    <children>
-                                        <Button fx:id="execute" mnemonicParsing="false" prefHeight="25.0" prefWidth="118.0" text="Execute Functions" />
-                                    </children>
-                                </HBox>
-                            </children>
-                        </HBox>
-                    </children>
-                </VBox>
-            </children>
-        </VBox>
-    </content>
-</ScrollPane>
+<!--
+    ✅ FIXED: Functions - NO columnResizePolicy error
+-->
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="resources.dashboard.functions.Functions"
+      spacing="8"
+      minHeight="270"
+      maxHeight="320"
+      styleClass="component-container">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ✅ TableView with VBox.vgrow -->
+    <TableView fx:id="table"
+               VBox.vgrow="ALWAYS"
+               minHeight="220">
+        <columns>
+            <TableColumn fx:id="functions"
+                         text="⚙️ Function"
+                         prefWidth="125"
+                         minWidth="90"/>
+            <TableColumn fx:id="programs"
+                         text="📦 Program"
+                         prefWidth="120"
+                         minWidth="85"/>
+            <TableColumn fx:id="users"
+                         text="👤 User"
+                         prefWidth="95"
+                         minWidth="65"/>
+            <TableColumn fx:id="Binstructions"
+                         text="📋 Basic Inst."
+                         prefWidth="110"
+                         minWidth="80"/>
+            <TableColumn fx:id="maxDegree"
+                         text="🔢 Max Degree"
+                         prefWidth="110"
+                         minWidth="85"/>
+        </columns>
+    </TableView>
+
+    <!-- ✅ Action Button -->
+    <HBox alignment="CENTER_RIGHT"
+          VBox.vgrow="NEVER"
+          minHeight="35">
+        <Button fx:id="execute"
+                text="▶️ Execute Function"
+                minWidth="140"/>
+    </HBox>
+
+</VBox>
