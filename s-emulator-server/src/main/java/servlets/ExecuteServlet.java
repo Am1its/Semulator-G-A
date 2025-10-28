@@ -27,8 +27,9 @@ public class ExecuteServlet extends HttpServlet {
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
+        // request will give - execute Results (Cycles, Y Result , credits spend) and Variable state - will send with the architure option
 
-        Map<String, Object> responseData = new HashMap<>();
+    /*    Map<String, Object> responseData = new HashMap<>();
 
         try {
             // ==================== PARSE REQUEST ====================
@@ -120,3 +121,4 @@ public class ExecuteServlet extends HttpServlet {
         }
     }
 }
+*/

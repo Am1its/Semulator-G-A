@@ -164,4 +164,6 @@ public class EheaderController {
     public Integer getSelectedArchitecture() {
         return architectureSelector != null ? architectureSelector.getValue() : 1;
     }
+
+    
 }
