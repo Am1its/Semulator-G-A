@@ -72,4 +72,9 @@ public class ConstantAssignment extends AbstractInstruction implements Synthetic
         return 2;  // Architecture II
     }
 
+    @Override
+    public int getCost(){
+        return 100;
+    }
+
 }

@@ -37,4 +37,8 @@ public class Neutral extends AbstractInstruction {
     public int getArchitecture() {
         return 1;  // Architecture I
     }
+    @Override
+    public int getCost(){
+        return 5;
+    }
 }

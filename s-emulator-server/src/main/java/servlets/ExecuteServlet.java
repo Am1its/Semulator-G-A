@@ -21,13 +21,11 @@ public class ExecuteServlet extends HttpServlet {
     private final Gson gson = new Gson();
     private static final int CREDIT_COST_PER_EXECUTION = 5;
 
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    // Get request - input Variable
+    //  post request will give - execute Results (Cycles, Y Result , credits spend) and Variable state - will send with the architure option and availble credits and inputs
 
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        // request will give - execute Results (Cycles, Y Result , credits spend) and Variable state - will send with the architure option
+}
+
 
     /*    Map<String, Object> responseData = new HashMap<>();
 

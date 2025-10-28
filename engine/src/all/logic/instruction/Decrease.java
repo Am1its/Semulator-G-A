@@ -41,4 +41,8 @@ public class Decrease extends AbstractInstruction {
         return 1;  // Architecture I
     }
 
+    @Override
+    public int getCost(){
+        return 5;
+    }
 }

@@ -99,4 +99,8 @@ public class JumpEqualConstant extends AbstractInstruction  implements Synthetic
         return 3;  // Architecture III
     }
 
+    @Override
+    public int getCost(){
+        return 500;
+    }
 }

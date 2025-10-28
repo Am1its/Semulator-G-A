@@ -119,5 +119,9 @@ public class JumpEqualVariable extends AbstractInstruction implements SyntheticI
         return 3;  // Architecture III
     }
 
+    @Override
+    public int getCost(){
+        return 500;
+    }
 }
 

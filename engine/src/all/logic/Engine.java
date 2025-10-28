@@ -397,6 +397,13 @@ public class Engine {
         return minArch;
     }
 
+    public int getCreditsCost(){
+        int credits=0;
+        for(Instruction instruction : runProgram.getInstructions()){
+            credits+= instruction.getCost();
+        }
+        return credits;
+    }
 
 }
 

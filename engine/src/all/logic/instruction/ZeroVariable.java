@@ -70,5 +70,9 @@ public class ZeroVariable extends AbstractInstruction implements SyntheticInstru
     public int getArchitecture() {
         return 2;  // Architecture II
     }
+    @Override
+    public int getCost(){
+        return 100;
+    }
 
 }

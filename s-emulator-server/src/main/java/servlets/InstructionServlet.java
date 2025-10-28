@@ -9,6 +9,6 @@ import main.java.managers.UserManager;
 public class InstructionServlet extends HttpServlet {
     private UserManager userManager = UserManager.getInstance();
     private final Gson gson = new Gson();
-    //  request will give - Instructions,  instructions Numbers , Basic instruction , Instruction parents - with the request degree
+    // Post request will give - Instructions,  instructions Amount , Basic instruction , Instruction parents - with the request degree
     // will give as List of Instruction DTO
 }

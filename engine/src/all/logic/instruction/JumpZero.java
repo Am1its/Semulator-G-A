@@ -82,6 +82,10 @@ public class JumpZero extends AbstractInstruction implements SyntheticInstructio
     public int getArchitecture() {
         return 3;  // Architecture III
     }
+    @Override
+    public int getCost(){
+        return 500;
+    }
 
 
 }

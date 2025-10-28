@@ -122,4 +122,8 @@ public class Assignment extends AbstractInstruction implements SyntheticInstruct
         return 3;  // Architecture III
     }
 
+    @Override
+    public int getCost(){
+        return 500;
+    }
 }

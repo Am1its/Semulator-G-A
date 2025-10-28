@@ -74,4 +74,9 @@ public class GotoLabel extends AbstractInstruction implements SyntheticInstructi
         return 2;  // Architecture II
     }
 
+    @Override
+    public int getCost(){
+        return 100;
+    }
+
 }

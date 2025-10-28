@@ -134,4 +134,8 @@ public class JumpEqualFunction extends AbstractInstruction implements SyntheticI
         return 4;  // Architecture IV
     }
 
+    @Override
+    public int getCost(){
+        return 1000;
+    }
 }

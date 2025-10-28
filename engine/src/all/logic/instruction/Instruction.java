@@ -17,5 +17,6 @@ public interface Instruction {
     void setVariable(Variable variable);
     void setParent(Instruction parent);
     int getArchitecture();
+    int getCost();
 
 }

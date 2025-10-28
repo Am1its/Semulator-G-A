@@ -15,13 +15,6 @@ import java.io.IOException;
 public class InfoServlet extends HttpServlet {
     private UserManager userManager = UserManager.getInstance();
     private final Gson gson = new Gson();
-    //post request will give - username, function/program name ,type(Program/Function);
+    //Get request will give - username, function/program name ,type(Program/Function);
     //Get request for available credits
-    @Override
-    protected void doPost (HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        String username = request.getParameter("username");
-    }
 }
