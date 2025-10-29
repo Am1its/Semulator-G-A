@@ -1,6 +1,7 @@
 package resources.execute.instructions;
 
 import all.logic.instruction.InstructionDTO;
+import all.logic.program.ProgramDTO;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -12,6 +13,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import resources.execute.ExecuteScreenController;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,6 +47,7 @@ public class InstructionsController {
 
     private final ObservableList<InstructionDTO> originalInstructions = FXCollections.observableArrayList();
     private final ObservableList<InstructionDTO> expandedInstructions = FXCollections.observableArrayList();
+    private ProgramDTO currentProgram;
 
     private int selectedArchitecture = 1;
     private int highlightedInstructionIndex = -1;
@@ -202,6 +205,48 @@ public class InstructionsController {
             if (instructionTable1 != null) instructionTable1.refresh();
         });
     }
+    // ==================== INSTRUCTIONS MANAGEMENT ====================
+
+
+    public void updateInstructions(List<InstructionDTO> instructionDTOs) {
+        if (instructionDTOs == null || instructionDTOs.isEmpty()) {
+            System.out.println("⚠️ No instructions to display");
+            originalInstructions.clear();
+            return;
+        }
+
+        System.out.println("✓ Loading " + instructionDTOs.size() + " instructions into table");
+
+        // ✅ FIX: Use addAll instead of setAll, and work with InstructionDTO directly
+        originalInstructions.clear();
+        originalInstructions.addAll(instructionDTOs);
+
+        System.out.println("✓ Table updated with " + originalInstructions.size() + " rows");
+    }
+
+
+    public void setProgramData(ProgramDTO program) {
+        this.currentProgram = program;
+        System.out.println("✓ Program data set in InstructionsController");
+    }
+
+
+    /**
+     * Get list of InstructionDTOs from program
+     * Helper method to extract instructions from ProgramDTO
+     */
+    public List<InstructionDTO> getInstructionsDTO() {
+        if (currentProgram == null) {
+            System.out.println("⚠️ No program loaded");
+            return new ArrayList<>();
+        }
+
+        // If ProgramDTO has the method, use it directly
+        List<InstructionDTO> instructions = currentProgram.getInstructionsDTO();
+        System.out.println("✓ Retrieved " + instructions.size() + " instructions from program");
+        return instructions;
+    }
+
 
     // ==================== GETTERS ====================
 

@@ -89,7 +89,8 @@ public class ExecuteServlet extends HttpServlet {
                     return;
                 }
 
-                Engine engine = new Engine(program);
+                Engine engine = new Engine();
+                engine.programLoad(program.getName());
                 Map<Variable, Long> results = engine.run(architecture, execRequest.getInputs());
 
                 // ✅ קבל מספר cycles

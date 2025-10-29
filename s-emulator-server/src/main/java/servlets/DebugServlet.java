@@ -101,7 +101,8 @@ public class DebugServlet extends HttpServlet {
 
             // ✅ צור engine וsession
             Program program = programManager.getProgram(debugRequest.getProgramName());
-            Engine engine = new Engine(program);
+            Engine engine = new Engine();
+            engine.programLoad(program.getName());
 
             String sessionId = ExecutionSessionManager.createSession(
                     debugRequest.getUsername(),
