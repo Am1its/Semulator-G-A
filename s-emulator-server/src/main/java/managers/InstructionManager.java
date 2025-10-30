@@ -1,6 +1,7 @@
 package main.java.managers;
 
 import all.logic.instruction.Instruction;
+import all.logic.program.ProgramEngineDTO;
 
 import java.util.List;
 import java.util.Map;
@@ -8,19 +9,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class InstructionManager {
     private static final InstructionManager instance = new InstructionManager();
-
+    private final Map<String, ProgramEngineDTO> programDTOs = new ConcurrentHashMap<>();
     private final Map<String, List<Instruction>> Instructions = new ConcurrentHashMap<>();
 
 
-    public void addInstruction(String programName, List<Instruction> instructions) {
-        Instructions.put(programName, instructions);
+    public void addEngineProgram(String name, List<String> labels,List<Instruction> instructions, List<String> variables,int maxDegree) {
+        ProgramEngineDTO dto = new ProgramEngineDTO(name, variables ,labels,instructions, maxDegree);
+        programDTOs.put(name, dto);
     }
 
     public static InstructionManager getInstance() {
         return instance;
     }
 
-    public List<Instruction> getInstructions(String programName) {
-        return Instructions.get(programName);
+    public Map<String,ProgramEngineDTO> getProgramDTOs() {
+        return programDTOs;
     }
-    }
+}

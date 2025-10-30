@@ -2,6 +2,7 @@ package resources.execute;
 
 import all.logic.program.ProgramEngineDTO;
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import dto.FunctionDTO;
 import dto.ProgramDTO;
 import javafx.application.Platform;
@@ -18,6 +19,7 @@ import resources.execute.instructions.InstructionsController;
 import http.HttpClientUtil;
 
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * Main Execute Screen Controller - Task 3
@@ -150,27 +152,45 @@ public class ExecuteScreenController {
     /**
      * Load program instructions and display them
      */
-    private void loadProgramInstructions(ProgramDTO program, ProgramEngineDTO programEngine) {
+    private void loadProgramInstructions(ProgramDTO program) {
         if (program == null) {
             return;
         }
 
-        System.out.println("Loading instructions for: " + program.getProgramName());
+        HttpClientUtil.sendGet("/api/instructions", (responseBody) -> {
+            try {
+                Map<String, ProgramEngineDTO> programList = gson.fromJson(responseBody,
+                        new TypeToken<Map<String, ProgramEngineDTO>>(){}.getType());
 
-        if (instructionsPaneController != null) {
-            String summary = String.format(
-                    "Program: %s | Basic Instructions: %d | Max Degree: %d | Inputs: %s",
-                    program.getProgramName(),
-                    program.getBasicInstructions(),
-                    program.getMaxDegree(),
-                    program.getInputVariables()
-            );
-            instructionsPaneController.setSummary(summary);
-            //instructionsPaneController.updateInstructions(program.getInstructionsDTO());
-            instructionsPaneController.setOriginalInstructions(programEngine.getInstructionsDTO());
-            instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
-            System.out.println("✓ Instructions summary updated");
-        }
+                System.out.println("Loading instructions for: " + program.getProgramName());
+
+                // בדוק שה-Map לא null ושהמפתח קיים
+                if (programList != null && programList.containsKey(program.getProgramName())) {
+                    ProgramEngineDTO programEngine = programList.get(program.getProgramName());
+
+                    Platform.runLater(() -> {
+                        if (instructionsPaneController != null) {
+                            String summary = String.format(
+                                    "Program: %s | Basic Instructions: %d | Max Degree: %d | Inputs: %s",
+                                    program.getProgramName(),
+                                    program.getBasicInstructions(),
+                                    program.getMaxDegree(),
+                                    program.getInputVariables()
+                            );
+                            instructionsPaneController.setSummary(summary);
+                            instructionsPaneController.setOriginalInstructions(programEngine.getInstructionsDTO());
+                            instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
+                            System.out.println("✓ Instructions summary updated");
+                        }
+                    });
+                } else {
+                    System.err.println("Program not found in response or null response");
+                }
+            } catch (Exception e) {
+                System.err.println("Error parsing JSON: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }, this::handleError);
     }
 
     /**
@@ -352,6 +372,13 @@ public class ExecuteScreenController {
 
     public EheaderController getHeaderController() {
         return headerPaneController;
+    }
+
+    private void handleError(String error) {
+        Platform.runLater(() -> {
+            System.err.println("Error: " + error);
+            showAlert("Error", "An error occurred: " + error);
+        });
     }
 
 

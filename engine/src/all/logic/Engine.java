@@ -196,7 +196,7 @@ public class Engine {
     public int getMaxDegree() {
         for(Instruction instr : program.getInstructions()) {
             if(instr.getName().equals("QUOTE")) {
-                     programEngineDTO.increaseMaxDegree();
+                programEngineDTO.increaseMaxDegree();
                 return programEngineDTO.getMaxDegree();
             }
 
@@ -307,7 +307,7 @@ public class Engine {
 
     public ProgramImpl getProgramImpl(){
         if(runProgram == null)
-           return program;
+            return program;
         return runProgram;
     }
 
@@ -331,21 +331,21 @@ public class Engine {
      * Load program from XML content
      */
     public void programLoad(String username, String filename,String path) throws Exception {
-        //✅ Extract program name
+        //ג… Extract program name
         String programName = filename.replace(".xml", "");
 
         programLoad(path);
 
-        // ✅ Get program metadata
+        // ג… Get program metadata
         int basicInstructions = program.getBasicInstructions();
         int maxDegree = program.calculateMaxDegree();
 
-        // ✅ Collect function names from program
+        // ג… Collect function names from program
         Set<String> functionNames = new HashSet<>();
         for (Function function : program.getFunctions()) {
             functionNames.add(function.getName());
 
-            // ✅ Also save each function to ProgramManager
+            // ג… Also save each function to ProgramManager
             ProgramManager.getInstance().addFunction(
                     function.getName(),
                     programName,
@@ -355,11 +355,10 @@ public class Engine {
             );
         }
 
-        // ✅ Update UserManager
-        InstructionManager.getInstance().addInstruction(programName,program.getInstructions());
+        // ג… Update UserManager
+        InstructionManager.getInstance().addEngineProgram(programName,program.getLabels(),program.getInstructions(),program.getInputVariables(),program.calculateMaxDegree());
         UserManager.getInstance().addUser(username);
         ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
-        ProgramManager.getInstance().addEngineProgram(programName,program.getLabels(),program.getInstructions(),program.getInputVariables(),program.calculateMaxDegree());
         UserManager.getInstance().addProgramToUser(username, programName);
         UserManager.getInstance().addProgramWithFunctions(username, programName, functionNames);
 
@@ -409,4 +408,3 @@ public class Engine {
     }
 
 }
-

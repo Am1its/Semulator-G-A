@@ -1,7 +1,7 @@
 package all.logic.instruction;
 
 
- import all.logic.label.Label;
+import all.logic.label.Label;
 public class InstructionDTO {
     private final int number;
     private final char type;
@@ -13,7 +13,7 @@ public class InstructionDTO {
     private final String instructionType;  // Type name like "NEUTRAL", "INCREASE", etc.
 
     public InstructionDTO( int number,char type, Label label,  String command , int cycles, InstructionDTO parent,
-    int architecture, String instructionType) {
+                           int architecture, String instructionType) {
         this.number = number;
         this.type = type;
         this.label = label;
@@ -61,6 +61,5 @@ public class InstructionDTO {
     }
 
 }
-
 
 

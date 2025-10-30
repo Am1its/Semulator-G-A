@@ -47,7 +47,7 @@ public class ProgramEngineDTO {
             // Set instruction number
             instruction.setInstructionNumber(instructionNumber);
 
-            // ✅ GET ARCHITECTURE AND TYPE NAME FROM INSTRUCTION FIRST
+            // ג… GET ARCHITECTURE AND TYPE NAME FROM INSTRUCTION FIRST
             int architecture = instruction.getArchitecture();
             String instructionType = getInstructionTypeName(instruction);
 
@@ -58,9 +58,9 @@ public class ProgramEngineDTO {
                     instruction.getLabel(),
                     instruction.toString(),
                     instruction.cycles(),
-                    changeToDTO(instruction.getParent()),
-                    architecture,  // ✅ NOW it's ready
-                    instructionType  // ✅ NOW it's ready
+                    null,
+                    architecture,  // ג… NOW it's ready
+                    instructionType  // ג… NOW it's ready
             );
 
             instructionNumber++;
@@ -94,7 +94,7 @@ public class ProgramEngineDTO {
         if (instruction != null) {
             char type = getType(instruction);
 
-            // ✅ GET VALUES FIRST
+            // ג… GET VALUES FIRST
             int architecture = instruction.getArchitecture();
             String instructionType = getInstructionTypeName(instruction);
 
@@ -105,12 +105,11 @@ public class ProgramEngineDTO {
                     instruction.getLabel(),
                     instruction.toString(),
                     instruction.cycles(),
-                    changeToDTO(instruction.getParent()),
-                    architecture,  // ✅ NOW it's ready
-                    instructionType  // ✅ NOW it's ready (fixed typo)
+                    null,
+                    architecture,  // ג… NOW it's ready
+                    instructionType  // ג… NOW it's ready (fixed typo)
             );
         }
         return null;
     }
 }
-
