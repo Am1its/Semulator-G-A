@@ -34,17 +34,9 @@ public class InstructionDTO {
     public String getCommand() { return command; }
     public int getCycles() { return cycles; }
     public InstructionDTO getParent(){return parent;}
-
-    /**
-     * Get the architecture level this instruction requires (1-4)
-     */
     public int getArchitecture() {
         return architecture;
     }
-
-    /**
-     * Get instruction type name (e.g., "NEUTRAL", "INCREASE", "ASSIGNMENT")
-     */
     public String getInstructionType() {
         return instructionType;
     }

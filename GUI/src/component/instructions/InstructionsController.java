@@ -228,7 +228,7 @@ public class InstructionsController {
 
         while (current != null) {
             chain.add(0, current);
-            current = current.getParent();
+            //current = current.getParent();
         }
 
         historyChainData.addAll(chain);

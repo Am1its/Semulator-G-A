@@ -239,6 +239,7 @@ public class ConsoleUi {
     }
 
     private void printInstructions(List<InstructionDTO> instructions) {
+        /*
         for (InstructionDTO instr : instructions) {
             String line = String.format("#%d (%c) [ %3s ] %s (%d)",
                     instr.getNumber(), instr.getType(), instr.getLabel().getLabelRepresentation(), instr.getCommand(), instr.getCycles());
@@ -252,5 +253,7 @@ public class ConsoleUi {
             }
             System.out.println();
         }
+        
+         */
     }
 }

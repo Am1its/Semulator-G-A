@@ -179,7 +179,7 @@ public class ExecuteScreenController {
                             );
                             instructionsPaneController.setSummary(summary);
                             instructionsPaneController.setOriginalInstructions(programEngine.getInstructionsDTO());
-                            instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
+                            //instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
                             System.out.println("✓ Instructions summary updated");
                         }
                     });

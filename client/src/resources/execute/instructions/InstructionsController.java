@@ -142,17 +142,25 @@ public class InstructionsController {
     }
 
     public void setOriginalInstructions(List<InstructionDTO> instructions) {
-    // System.out.println("size::" + instructions.size());
+        System.out.println("🔍 setOriginalInstructions called with: " + (instructions == null ? "null" : instructions.size() + " items"));
+
         Platform.runLater(() -> {
             originalInstructions.clear();
-            if (instructions != null) {
+            if (instructions != null && !instructions.isEmpty()) {
                 originalInstructions.addAll(instructions);
+                System.out.println("✅ Added " + instructions.size() + " instructions to observable list");
+            } else {
+                System.out.println("⚠️ No instructions provided");
             }
+
+            // ✅ Refresh table automatically
             if (instructionTable != null) {
                 instructionTable.refresh();
+                System.out.println("✅ Table refreshed with " + originalInstructions.size() + " items");
             }
         });
     }
+
 
     public void setExpandedInstructions(List<InstructionDTO> instructions) {
         Platform.runLater(() -> {
