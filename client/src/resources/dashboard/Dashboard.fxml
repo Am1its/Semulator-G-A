@@ -21,7 +21,7 @@
             prefWidth="1000"
             prefHeight="700"
             fx:controller="resources.dashboard.DashboardController"
-            stylesheets="@dashboard-modern.css">
+            stylesheets="@dashboard-style.css">
 
    <content>
       <BorderPane minWidth="980" minHeight="680">

@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ProgramEngineDTO {
-    private final String programName;
-    private final List<String> variables;
-    private final List<String> labels;
-    private final List<Instruction> instructions;
+    private  String programName;
+    private  List<String> variables;
+    private  List<String> labels;
+    private  List<Instruction> instructions;
     private int maxDegree;
 
 
@@ -22,6 +22,14 @@ public class ProgramEngineDTO {
         this.instructions = instructions;
         this.maxDegree = maxDegree;
 
+    }
+
+    public ProgramEngineDTO() {
+        this.programName = "";
+        this.variables = new ArrayList<>();
+        this.labels = new ArrayList<>();
+        this.instructions = new ArrayList<>();
+        this.maxDegree = 0;
     }
     public String getProgramName() {
         return programName;
@@ -36,22 +44,22 @@ public class ProgramEngineDTO {
         maxDegree=4;
     }
 
+    // ✅ ADD: Null check here!
     public List<InstructionDTO> getInstructionsDTO() {
+        if (instructions == null) {
+            System.err.println("ERROR: Instructions list is null in ProgramEngineDTO!");
+            return new ArrayList<>();
+        }
+
         int instructionNumber = 1;
         List<InstructionDTO> instructionDTOs = new ArrayList<>();
 
         for (Instruction instruction : instructions) {
-            // Get type (Basic or Synthetic)
             char type = getType(instruction);
-
-            // Set instruction number
             instruction.setInstructionNumber(instructionNumber);
-
-            // ג… GET ARCHITECTURE AND TYPE NAME FROM INSTRUCTION FIRST
             int architecture = instruction.getArchitecture();
             String instructionType = getInstructionTypeName(instruction);
 
-            // NOW create the DTO with all values
             InstructionDTO instructionDTO = new InstructionDTO(
                     instruction.getInstructionNumber(),
                     type,
@@ -59,8 +67,8 @@ public class ProgramEngineDTO {
                     instruction.toString(),
                     instruction.cycles(),
                     null,
-                    architecture,  // ג… NOW it's ready
-                    instructionType  // ג… NOW it's ready
+                    architecture,
+                    instructionType
             );
 
             instructionNumber++;

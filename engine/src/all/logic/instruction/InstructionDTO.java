@@ -2,13 +2,15 @@ package all.logic.instruction;
 
 
 import all.logic.label.Label;
+import com.google.gson.annotations.Expose;
+
 public class InstructionDTO {
     private final int number;
     private final char type;
     private final Label label;
     private final String command;
     private final int cycles;
-    private final InstructionDTO parent;
+    @Expose(serialize = false)  private final InstructionDTO parent;
     private final int architecture;  // NEW: Which architecture level (1-4) this instruction requires
     private final String instructionType;  // Type name like "NEUTRAL", "INCREASE", etc.
 

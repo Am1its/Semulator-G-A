@@ -2,6 +2,7 @@ package main.java.servlets;
 
 import all.logic.program.ProgramEngineDTO;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import dto.ProgramDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -20,9 +21,10 @@ import java.util.Map;
 @WebServlet("/api/instructions")
 public class InstructionServlet extends HttpServlet {
     private UserManager userManager = UserManager.getInstance();
-    private final Gson gson = new Gson();
-    // Post request will give - Instructions,  instructions Amount , Basic instruction , Instruction parents - with the request degree
-    // will give as List of Instruction DTO
+    private final Gson gson = new GsonBuilder()
+            .excludeFieldsWithoutExposeAnnotation()
+            .create();
+
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
