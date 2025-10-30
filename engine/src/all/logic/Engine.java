@@ -15,6 +15,7 @@ import all.logic.label.LabelImpl;
 import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.label.Label;
+import main.java.managers.InstructionManager;
 import main.java.managers.ProgramManager;
 import main.java.managers.UserManager;
 
@@ -25,7 +26,7 @@ public class Engine {
     private ProgramImpl program;
     private ProgramImpl expandProgram;
     private ProgramImpl runProgram;
-    private ProgramDTO programDTO;
+    private ProgramEngineDTO programEngineDTO;
     private final LabelFactory labelFactory = new LabelFactory();
     private final VariableFactory variableFactory = new VariableFactory();
     private final Set<Variable> usedWorkVars;
@@ -186,28 +187,28 @@ public class Engine {
 
 
 
-    public ProgramDTO getProgram() {
+    public ProgramEngineDTO getProgram() {
 
-        programDTO = new ProgramDTO(program.getName(), program.getInputVariables(), program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
-        return programDTO;
+        programEngineDTO = new ProgramEngineDTO(program.getName(), program.getInputVariables(), program.getLabels(), program.getInstructions(), program.calculateMaxDegree());
+        return programEngineDTO;
     }
 
     public int getMaxDegree() {
         for(Instruction instr : program.getInstructions()) {
             if(instr.getName().equals("QUOTE")) {
-                     programDTO.increaseMaxDegree();
-                return programDTO.getMaxDegree();
+                     programEngineDTO.increaseMaxDegree();
+                return programEngineDTO.getMaxDegree();
             }
 
         }
-        return programDTO.getMaxDegree();
+        return programEngineDTO.getMaxDegree();
     }
 
 
-    public ProgramDTO getExpandedProgram(int degree) {
+    public ProgramEngineDTO getExpandedProgram(int degree) {
         ProgramImpl expanded = new ProgramImpl(expandProgram.getName());
         if (degree == 0) {
-            ProgramDTO output = new ProgramDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
+            ProgramEngineDTO output = new ProgramEngineDTO(expandProgram.getName(), expandProgram.getInputVariables(), expandProgram.getLabels(), expandProgram.getInstructions(), expandProgram.calculateMaxDegree());
             runProgram = expandProgram;
             expandProgram = program;
             resetVariablesAndLabels();
@@ -233,7 +234,7 @@ public class Engine {
 
 
         }
-        return new ProgramDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
+        return new ProgramEngineDTO(expanded.getName(), expanded.getInputVariables(), expanded.getLabels(), expanded.getInstructions(), expanded.calculateMaxDegree());
 
     }
 
@@ -273,7 +274,7 @@ public class Engine {
     }
 
     public List<String> getInputVariables() {
-        return programDTO.getInputVariables();
+        return programEngineDTO.getInputVariables();
     }
 
 
@@ -296,7 +297,7 @@ public class Engine {
 
     public List<String> getUsedLabels() {
         if(labelsInWork.isEmpty())
-            return programDTO.getLabels();
+            return programEngineDTO.getLabels();
         List<String> temp = new ArrayList<>();
         for(String label: labelsInWork)
             temp.add(label);
@@ -355,8 +356,10 @@ public class Engine {
         }
 
         // ✅ Update UserManager
+        InstructionManager.getInstance().addInstruction(programName,program.getInstructions());
         UserManager.getInstance().addUser(username);
         ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
+        ProgramManager.getInstance().addEngineProgram(programName,program.getLabels(),program.getInstructions(),program.getInputVariables(),program.calculateMaxDegree());
         UserManager.getInstance().addProgramToUser(username, programName);
         UserManager.getInstance().addProgramWithFunctions(username, programName, functionNames);
 

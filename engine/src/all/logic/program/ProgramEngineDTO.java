@@ -7,7 +7,7 @@ import all.logic.instruction.SyntheticInstruction;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ProgramDTO {
+public class ProgramEngineDTO {
     private final String programName;
     private final List<String> variables;
     private final List<String> labels;
@@ -15,7 +15,7 @@ public class ProgramDTO {
     private int maxDegree;
 
 
-    public ProgramDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int maxDegree) {
+    public ProgramEngineDTO(String programName, List<String> variables, List<String> labels, List<Instruction> instructions , int maxDegree) {
         this.programName = programName;
         this.variables = variables;
         this.labels = labels;

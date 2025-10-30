@@ -1,7 +1,7 @@
 package resources.execute.instructions;
 
 import all.logic.instruction.InstructionDTO;
-import all.logic.program.ProgramDTO;
+import all.logic.program.ProgramEngineDTO;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -47,7 +47,7 @@ public class InstructionsController {
 
     private final ObservableList<InstructionDTO> originalInstructions = FXCollections.observableArrayList();
     private final ObservableList<InstructionDTO> expandedInstructions = FXCollections.observableArrayList();
-    private ProgramDTO currentProgram;
+    private ProgramEngineDTO currentProgram;
 
     private int selectedArchitecture = 1;
     private int highlightedInstructionIndex = -1;
@@ -142,6 +142,7 @@ public class InstructionsController {
     }
 
     public void setOriginalInstructions(List<InstructionDTO> instructions) {
+    // System.out.println("size::" + instructions.size());
         Platform.runLater(() -> {
             originalInstructions.clear();
             if (instructions != null) {
@@ -224,8 +225,14 @@ public class InstructionsController {
         System.out.println("✓ Table updated with " + originalInstructions.size() + " rows");
     }
 
+    public void setInstructionTable(ObservableList<InstructionDTO> inst) {
+        Platform.runLater(() -> {
+            instructionTable.setItems(inst);
+            System.out.println("✓ Programs table updated with " + inst.size() + " items");
+        });
+    }
 
-    public void setProgramData(ProgramDTO program) {
+    public void setProgramData(ProgramEngineDTO program) {
         this.currentProgram = program;
         System.out.println("✓ Program data set in InstructionsController");
     }
@@ -233,7 +240,7 @@ public class InstructionsController {
 
     /**
      * Get list of InstructionDTOs from program
-     * Helper method to extract instructions from ProgramDTO
+     * Helper method to extract instructions from ProgramEngineDTO
      */
     public List<InstructionDTO> getInstructionsDTO() {
         if (currentProgram == null) {
@@ -241,7 +248,7 @@ public class InstructionsController {
             return new ArrayList<>();
         }
 
-        // If ProgramDTO has the method, use it directly
+        // If ProgramEngineDTO has the method, use it directly
         List<InstructionDTO> instructions = currentProgram.getInstructionsDTO();
         System.out.println("✓ Retrieved " + instructions.size() + " instructions from program");
         return instructions;

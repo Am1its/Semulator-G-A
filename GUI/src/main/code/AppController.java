@@ -4,7 +4,7 @@ import all.logic.Engine;
 import all.logic.execution.ExecutionContext;
 import all.logic.instruction.Instruction;
 import all.logic.label.FixedLabel;
-import all.logic.program.ProgramDTO;
+import all.logic.program.ProgramEngineDTO;
 import all.logic.execution.HistoryDTO;
 import all.logic.variable.Variable;
 import all.logic.variable.VariableImpl;
@@ -127,7 +127,7 @@ public class AppController implements Initializable {
 
             if (engine.hasProgramLoaded()) {
                 // Success - update UI
-                ProgramDTO program = engine.getProgram();
+                ProgramEngineDTO program = engine.getProgram();
                 currentFilePath = filePath;
                 isProgramLoaded = true;
 
@@ -183,7 +183,7 @@ public class AppController implements Initializable {
 
            if(degree< headerPaneController.getCurrentDegree())
                headerPaneController.clearExpand();
-            ProgramDTO expanded = engine.getExpandedProgram(degree);
+            ProgramEngineDTO expanded = engine.getExpandedProgram(degree);
 
             // Update Instructions display
             if (instructionsPaneController != null) {
@@ -229,7 +229,7 @@ public class AppController implements Initializable {
             if (instructionsPaneController != null) {
                 int currentDegree = headerPaneController.getCurrentDegree();
 
-                ProgramDTO program = engine.getExpandedProgram(currentDegree);
+                ProgramEngineDTO program = engine.getExpandedProgram(currentDegree);
                 if (program != null) {
                     instructionsPaneController.updateInstructions(program.getInstructionsDTO());
 

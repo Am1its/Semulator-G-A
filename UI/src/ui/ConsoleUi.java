@@ -1,6 +1,5 @@
 package ui;
 
-import javax.swing.*;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.*;
@@ -8,7 +7,7 @@ import java.util.*;
 import all.logic.execution.HistoryDTO;
 import all.logic.*;
 import all.logic.instruction.InstructionDTO;
-import all.logic.program.ProgramDTO;
+import all.logic.program.ProgramEngineDTO;
 import all.logic.variable.Variable;
 
 public class ConsoleUi {
@@ -94,7 +93,7 @@ public class ConsoleUi {
             System.out.println("*** No program loaded. ***");
             return;
         }
-        ProgramDTO prog = engine.getProgram();
+        ProgramEngineDTO prog = engine.getProgram();
         System.out.println("Program name: " + prog.getProgramName());
         System.out.println("Input variables (in order): " + prog.getInputVariables());
         System.out.println("Labels (in order): " + prog.getLabels());
@@ -111,7 +110,7 @@ public class ConsoleUi {
         System.out.println("*********** Expand program ************");
         System.out.println("Max expansion degree: " + maxDegree);
         int degree = readIntRange("Enter desired expansion degree (0 - " + maxDegree + "): ", 0, maxDegree);
-        ProgramDTO expanded = engine.getExpandedProgram(degree);
+        ProgramEngineDTO expanded = engine.getExpandedProgram(degree);
         printInstructions(expanded.getInstructionsDTO());
     }
 
@@ -120,7 +119,7 @@ public class ConsoleUi {
             System.out.println("*** No program loaded. ***");
             return;
         }
-        ProgramDTO prog = engine.getProgram();
+        ProgramEngineDTO prog = engine.getProgram();
         int maxDegree = engine.getMaxDegree();
         System.out.println("*********** Run program ************");
         System.out.printf("To run program '%s' select expansion degree.%n", prog.getProgramName());
@@ -136,7 +135,7 @@ public class ConsoleUi {
         System.out.println("Program name: " + prog.getProgramName());
         System.out.println("Input variables (in order): " + String.join(", ", inputVars));
         System.out.println("Program instructions:");
-        ProgramDTO expanded = engine.getExpandedProgram(degree);
+        ProgramEngineDTO expanded = engine.getExpandedProgram(degree);
         printInstructions(expanded.getInstructionsDTO());
 
         Map<Variable, Long> results = engine.run(degree, inputs);

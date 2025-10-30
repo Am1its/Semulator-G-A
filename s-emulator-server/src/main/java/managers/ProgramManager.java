@@ -1,12 +1,13 @@
 package main.java.managers;
 
+import all.logic.instruction.Instruction;
 import all.logic.program.Program;
 import all.logic.program.ProgramImpl;
 import all.logic.program.Function;
 import dto.FunctionDTO;
 import dto.ProgramDTO;
 import dto.StatisticsDTO;
-
+import all.logic.program.ProgramEngineDTO;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,6 +27,7 @@ public class ProgramManager {
     // STORAGE
     // Metadata storage (existing)
     private final Map<String, ProgramInfo> programs = new ConcurrentHashMap<>();
+    private final Map<String,ProgramEngineDTO> programDTOs = new ConcurrentHashMap<>();
     private final Map<String, FunctionInfo> functions = new ConcurrentHashMap<>();
     private final List<ExecutionInfo> executionHistory = Collections.synchronizedList(new ArrayList<>());
     private final AtomicInteger executionCounter = new AtomicInteger(0);
@@ -295,6 +297,10 @@ public class ProgramManager {
         return functions.size();
     }
 
+    public void addEngineProgram(String name, List<String> labels,List<Instruction> instructions, List<String> variables,int maxDegree) {
+        ProgramEngineDTO dto = new ProgramEngineDTO(name, variables ,labels,instructions, maxDegree);
+        programDTOs.put(name, dto);
+    }
     // ===== RESET =====
 
     public void clear() {

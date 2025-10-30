@@ -1,5 +1,6 @@
 package resources.execute;
 
+import all.logic.program.ProgramEngineDTO;
 import com.google.gson.Gson;
 import dto.FunctionDTO;
 import dto.ProgramDTO;
@@ -22,7 +23,7 @@ import java.io.IOException;
  * Main Execute Screen Controller - Task 3
  * Manages the entire execution screen with sub-controllers
  *
- * ✅ NEW: Properly handles input variables from ProgramDTO
+ * ✅ NEW: Properly handles input variables from ProgramEngineDTO
  * ✅ NEW: Fetches and displays instructions from server
  * ✅ NEW: Validates execution with proper credit calculation
  */
@@ -149,7 +150,7 @@ public class ExecuteScreenController {
     /**
      * Load program instructions and display them
      */
-    private void loadProgramInstructions(ProgramDTO program) {
+    private void loadProgramInstructions(ProgramDTO program, ProgramEngineDTO programEngine) {
         if (program == null) {
             return;
         }
@@ -158,14 +159,16 @@ public class ExecuteScreenController {
 
         if (instructionsPaneController != null) {
             String summary = String.format(
-                    "Program: %s | Instructions: %d | Max Degree: %d | Inputs: %s",
+                    "Program: %s | Basic Instructions: %d | Max Degree: %d | Inputs: %s",
                     program.getProgramName(),
                     program.getBasicInstructions(),
                     program.getMaxDegree(),
                     program.getInputVariables()
             );
             instructionsPaneController.setSummary(summary);
-
+            //instructionsPaneController.updateInstructions(program.getInstructionsDTO());
+            instructionsPaneController.setOriginalInstructions(programEngine.getInstructionsDTO());
+            instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
             System.out.println("✓ Instructions summary updated");
         }
     }
@@ -350,4 +353,6 @@ public class ExecuteScreenController {
     public EheaderController getHeaderController() {
         return headerPaneController;
     }
+
+
 }

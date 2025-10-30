@@ -93,7 +93,7 @@ public class Function implements Program {
                     instruction.getLabel(),
                     instruction.toString(),
                     instruction.cycles(),
-                    ProgramDTO.changeToDTO(instruction.getParent()),
+                    ProgramEngineDTO.changeToDTO(instruction.getParent()),
                     architecture,  // ✅ NOW it's ready
                     instructionType  // ✅ NOW it's ready
             );
