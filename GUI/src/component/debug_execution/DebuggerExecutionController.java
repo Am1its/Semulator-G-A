@@ -63,6 +63,7 @@ public class DebuggerExecutionController {
     private final List<TextField> inputFields = new ArrayList<>();
     private final ObservableList<VariableRow> variableData = FXCollections.observableArrayList();
 
+
     @FXML
     public void initialize() {
         setupControls();
@@ -598,5 +599,7 @@ public class DebuggerExecutionController {
     public ObservableList<VariableRow> getVariableData() {
         return variableData;
     }
+
+
 
 }

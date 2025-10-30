@@ -37,6 +37,7 @@ public class EheaderController {
     private ExecuteScreenController parentController;
     private Consumer<Integer> onExpandAction;
     private Consumer<Integer> onCollapseAction;
+    private int currentDegree = 0;
 
     // ==================== INITIALIZATION ====================
     @FXML
@@ -165,5 +166,27 @@ public class EheaderController {
         return architectureSelector != null ? architectureSelector.getValue() : 1;
     }
 
-    
+    public void setCurrentDegree(int degree) {
+        this.currentDegree = degree;
+        System.out.println("✓ Current degree set to: " + degree);
+
+        // Update collapse items only (can collapse to 0 through current-1)
+        if (collapseLevel != null) {
+            collapseLevel.getItems().clear();
+            for (int i = 0; i < degree; i++) {
+                collapseLevel.getItems().add(i);
+            }
+            System.out.println("  Collapse options: 0-" + (degree - 1));
+        }
+
+        // Update expand level display
+        if (expandLevel != null) {
+            expandLevel.setValue(degree);
+            System.out.println("  Expand level set to: " + degree);
+        }
+    }
+
+    public int getCurrentDegree() {
+        return currentDegree;
+    }
 }

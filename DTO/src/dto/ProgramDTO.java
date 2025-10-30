@@ -1,5 +1,8 @@
 package dto;
 
+import java.util.Collection;
+import java.util.List;
+
 public class ProgramDTO {
     private String programName;
     private String userName;
@@ -7,6 +10,8 @@ public class ProgramDTO {
     private int maxDegree;
     private int executeNums;
     private int averageCredits;
+    private List<String> inputVariables;  // 🆕 Input variables list
+    private List<Object> instructionsDTO;  // 🆕 Instructions list
 
     // Constructors
     public ProgramDTO() {}
@@ -41,11 +46,31 @@ public class ProgramDTO {
     public int getAverageCredits() { return averageCredits; }
     public void setAverageCredits(int averageCredits) {this.averageCredits = averageCredits; }
 
+
+    public List<String> getInputVariables() {
+        return inputVariables;
+    }
+
+    public void setInputVariables(List<String> inputVariables) {
+        this.inputVariables = inputVariables;
+    }
+
+    public List<Object> getInstructionsDTO() {
+        return instructionsDTO;
+    }
+
+    public void setInstructionsDTO(List<Object> instructionsDTO) {
+        this.instructionsDTO = instructionsDTO;
+    }
+
+    // Legacy methods (for compatibility)
+
     public Object getInstruction() {
         return null;
     }
 
-    public Iterable<? extends Object> getInstructions() {
-        return null;
+    public Iterable<?> getInstructions() {
+        return instructionsDTO;
     }
+
 }

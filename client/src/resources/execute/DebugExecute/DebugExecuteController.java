@@ -8,15 +8,25 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import resources.execute.ExecuteScreenController;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Debug/Execution Controller - Task 3
  * Handles program execution and step-by-step debugging
  * Tracks credits spent per instruction
+ *
+ * ✅ NEW: Input variable display and collection system
  */
 public class DebugExecuteController {
 
@@ -53,11 +63,15 @@ public class DebugExecuteController {
     private long executionResult = 0;
     private int creditsSpent = 0;
 
+    // 🆕 Input management
+    private Map<String, TextField> inputFieldsMap = new HashMap<>();
+    private List<String> programInputVariables = new ArrayList<>();
+
     private final Gson gson = new Gson();
     private final ObservableList<VariableState> variables = FXCollections.observableArrayList();
 
-    private static final String EXECUTE_URL = "http://localhost:8080/s_emulator_server_war_exploded/api/execute";
-    private static final String STEP_URL = "http://localhost:8080/s_emulator_server_war_exploded/api/execute/step";
+    private static final String EXECUTE_URL = "/api/execute";
+    private static final String STEP_URL = "/api/execute/step";
 
     // ==================== INITIALIZATION ====================
 
@@ -65,6 +79,7 @@ public class DebugExecuteController {
         setupTableColumns();
         setupEventHandlers();
         updateStatusDisplay("READY", "🔴");
+        System.out.println("✓ DebugExecuteController initialized");
     }
 
     private void setupTableColumns() {
@@ -82,7 +97,7 @@ public class DebugExecuteController {
         newRun.setOnAction(e -> onNewRun());
     }
 
-    // ==================== PUBLIC SETTERS ====================
+    // ==================== PUBLIC SETTERS (from Dashboard/ExecuteScreenController) ====================
 
     public void setParentController(ExecuteScreenController parent) {
         this.parentController = parent;
@@ -90,45 +105,199 @@ public class DebugExecuteController {
 
     public void setUsername(String username) {
         this.currentUsername = username;
+        System.out.println("✓ DebugExecuteController: Username set to: " + username);
     }
 
     public void setProgram(ProgramDTO program) {
+        if (program == null) {
+            System.err.println("ERROR: Program is NULL in DebugExecuteController!");
+            return;
+        }
+
         this.currentProgram = program;
+        System.out.println("✓ DebugExecuteController: Program set to: " + program.getProgramName());
+
+        // 🆕 Setup input variables UI
+        setupInputVariablesUI();
     }
 
     public void setCredits(Integer credits) {
-        this.currentCredits = credits;
+        this.currentCredits = credits != null ? credits : 0;
+        System.out.println("✓ DebugExecuteController: Credits set to: " + currentCredits);
+    }
+
+    // ==================== 🆕 INPUT VARIABLES MANAGEMENT ====================
+
+    /**
+     * Setup the UI for input variables - create TextFields dynamically
+     */
+    private void setupInputVariablesUI() {
+        if (currentProgram == null || currentProgram.getInputVariables() == null) {
+            System.err.println("ERROR: Cannot setup inputs - program or inputVariables is NULL");
+            return;
+        }
+
+        // Clear previous inputs
+        inputFieldsMap.clear();
+        programInputVariables.clear();
+        if (inputsContainer != null) {
+            inputsContainer.getChildren().clear();
+        }
+
+        programInputVariables.addAll(currentProgram.getInputVariables());
+        System.out.println("✓ Input variables: " + programInputVariables);
+
+        if (inputsContainer == null) {
+            System.err.println("ERROR: inputsContainer is NULL");
+            return;
+        }
+
+        // Create UI for each input variable
+        for (String varName : programInputVariables) {
+            // Create a HBox for each input: [Label: x1] [TextField with value]
+            HBox inputRow = createInputRow(varName);
+            inputsContainer.getChildren().add(inputRow);
+        }
+
+        System.out.println("✓ Input UI created for " + programInputVariables.size() + " variables");
+    }
+
+    /**
+     * Create a single input row: Label + TextField
+     */
+    private HBox createInputRow(String variableName) {
+        HBox row = new HBox();
+        row.setSpacing(8);
+        row.setPadding(new Insets(5, 8, 5, 8));
+        row.setStyle("-fx-border-color: #e0e0e0; -fx-border-radius: 3; -fx-background-color: #f9f9f9;");
+
+        // Label with variable name
+        Label label = new Label(variableName + ":");
+        label.setStyle("-fx-font-weight: bold; -fx-font-size: 12;");
+        label.setPrefWidth(60);
+
+        // TextField for input value
+        TextField textField = new TextField();
+        textField.setPromptText("Enter value");
+        textField.setText("0");
+        textField.setStyle("-fx-font-size: 12;");
+        HBox.setHgrow(textField, Priority.ALWAYS);
+
+        // Store the TextField for later retrieval
+        inputFieldsMap.put(variableName, textField);
+
+        row.getChildren().addAll(label, textField);
+        return row;
+    }
+
+    /**
+     * Collect all input values from TextFields
+     * Returns List<Long> matching the order of programInputVariables
+     *
+     * @return List of input values, or null if validation fails
+     */
+    public List<Long> collectInputs() {
+        List<Long> inputs = new ArrayList<>();
+
+        for (String varName : programInputVariables) {
+            TextField field = inputFieldsMap.get(varName);
+
+            if (field == null) {
+                System.err.println("ERROR: TextField for " + varName + " not found!");
+                return null;
+            }
+
+            String value = field.getText().trim();
+
+            // Validate input
+            if (value.isEmpty()) {
+                showAlert("Input Validation", "⚠️ Please enter a value for " + varName);
+                return null;
+            }
+
+            try {
+                long parsedValue = Long.parseLong(value);
+                inputs.add(parsedValue);
+                System.out.println("✓ Collected: " + varName + " = " + parsedValue);
+            } catch (NumberFormatException e) {
+                showAlert("Input Validation", "❌ Invalid number for " + varName + ": " + value);
+                return null;
+            }
+        }
+
+        System.out.println("✓ All inputs collected successfully: " + inputs);
+        return inputs;
+    }
+
+    /**
+     * Set input values programmatically (used for re-running from history)
+     */
+    public void fillInputs(List<String> inputs) {
+        int index = 0;
+        for (String varName : programInputVariables) {
+            if (index < inputs.size()) {
+                TextField field = inputFieldsMap.get(varName);
+                if (field != null) {
+                    field.setText(inputs.get(index));
+                }
+            }
+            index++;
+        }
     }
 
     // ==================== EXECUTION METHODS ====================
 
     private void onExecute() {
-        if (currentProgram == null || isExecuting) return;
-        if (!validateExecution()) return;
+        if (currentProgram == null || isExecuting) {
+            return;
+        }
 
-        // Get architecture from parent
+        if (!validateExecution()) {
+            return;
+        }
+
+        // Collect inputs first
+        List<Long> inputs = collectInputs();
+        if (inputs == null) {
+            return;  // Validation failed
+        }
+
         int architecture = parentController != null ?
                 parentController.getSelectedArchitecture() : 1;
 
-        // Confirm execution
-        if (!confirmExecution(architecture, false)) return;
+        if (!confirmExecution(architecture, false)) {
+            return;
+        }
 
         isExecuting = true;
         isDebugging = false;
         updateStatusDisplay("RUNNING...", "⏳");
         disableButtons(true);
 
-        new Thread(() -> executeProgram(architecture, false)).start();
+        new Thread(() -> executeProgram(inputs, architecture, false)).start();
     }
 
     private void onDebug() {
-        if (currentProgram == null || isDebugging) return;
-        if (!validateExecution()) return;
+        if (currentProgram == null || isDebugging) {
+            return;
+        }
+
+        if (!validateExecution()) {
+            return;
+        }
+
+        // Collect inputs first
+        List<Long> inputs = collectInputs();
+        if (inputs == null) {
+            return;  // Validation failed
+        }
 
         int architecture = parentController != null ?
                 parentController.getSelectedArchitecture() : 1;
 
-        if (!confirmExecution(architecture, true)) return;
+        if (!confirmExecution(architecture, true)) {
+            return;
+        }
 
         isDebugging = true;
         isExecuting = true;
@@ -141,18 +310,27 @@ public class DebugExecuteController {
         stepOver.setDisable(false);
         resumeExecution.setDisable(false);
         stopExecution.setDisable(false);
+
+        new Thread(() -> executeProgram(inputs, architecture, true)).start();
     }
 
     /**
      * Execute program (regular or debug mode)
      */
-    private void executeProgram(int architecture, boolean debug) {
+    private void executeProgram(List<Long> inputs, int architecture, boolean debug) {
         try {
             JsonObject request = new JsonObject();
             request.addProperty("username", currentUsername);
             request.addProperty("programName", currentProgram.getProgramName());
             request.addProperty("architecture", architecture);
             request.addProperty("debug", debug);
+
+            // Add inputs as array
+            com.google.gson.JsonArray inputsArray = new com.google.gson.JsonArray();
+            for (Long input : inputs) {
+                inputsArray.add(input);
+            }
+            request.add("inputs", inputsArray);
 
             System.out.println("Executing: " + request.toString());
 
@@ -209,7 +387,9 @@ public class DebugExecuteController {
      * Step Over - execute ONE instruction (debug mode)
      */
     private void onStepOver() {
-        if (!isDebugging) return;
+        if (!isDebugging) {
+            return;
+        }
 
         new Thread(() -> {
             try {
@@ -267,11 +447,17 @@ public class DebugExecuteController {
     }
 
     private void onResume() {
-        if (!isDebugging) return;
+        if (!isDebugging) {
+            return;
+        }
         // Resume from debug → execute remaining instructions
         int architecture = parentController != null ?
                 parentController.getSelectedArchitecture() : 1;
-        new Thread(() -> executeProgram(architecture, false)).start();
+
+        List<Long> inputs = collectInputs();
+        if (inputs != null) {
+            new Thread(() -> executeProgram(inputs, architecture, false)).start();
+        }
     }
 
     private void onStop() {
@@ -296,7 +482,10 @@ public class DebugExecuteController {
     // ==================== VALIDATION & CONFIRMATION ====================
 
     private boolean validateExecution() {
-        if (parentController == null) return false;
+        if (parentController == null) {
+            showAlert("Error", "Parent controller not set");
+            return false;
+        }
         return parentController.validateCreditsForExecution();
     }
 
@@ -384,9 +573,29 @@ public class DebugExecuteController {
         };
     }
 
+    // ==================== GETTERS ====================
+
+    /**
+     * Get the current input values from the fields
+     * Used by parent controller for various purposes
+     */
+    public List<Long> getCurrentInputValues() {
+        return collectInputs();
+    }
+
+    /**
+     * Get the list of input variable names
+     */
+    public List<String> getProgramInputVariables() {
+        return new ArrayList<>(programInputVariables);
+    }
+
     // ==================== INNER CLASSES ====================
 
-    public class VariableState {
+    /**
+     * Data model for variable state display in TableView
+     */
+    public static class VariableState {
         private String name;
         private int value;
 
@@ -395,9 +604,20 @@ public class DebugExecuteController {
             this.value = value;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public int getValue() { return value; }
-        public void setValue(int value) { this.value = value; }
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public int getValue() {
+            return value;
+        }
+
+        public void setValue(int value) {
+            this.value = value;
+        }
     }
 }

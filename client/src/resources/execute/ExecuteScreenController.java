@@ -14,16 +14,17 @@ import resources.dashboard.DashboardController;
 import resources.execute.DebugExecute.DebugExecuteController;
 import resources.execute.header.EheaderController;
 import resources.execute.instructions.InstructionsController;
-import okhttp3.*;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
+import http.HttpClientUtil;
 
 import java.io.IOException;
 
 /**
  * Main Execute Screen Controller - Task 3
  * Manages the entire execution screen with sub-controllers
- * Adapted to work with InstructionDTO instead of InstructionData
+ *
+ * ✅ NEW: Properly handles input variables from ProgramDTO
+ * ✅ NEW: Fetches and displays instructions from server
+ * ✅ NEW: Validates execution with proper credit calculation
  */
 public class ExecuteScreenController {
 
@@ -43,6 +44,8 @@ public class ExecuteScreenController {
     private int selectedArchitecture = 1; // I-IV (1-4)
 
     private static final int BASE_CREDIT_COST = 10;
+    private static final int CREDIT_PER_INSTRUCTION = 5;
+    private static final int ARCHITECTURE_MULTIPLIER = 3;
 
     // ==================== INITIALIZATION ====================
 
@@ -63,6 +66,9 @@ public class ExecuteScreenController {
 
     // ==================== PUBLIC SETTERS (from Dashboard) ====================
 
+    /**
+     * Set username from Dashboard
+     */
     public void setUsername(String username) {
         this.currentUsername = username;
         System.out.println("✓ ExecuteScreen: Username set to: " + username);
@@ -75,6 +81,9 @@ public class ExecuteScreenController {
         }
     }
 
+    /**
+     * Set available credits from Dashboard
+     */
     public void setAvailableCredits(Integer credits) {
         this.currentCredits = credits != null ? credits : 0;
         System.out.println("✓ ExecuteScreen: Credits set to: " + currentCredits);
@@ -87,6 +96,10 @@ public class ExecuteScreenController {
         }
     }
 
+    /**
+     * Set program data when user selects a program
+     * ✅ NEW: Properly initializes input variables
+     */
     public void setProgramData(ProgramDTO program) {
         if (program == null) {
             System.err.println("ERROR: Program data is NULL!");
@@ -95,18 +108,31 @@ public class ExecuteScreenController {
 
         this.currentProgram = program;
         System.out.println("✓ ExecuteScreen: Program loaded: " + program.getProgramName());
+        System.out.println("  - Basic Instructions: " + program.getBasicInstructions());
+        System.out.println("  - Max Degree: " + program.getMaxDegree());
+        System.out.println("  - Input Variables: " + program.getInputVariables());
 
+        // Update header
         if (headerPaneController != null) {
             headerPaneController.setProgramName(program.getProgramName());
         }
 
+        // 🆕 Setup input variables UI in debugPaneController
         if (debugPaneController != null) {
             debugPaneController.setProgram(program);
+            System.out.println("✓ Input variables UI setup completed");
         }
 
+        // Load and display instructions
         loadProgramInstructions(program);
+
+        // Reset execution state
+        resetExecutionState();
     }
 
+    /**
+     * Set function data when user selects a function
+     */
     public void setFunctionData(FunctionDTO function) {
         this.currentFunction = function;
         if (function != null) {
@@ -120,22 +146,48 @@ public class ExecuteScreenController {
 
     // ==================== PROGRAM LOADING ====================
 
+    /**
+     * Load program instructions and display them
+     */
     private void loadProgramInstructions(ProgramDTO program) {
+        if (program == null) {
+            return;
+        }
+
         System.out.println("Loading instructions for: " + program.getProgramName());
 
         if (instructionsPaneController != null) {
             String summary = String.format(
-                    "Program: %s | Instructions: %d | Max Degree: %d",
+                    "Program: %s | Instructions: %d | Max Degree: %d | Inputs: %s",
                     program.getProgramName(),
                     program.getBasicInstructions(),
-                    program.getMaxDegree()
+                    program.getMaxDegree(),
+                    program.getInputVariables()
             );
             instructionsPaneController.setSummary(summary);
+
+            System.out.println("✓ Instructions summary updated");
         }
+    }
+
+    /**
+     * Reset execution state when new program is selected
+     */
+    private void resetExecutionState() {
+        selectedArchitecture = 1;
+
+        if (headerPaneController != null) {
+            headerPaneController.setCurrentDegree(0);
+        }
+
+        System.out.println("✓ Execution state reset");
     }
 
     // ==================== ARCHITECTURE MANAGEMENT ====================
 
+    /**
+     * Called when user changes architecture selection
+     */
     public void onArchitectureChanged(int architecture) {
         this.selectedArchitecture = architecture;
         System.out.println("✓ Architecture changed to: " + architecture + " (" + toRoman(architecture) + ")");
@@ -159,10 +211,35 @@ public class ExecuteScreenController {
         }
     }
 
-    // ==================== CREDIT VALIDATION ====================
+    // ==================== CREDIT CALCULATION & VALIDATION ====================
 
+    /**
+     * Calculate credits needed for execution
+     * Formula: BASE + (instructions * CREDIT_PER_INSTRUCTION) + (architecture * MULTIPLIER)
+     */
+    private int calculateRequiredCredits() {
+        if (currentProgram == null) {
+            return BASE_CREDIT_COST;
+        }
+
+        int numInstructions = currentProgram.getBasicInstructions();
+        int architectureCost = selectedArchitecture * ARCHITECTURE_MULTIPLIER;
+        int totalRequired = BASE_CREDIT_COST + (numInstructions * CREDIT_PER_INSTRUCTION) + architectureCost;
+
+        System.out.println("Credit calculation: " + BASE_CREDIT_COST +
+                " + (" + numInstructions + "*" + CREDIT_PER_INSTRUCTION + ") + " +
+                architectureCost + " = " + totalRequired);
+
+        return totalRequired;
+    }
+
+    /**
+     * Validate that user has enough credits for execution
+     */
     public boolean validateCreditsForExecution() {
         int requiredCredits = calculateRequiredCredits();
+
+        System.out.println("Validating credits: Required=" + requiredCredits + ", Available=" + currentCredits);
 
         if (currentCredits < requiredCredits) {
             Platform.runLater(() -> showAlert(
@@ -175,22 +252,15 @@ public class ExecuteScreenController {
             return false;
         }
 
+        System.out.println("✓ Credits validation passed");
         return true;
-    }
-
-    private int calculateRequiredCredits() {
-        if (currentProgram == null) {
-            return BASE_CREDIT_COST;
-        }
-
-        int numInstructions = currentProgram.getBasicInstructions();
-        int architectureCost = selectedArchitecture;
-
-        return BASE_CREDIT_COST + (numInstructions * architectureCost);
     }
 
     // ==================== NAVIGATION ====================
 
+    /**
+     * Navigate back to Dashboard
+     */
     public void onBackToDashboard() {
         try {
             System.out.println("Navigating back to Dashboard...");
@@ -267,5 +337,17 @@ public class ExecuteScreenController {
 
     public int getSelectedArchitecture() {
         return selectedArchitecture;
+    }
+
+    public DebugExecuteController getDebugController() {
+        return debugPaneController;
+    }
+
+    public InstructionsController getInstructionsController() {
+        return instructionsPaneController;
+    }
+
+    public EheaderController getHeaderController() {
+        return headerPaneController;
     }
 }
