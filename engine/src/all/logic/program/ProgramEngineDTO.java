@@ -3,15 +3,22 @@ package all.logic.program;
 import all.logic.instruction.Instruction;
 import all.logic.instruction.InstructionDTO;
 import all.logic.instruction.SyntheticInstruction;
+import com.google.gson.annotations.Expose;
+import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ProgramEngineDTO {
-    private  String programName;
+   @Expose
+   private  String programName;
+   @Expose
     private  List<String> variables;
+    @Expose
     private  List<String> labels;
+    @Expose
     private  List<Instruction> instructions;
+    @Expose
     private int maxDegree;
 
 
@@ -22,7 +29,9 @@ public class ProgramEngineDTO {
         this.instructions = instructions;
         this.maxDegree = maxDegree;
 
+
     }
+
 
     public ProgramEngineDTO() {
         this.programName = "";

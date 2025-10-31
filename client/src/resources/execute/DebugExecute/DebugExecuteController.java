@@ -1,5 +1,6 @@
 package resources.execute.DebugExecute;
 
+import all.logic.program.Program_DTO;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import dto.ProgramDTO;
@@ -54,6 +55,7 @@ public class DebugExecuteController {
 
     private String currentUsername;
     private ProgramDTO currentProgram;
+    private Program_DTO program;
     private Integer currentCredits = 0;
     private ExecuteScreenController parentController;
 
@@ -107,6 +109,11 @@ public class DebugExecuteController {
         this.currentUsername = username;
         System.out.println("✓ DebugExecuteController: Username set to: " + username);
     }
+    public void setProgram(Program_DTO program) {
+        this.program = program;
+        programInputVariables.clear();
+        programInputVariables.addAll(program.getInputVariables());
+    }
 
     public void setProgram(ProgramDTO program) {
         if (program == null) {
@@ -144,7 +151,7 @@ public class DebugExecuteController {
             inputsContainer.getChildren().clear();
         }
 
-        programInputVariables.addAll(currentProgram.getInputVariables());
+        //programInputVariables.addAll(program.getInputVariables());
         System.out.println("✓ Input variables: " + programInputVariables);
 
         if (inputsContainer == null) {

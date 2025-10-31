@@ -68,8 +68,8 @@ public class InstructionsController {
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
         labelColumn.setCellValueFactory(cellData -> {
             InstructionDTO instruction = cellData.getValue();
-            String labelText = instruction.getLabel() != null ?
-                    instruction.getLabel().getLabelRepresentation() : "";
+            String labelText = instruction.getLabel1() != null ?
+                    instruction.getLabel1().getLabelRepresentation() : "";
             return new javafx.beans.property.SimpleStringProperty(labelText);
         });
         commandColumn.setCellValueFactory(new PropertyValueFactory<>("command"));
@@ -102,8 +102,8 @@ public class InstructionsController {
             typeColumn1.setCellValueFactory(new PropertyValueFactory<>("type"));
             labelColumn1.setCellValueFactory(cellData -> {
                 InstructionDTO instruction = cellData.getValue();
-                String labelText = instruction.getLabel() != null ?
-                        instruction.getLabel().getLabelRepresentation() : "";
+                String labelText = instruction.getLabel1() != null ?
+                        instruction.getLabel1().getLabelRepresentation() : "";
                 return new javafx.beans.property.SimpleStringProperty(labelText);
             });
             commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
@@ -197,8 +197,8 @@ public class InstructionsController {
         target = target.trim();
 
         // Check for label match
-        if (instruction.getLabel() != null) {
-            String labelText = instruction.getLabel().getLabelRepresentation();
+        if (instruction.getLabel1() != null) {
+            String labelText = instruction.getLabel1().getLabelRepresentation();
             if (target.equals(labelText)) {
                 return true;
             }
@@ -393,7 +393,7 @@ public class InstructionsController {
     public List<String> getLabels() {
         List<String> usedLabels = new ArrayList<>();
         for(InstructionDTO instruction : instructionData) {
-            usedLabels.add(instruction.getLabel().getLabelRepresentation());
+            usedLabels.add(instruction.getLabel1().getLabelRepresentation());
         }
         return usedLabels;
     }

@@ -1,6 +1,7 @@
 package resources.execute;
 
 import all.logic.program.ProgramEngineDTO;
+import all.logic.program.Program_DTO;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import dto.FunctionDTO;
@@ -19,7 +20,9 @@ import resources.execute.instructions.InstructionsController;
 import http.HttpClientUtil;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Main Execute Screen Controller - Task 3
@@ -113,7 +116,7 @@ public class ExecuteScreenController {
         System.out.println("✓ ExecuteScreen: Program loaded: " + program.getProgramName());
         System.out.println("  - Basic Instructions: " + program.getBasicInstructions());
         System.out.println("  - Max Degree: " + program.getMaxDegree());
-        System.out.println("  - Input Variables: " + program.getInputVariables());
+        //System.out.println("  - Input Variables: " + program.getInputVariables());
 
         // Update header
         if (headerPaneController != null) {
@@ -159,15 +162,15 @@ public class ExecuteScreenController {
 
         HttpClientUtil.sendGet("/api/instructions", (responseBody) -> {
             try {
-                Map<String, ProgramEngineDTO> programList = gson.fromJson(responseBody,
-                        new TypeToken<Map<String, ProgramEngineDTO>>(){}.getType());
+                List<Program_DTO> programList = gson.fromJson(responseBody,
+                        new TypeToken<List<Program_DTO>>(){}.getType());
 
                 System.out.println("Loading instructions for: " + program.getProgramName());
-
                 // בדוק שה-Map לא null ושהמפתח קיים
-                if (programList != null && programList.containsKey(program.getProgramName())) {
-                    ProgramEngineDTO programEngine = programList.get(program.getProgramName());
+                if (programList != null ) {
 
+                    //ProgramEngineDTO programEngine = programList.get(program.getProgramName());
+                    Program_DTO programEngine = programList.stream().filter(p -> Objects.equals(p.getProgramName(), program.getProgramName())).findFirst().orElse(programList.get(0));
                     Platform.runLater(() -> {
                         if (instructionsPaneController != null) {
                             String summary = String.format(
@@ -177,9 +180,17 @@ public class ExecuteScreenController {
                                     program.getMaxDegree(),
                                     program.getInputVariables()
                             );
+                            debugPaneController.setProgram(program);
                             instructionsPaneController.setSummary(summary);
-                            instructionsPaneController.setOriginalInstructions(programEngine.getInstructionsDTO());
-                            //instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
+                            //System.out.println("Program loaded: " + programList.values().iterator().next().getMaxDegree()+"\n\n\n\n\n");
+                            for(int i=0;i < programEngine.getInstructions().size();i++) {
+                                System.out.println("command " + programEngine.getInstructions().get(i).getCommand());
+                            }
+                            instructionsPaneController.setOriginalInstructions(programEngine.getInstructions());
+                            System.out.println("checking: " + programEngine.getProgramName() + " " + programEngine.getMaxDegree());
+
+                            instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
+
                             System.out.println("✓ Instructions summary updated");
                         }
                     });

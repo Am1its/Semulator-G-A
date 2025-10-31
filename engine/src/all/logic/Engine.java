@@ -15,9 +15,14 @@ import all.logic.label.LabelImpl;
 import all.logic.program.*;
 import all.logic.variable.Variable;
 import all.logic.label.Label;
+import main.java.managers.ExecutionSessionManager;
 import main.java.managers.InstructionManager;
 import main.java.managers.ProgramManager;
 import main.java.managers.UserManager;
+import main.java.utils.ServletUtils;
+
+import static all.logic.program.Program_DTO.getInstructionTypeName;
+import static all.logic.program.Program_DTO.getType;
 
 public class Engine {
 
@@ -356,11 +361,13 @@ public class Engine {
         }
 
         // ג… Update UserManager
-        InstructionManager.getInstance().addEngineProgram(programName,program.getLabels(),program.getInstructions(),program.getInputVariables(),program.calculateMaxDegree());
+       System.out.println("Program loaded: " + programName + ", max degree: " + maxDegree+ "real" + program.calculateMaxDegree());
+        InstructionManager.getInstance().addEngineProgram(programName,program.getLabels(),getInstructionsDTO(program.getInstructions()),program.getInputVariables(),program.calculateMaxDegree());
         UserManager.getInstance().addUser(username);
         ProgramManager.getInstance().addProgram(programName, username, basicInstructions, maxDegree);
         UserManager.getInstance().addProgramToUser(username, programName);
         UserManager.getInstance().addProgramWithFunctions(username, programName, functionNames);
+
 
     }
 
@@ -406,5 +413,80 @@ public class Engine {
         }
         return credits;
     }
+  // ✅ ADD: Null check here!
+    public List<InstructionDTO> getInstructionsDTO(List<Instruction> instructions) {
+        if (instructions == null) {
+            System.err.println("ERROR: Instructions list is null in ProgramEngineDTO!");
+            return new ArrayList<>();
+        }
+
+        int instructionNumber = 1;
+        List<InstructionDTO> instructionDTOs = new ArrayList<>();
+
+        for (Instruction instruction : instructions) {
+            char type = getType(instruction);
+            instruction.setInstructionNumber(instructionNumber);
+            int architecture = instruction.getArchitecture();
+            String instructionType = getInstructionTypeName(instruction);
+
+            InstructionDTO instructionDTO = new InstructionDTO(
+                    instruction.getInstructionNumber(),
+                    type,
+                    instruction.getLabel(),
+                    instruction.toString(),
+                    instruction.cycles(),
+                    changeToDTO(instruction.getParent()),
+                    architecture,
+                    instructionType
+            );
+
+            instructionNumber++;
+            instructionDTOs.add(instructionDTO);
+
+        }
+        return instructionDTOs;
+    }
+
+    public static String getInstructionTypeName(Instruction instruction) {
+        if (instruction == null) return "UNKNOWN";
+        String className = instruction.getClass().getSimpleName();
+        return className.toUpperCase();
+    }
+
+
+    public static char getType(Instruction inst) {
+        if (inst instanceof SyntheticInstruction)
+            return 'S';
+        else
+            return 'B';
+    }
+
+
+
+    public static InstructionDTO changeToDTO(Instruction instruction) {
+        if (instruction != null) {
+            char type = getType(instruction);
+
+            // ג… GET VALUES FIRST
+            int architecture = instruction.getArchitecture();
+            String instructionType = getInstructionTypeName(instruction);
+
+            // NOW create the DTO
+            return new InstructionDTO(
+                    instruction.getInstructionNumber(),
+                    type,
+                    instruction.getLabel(),
+                    instruction.toString(),
+                    instruction.cycles(),
+                    changeToDTO(instruction.getParent()),
+                    architecture,  // ג… NOW it's ready
+                    instructionType  // ג… NOW it's ready (fixed typo)
+            );
+        }
+        return null;
+    }
+
 
 }
+
+
