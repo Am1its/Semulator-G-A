@@ -139,6 +139,8 @@ public class DashboardController implements Initializable {
             executionController.setUsername(this.currentUsername);
             executionController.setAvailableCredits(this.currentCredits);
             System.out.println("✓ Username set: " + this.currentUsername);
+            System.out.println("✓ Credits passed to ExecuteScreen: " + this.currentCredits);
+
 
             // Switch scene
             Stage stage = (Stage) headerController.getUsernameLabel().getScene().getWindow();

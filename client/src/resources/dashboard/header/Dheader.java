@@ -275,6 +275,7 @@ public class Dheader {
                     Number newCreditsNum = (Number) response.get("newCredits");
                     if (newCreditsNum != null) {
                         int newCredits = newCreditsNum.intValue();
+                        dashboardController.setCurrentCredits(newCredits);
                         availableCredits.setText(String.valueOf(newCredits));
                     }
 
@@ -282,6 +283,7 @@ public class Dheader {
 
                     if (dashboardController != null) {
                         dashboardController.refreshAllData();
+
                     }
 
                 });
@@ -301,21 +303,25 @@ public class Dheader {
     private void refreshUserData() {
         HttpClientUtil.sendGet("/api/users/" + currentUsername, (responseBody) -> {
             UserData user = gson.fromJson(responseBody, UserData.class);
-
             if (user != null) {
                 Platform.runLater(() -> {
                     availableCredits.setText(String.valueOf(user.getCredits()));
                     totalCredits.setText(String.valueOf(
                             user.getCredits() + user.getCreditsSpent()
                     ));
-
                     System.out.println("✓ Credits updated: " + user.getCredits());
+
+                    // ✅ ADD THIS: Update DashboardController's currentCredits
+                    if (dashboardController != null) {
+                        dashboardController.setCurrentCredits(user.getCredits());
+                    }
                 });
             }
         }, (error) -> {
             System.err.println("Failed to refresh user data: " + error);
         });
     }
+
 
 
 

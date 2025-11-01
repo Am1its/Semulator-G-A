@@ -118,11 +118,6 @@ public class ProgramManager {
         functions.put(key, new FunctionInfo(functionName, programName, owner, basicInstructions, maxDegree));
     }
 
-    // ✅ NEW: Store actual Program object
-    public void addProgramObject(String programName, ProgramImpl program) {
-        programObjects.put(programName, program);
-    }
-
     // ✅ NEW: Retrieve Program (returns Program interface, not ProgramImpl)
     public Program getProgram(String programName) {
         return programObjects.get(programName);
@@ -301,6 +296,13 @@ public class ProgramManager {
         ProgramEngineDTO dto = new ProgramEngineDTO(name, variables ,labels,instructions, maxDegree);
         programDTOs.put(name, dto);
     }
+
+    public void addProgramObject(String programName, ProgramImpl program) {
+        programObjects.put(programName, program);
+        System.out.println("✅ Program object stored in ProgramManager: " + programName);
+    }
+
+
     // ===== RESET =====
 
     public void clear() {

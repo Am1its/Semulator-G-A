@@ -185,7 +185,7 @@ public class DebugExecuteController {
             inputsContainer.getChildren().clear();
         }
 
-        //programInputVariables.addAll(program.getInputVariables());
+        programInputVariables.addAll(program.getInputVariables());
         System.out.println("✓ Input variables: " + programInputVariables);
 
         if (inputsContainer == null) {
@@ -376,7 +376,14 @@ public class DebugExecuteController {
 
             System.out.println("Executing: " + request.toString());
 
-            String response = HttpClientUtil.sendPost(EXECUTE_URL, request.toString());
+            Map<String, Object> requestMap = new HashMap<>();
+            requestMap.put("username", currentUsername);
+            requestMap.put("programName", currentProgram.getProgramName());
+            requestMap.put("architecture", architecture);
+            requestMap.put("debug", debug);
+            requestMap.put("inputs", inputs);
+
+            String response = HttpClientUtil.sendPost(EXECUTE_URL, requestMap);
             JsonObject result = gson.fromJson(response, JsonObject.class);
 
             Platform.runLater(() -> handleExecutionResult(result));

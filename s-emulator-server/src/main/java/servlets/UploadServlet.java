@@ -8,7 +8,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import main.java.utils.ServletUtils;
 import all.logic.Engine;
-
+import all.logic.program.ProgramImpl;
+import main.java.managers.ProgramManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -66,15 +67,28 @@ public class UploadServlet extends HttpServlet {
                 return;
             }
 
+            // ✅ Get program name from filename
+            String programName = filename.replace(".xml", "");
+
             // ✅ Get Engine and load program WITH username!
             Engine engine = ServletUtils.getEngine(getServletContext());
-            // ✅ Pass username, filename, and content
-            engine.programLoad(username, filename,path);
+            engine.programLoad(username, filename, path);
+
+            // ✅ ⭐ הוסף את השורות הבאות:
+            System.out.println("📥 Extracting program object for: " + programName);
+            ProgramImpl programObject = engine.getProgramImpl();
+
+            if (programObject != null) {
+                ProgramManager.getInstance().addProgramObject(programName, programObject);
+                System.out.println("✅ Program object saved: " + programName);
+            } else {
+                System.out.println("❌ Program object is NULL!");
+            }
 
             // ✅ Success response
             responseData.put("success", true);
             responseData.put("message", "Program uploaded successfully");
-            responseData.put("programName", filename.replace(".xml", ""));
+            responseData.put("programName", programName);
             responseData.put("filename", filename);
 
             response.setStatus(HttpServletResponse.SC_OK);
@@ -89,6 +103,7 @@ public class UploadServlet extends HttpServlet {
         } catch (Exception e) {
             responseData.put("success", false);
             responseData.put("message", "Server error: " + e.getMessage());
+            e.printStackTrace();  // ✅ הדפס את ה-stacktrace לעזרה בשגיאה
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write(gson.toJson(responseData));
         }

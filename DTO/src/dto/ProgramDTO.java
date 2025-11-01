@@ -55,6 +55,8 @@ public class ProgramDTO {
     public void setAverageCredits(int averageCredits) {this.averageCredits = averageCredits; }
 
 
+
+
     public List<String> getInputVariables() {
         return inputVariables;
     }
