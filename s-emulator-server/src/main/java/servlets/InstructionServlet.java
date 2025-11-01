@@ -40,11 +40,9 @@ public class InstructionServlet extends HttpServlet {
             // ג… Get ProgramManager (׳׳ Engine!)
             //InstructionManager instructionManager = ServletUtils.getInstructionManager(getServletContext());
            InstructionManager instructionManager = InstructionManager.getInstance();
-            // ג… ׳§׳‘׳ ׳׳× ׳›׳ ׳”׳×׳›׳ ׳™׳•׳×
+
             List<Program_DTO> programs =  instructionManager.getProgramDTOs();
-          /*  for(ProgramEngineDTO f : programs.values().stream().toList()) {
-                System.out.println("dfvg\n\n\n\n"+f.getProgramName());
-            }*/
+
 
             String json = gson.toJson(programs);
             System.out.println(json);

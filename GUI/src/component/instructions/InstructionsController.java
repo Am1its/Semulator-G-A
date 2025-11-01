@@ -68,8 +68,8 @@ public class InstructionsController {
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
         labelColumn.setCellValueFactory(cellData -> {
             InstructionDTO instruction = cellData.getValue();
-            String labelText = instruction.getLabel1() != null ?
-                    instruction.getLabel1().getLabelRepresentation() : "";
+            String labelText = instruction.get_Label() != null ?
+                    instruction.get_Label().getLabelRepresentation() : "";
             return new javafx.beans.property.SimpleStringProperty(labelText);
         });
         commandColumn.setCellValueFactory(new PropertyValueFactory<>("command"));
@@ -102,8 +102,8 @@ public class InstructionsController {
             typeColumn1.setCellValueFactory(new PropertyValueFactory<>("type"));
             labelColumn1.setCellValueFactory(cellData -> {
                 InstructionDTO instruction = cellData.getValue();
-                String labelText = instruction.getLabel1() != null ?
-                        instruction.getLabel1().getLabelRepresentation() : "";
+                String labelText = instruction.get_Label() != null ?
+                        instruction.get_Label().getLabelRepresentation() : "";
                 return new javafx.beans.property.SimpleStringProperty(labelText);
             });
             commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
@@ -197,8 +197,8 @@ public class InstructionsController {
         target = target.trim();
 
         // Check for label match
-        if (instruction.getLabel1() != null) {
-            String labelText = instruction.getLabel1().getLabelRepresentation();
+        if (instruction.get_Label() != null) {
+            String labelText = instruction.get_Label().getLabelRepresentation();
             if (target.equals(labelText)) {
                 return true;
             }
@@ -228,7 +228,7 @@ public class InstructionsController {
 
         while (current != null) {
             chain.add(0, current);
-            //current = current.getParent();
+            current = current.getParent();
         }
 
         historyChainData.addAll(chain);
@@ -393,7 +393,7 @@ public class InstructionsController {
     public List<String> getLabels() {
         List<String> usedLabels = new ArrayList<>();
         for(InstructionDTO instruction : instructionData) {
-            usedLabels.add(instruction.getLabel1().getLabelRepresentation());
+            usedLabels.add(instruction.get_Label().getLabelRepresentation());
         }
         return usedLabels;
     }

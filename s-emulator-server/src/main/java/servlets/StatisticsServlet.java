@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import all.logic.Engine;
+import main.java.managers.StatisticsManager;
+
 import main.java.utils.ServletUtils;
 import dto.StatisticsDTO;
 
@@ -28,11 +30,14 @@ public class StatisticsServlet extends HttpServlet {
 
         try {
             Engine engine = ServletUtils.getEngine(getServletContext());
-            //List<StatisticsDTO> statistics = engine.getAllStatistics();
 
-            //String json = gson.toJson(statistics);
+            StatisticsManager statisticsManager = StatisticsManager.getInstance();
+
+            List<StatisticsDTO> statistics = statisticsManager.getStatistics();
+
+            String json = gson.toJson(statistics);
             response.setStatus(HttpServletResponse.SC_OK);
-            //response.getWriter().write(json);
+            response.getWriter().write(json);
 
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

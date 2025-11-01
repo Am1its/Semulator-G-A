@@ -27,6 +27,7 @@ public class InstructionDTO {
         this.number = number;
         this.type = type;
         this.label1 = label1;
+        this.label=label1.getLabelRepresentation();
         this.command = command;
         this.cycles = cycles;
         this.parent = parent;
@@ -51,10 +52,10 @@ public class InstructionDTO {
         return number;
     }
     public char getType() { return type; }
-    public Label getLabel1() { return label1; }
+    public Label get_Label() { return label1; }
 
     public String getLabel() {
-        return label1.getLabelRepresentation();
+        return label;
     }
 
     public String getCommand() { return command; }

@@ -1,6 +1,7 @@
 package resources.execute.DebugExecute;
 
 import all.logic.program.Program_DTO;
+import all.logic.variable.Variable;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import dto.ProgramDTO;
@@ -44,6 +45,9 @@ public class DebugExecuteController {
     @FXML private TableView<VariableState> variablesTable;
     @FXML private TableColumn<VariableState, String> variableNameColumn;
     @FXML private TableColumn<VariableState, Integer> variableValueColumn;
+    private final List<TextField> inputFields = new ArrayList<>();
+    private final ObservableList<VariableState> variableData = FXCollections.observableArrayList();
+
 
     @FXML private Label cyclesLabel;
     @FXML private Label resultLabel;
@@ -100,7 +104,37 @@ public class DebugExecuteController {
     }
 
     // ==================== PUBLIC SETTERS (from Dashboard/ExecuteScreenController) ====================
+    public void setupInputs(List<String> inputs) {
+        if (inputsContainer == null) return;
+        inputsContainer.getChildren().clear();
+        inputFields.clear();
 
+        if (inputs != null && !inputs.isEmpty()) {
+            Label inputsLabel = new Label("Execution Inputs:");
+            inputsLabel.setStyle("-fx-font-weight: bold;");
+            inputsContainer.getChildren().add(inputsLabel);
+
+            for (String variable : inputs) {
+                HBox inputRow = new HBox(5);
+                inputRow.setPadding(new Insets(2));
+
+                Label varLabel = new Label(variable + ":");
+                varLabel.setPrefWidth(40);
+
+                TextField inputField = new TextField();
+                inputField.setPromptText("0");
+                inputField.setPrefWidth(60);
+
+                inputRow.getChildren().addAll(varLabel, inputField);
+                inputsContainer.getChildren().add(inputRow);
+                inputFields.add(inputField);
+            }
+        }
+        else {
+            Label noInputsLabel = new Label("No inputs required");
+            inputsContainer.getChildren().add(noInputsLabel);
+        }
+    }
     public void setParentController(ExecuteScreenController parent) {
         this.parentController = parent;
     }
@@ -239,6 +273,7 @@ public class DebugExecuteController {
     /**
      * Set input values programmatically (used for re-running from history)
      */
+
     public void fillInputs(List<String> inputs) {
         int index = 0;
         for (String varName : programInputVariables) {
@@ -355,6 +390,53 @@ public class DebugExecuteController {
             });
             e.printStackTrace();
         }
+    }
+    public void updateVariables(Map<Variable, Long> variables) {
+        variableData.clear();
+        List<VariableState> rows = new ArrayList<>(variables.size());
+        VariableState yRow = null;
+        for (Map.Entry<Variable, Long> e : variables.entrySet()) {
+            VariableState row = new VariableState(e.getKey().getRepresentation(), e.getValue());
+            rows.add(row);
+
+            if ("y".equalsIgnoreCase(row.getName())) {
+                yRow = row; // Store 'y' row
+            }
+
+        }
+
+        rows.sort((a, b) -> {
+            String n1 = a.getName().toLowerCase();
+            String n2 = b.getName().toLowerCase();
+
+
+            if (n1.equals("y") && !n2.equals("y")) return -1;
+            if (n2.equals("y") && !n1.equals("y")) return 1;
+
+
+            boolean isX1 = n1.startsWith("x");
+            boolean isX2 = n2.startsWith("x");
+            boolean isZ1 = n1.startsWith("z");
+            boolean isZ2 = n2.startsWith("z");
+
+            if (isX1 && isX2) {
+                return compareNumericSuffix(n1, n2);
+            }
+            if (isZ1 && isZ2) {
+                return compareNumericSuffix(n1, n2);
+            }
+
+            if (isX1 && !isX2) return -1;
+            if (isX2 && !isX1) return 1;
+
+            if (isZ1 && !isZ2) return -1;
+            if (isZ2 && !isZ1) return 1;
+
+            return n1.compareTo(n2);
+        });
+
+        variableData.addAll(rows);
+
     }
 
     private void handleExecutionResult(JsonObject result) {
@@ -518,7 +600,7 @@ public class DebugExecuteController {
     private void updateVariablesFromJson(JsonObject varsJson) {
         variables.clear();
         for (String varName : varsJson.keySet()) {
-            int value = varsJson.get(varName).getAsInt();
+            Long value = varsJson.get(varName).getAsLong();
             variables.add(new VariableState(varName, value));
         }
         variablesTable.refresh();
@@ -604,9 +686,9 @@ public class DebugExecuteController {
      */
     public static class VariableState {
         private String name;
-        private int value;
+        private Long value;
 
-        public VariableState(String name, int value) {
+        public VariableState(String name, Long value) {
             this.name = name;
             this.value = value;
         }
@@ -619,12 +701,23 @@ public class DebugExecuteController {
             this.name = name;
         }
 
-        public int getValue() {
+        public Long getValue() {
             return value;
         }
 
-        public void setValue(int value) {
+        public void setValue(Long value) {
             this.value = value;
         }
     }
+
+    private int compareNumericSuffix(String s1, String s2) {
+        try {
+            int i1 = Integer.parseInt(s1.substring(1));
+            int i2 = Integer.parseInt(s2.substring(1));
+            return Integer.compare(i1, i2);
+        } catch (NumberFormatException e) {
+            return s1.compareTo(s2);
+        }
+    }
+
 }

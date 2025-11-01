@@ -47,6 +47,7 @@ public class InstructionsController {
 
     private final ObservableList<InstructionDTO> originalInstructions = FXCollections.observableArrayList();
     private final ObservableList<InstructionDTO> expandedInstructions = FXCollections.observableArrayList();
+    private final ObservableList<InstructionDTO> historyChainData = FXCollections.observableArrayList();
     private ProgramEngineDTO currentProgram;
 
     private int selectedArchitecture = 1;
@@ -134,7 +135,42 @@ public class InstructionsController {
             });
         }
     }
+ //---------------------history-----------
+    private void setupHistoryTable() {
+        if (instructionTable1 != null) {
+            // Configure column cell value factories for history table
+            numberColumn1.setCellValueFactory(new PropertyValueFactory<>("number"));
+            typeColumn1.setCellValueFactory(new PropertyValueFactory<>("type"));
+            labelColumn1.setCellValueFactory(cellData -> {
+                InstructionDTO instruction = cellData.getValue();
+                String labelText = instruction.get_Label() != null ?
+                        instruction.get_Label().getLabelRepresentation() : "";
+                return new javafx.beans.property.SimpleStringProperty(labelText);
+            });
+            commandColumn1.setCellValueFactory(new PropertyValueFactory<>("command"));
+            cyclesColumn1.setCellValueFactory(new PropertyValueFactory<>("cycles"));
 
+            // Set data and configure table
+            instructionTable1.setItems(historyChainData);
+            instructionTable1.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        }
+    }
+
+    private void showInstructionChain(InstructionDTO instruction) {
+        historyChainData.clear();
+
+        // Build chain from instruction and its parents (oldest first)
+        List<InstructionDTO> chain = new ArrayList<>();
+        InstructionDTO current = instruction;
+
+        while (current != null) {
+            chain.add(0, current);
+            current = current.getParent();
+        }
+
+        historyChainData.addAll(chain);
+        //updateSummary(instruction, chain.size());
+    }
     // ==================== PUBLIC SETTERS ====================
 
     public void setParentController(ExecuteScreenController parent) {

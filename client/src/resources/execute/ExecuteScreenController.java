@@ -190,6 +190,7 @@ public class ExecuteScreenController {
                             System.out.println("checking: " + programEngine.getProgramName() + " " + programEngine.getMaxDegree());
 
                             instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
+                            debugPaneController.setupInputs(programEngine.getInputVariables());
 
                             System.out.println("✓ Instructions summary updated");
                         }
@@ -234,6 +235,7 @@ public class ExecuteScreenController {
                 String summary = buildArchitectureSummary(architecture, unsupportedCount);
                 headerPaneController.setArchitectureSummary(summary);
             }
+
         }
     }
 

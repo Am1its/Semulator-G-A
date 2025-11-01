@@ -3,6 +3,7 @@ package main.java.utils;
 import jakarta.servlet.ServletContext;
 import kotlin.jvm.Synchronized;
 import main.java.managers.InstructionManager;
+import main.java.managers.StatisticsManager;
 import main.java.managers.UserManager;
 import main.java.managers.ProgramManager;
 import all.logic.Engine;
@@ -13,6 +14,7 @@ public class ServletUtils {
     private static final String USER_MANAGER = "userManager";
     private static final String PROGRAM_MANAGER = "programManager";
     private static final String INSTRUCTION_MANAGER = "instructionManager";
+    private static final String STATISTICS_MANAGER = "statisticsManager";
 
     public static synchronized Engine getEngine(ServletContext context) {
         if (context.getAttribute(ENGINE) == null) {
@@ -39,5 +41,12 @@ public class ServletUtils {
             context.setAttribute(INSTRUCTION_MANAGER,InstructionManager.getInstance());
         }
         return (InstructionManager) context.getAttribute(INSTRUCTION_MANAGER);
+    }
+
+    public static synchronized StatisticsManager getStatisticsManager(ServletContext context) {
+        if (context.getAttribute(STATISTICS_MANAGER) == null) {
+            context.setAttribute(STATISTICS_MANAGER,StatisticsManager.getInstance());
+        }
+        return (StatisticsManager) context.getAttribute(STATISTICS_MANAGER);
     }
 }
