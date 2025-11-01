@@ -1,26 +1,24 @@
 package main.java.servlets;
 
-
 import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
-
 import all.logic.Engine;
 import all.logic.program.Program;
+import all.logic.program.ProgramEngineDTO;
 import all.logic.variable.Variable;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
-
 import dto.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import main.java.managers.ExecutionSessionManager;
 import main.java.managers.ProgramManager;
 import main.java.managers.UserManager;
-
+import main.java.utils.ServletUtils;
 
 @WebServlet("/api/execute")
 public class ExecuteServlet extends HttpServlet {
@@ -38,7 +36,7 @@ public class ExecuteServlet extends HttpServlet {
 
         try {
             System.out.println("=== ExecuteServlet: doPost START ===");
-            // קרא את ה-JSON
+
             StringBuilder sb = new StringBuilder();
             BufferedReader reader = request.getReader();
             String line;
@@ -49,7 +47,7 @@ public class ExecuteServlet extends HttpServlet {
             String requestBody = sb.toString();
             System.out.println("📥 Request body: " + requestBody);
 
-            ExecutionRequest execRequest = gson.fromJson(sb.toString(), ExecutionRequest.class);
+            ExecutionRequest execRequest = gson.fromJson(requestBody, ExecutionRequest.class);
             ExecutionResponse execResponse = new ExecutionResponse();
 
             // ✅ בדיקה 1: משתמש קיים
@@ -60,6 +58,7 @@ public class ExecuteServlet extends HttpServlet {
                 sendResponse(response, execResponse);
                 return;
             }
+
             System.out.println("✅ User exists");
 
             // ✅ בדיקה 2: ארכיטקטורה תקינה
@@ -89,11 +88,10 @@ public class ExecuteServlet extends HttpServlet {
             userManager.deductCredits(execRequest.getUsername(), architectureCost);
             System.out.println("✅ Deducted architecture cost: " + architectureCost);
 
-
-            // ✅ הרצת התוכנית
             try {
                 System.out.println("🔍 Getting program: " + execRequest.getProgramName());
-                System.out.println("📋 Available programs: " + programManager.getAllPrograms().stream().map(ProgramDTO::getProgramName).collect(Collectors.toList()));
+                System.out.println("📋 Available programs: " + programManager.getAllPrograms().stream()
+                        .map(ProgramDTO::getProgramName).collect(Collectors.toList()));
 
                 Program program = programManager.getProgram(execRequest.getProgramName());
                 System.out.println("🔍 Program object retrieved: " + (program != null ? program.getName() : "NULL"));
@@ -108,10 +106,24 @@ public class ExecuteServlet extends HttpServlet {
 
                 System.out.println("✅ Program found: " + program.getName());
 
+                // ✅ קבל את ה-ProgramEngineDTO
+                ProgramEngineDTO engineDTO = programManager.getProgramEngineDTO(execRequest.getProgramName());
+                if (engineDTO == null) {
+                    System.out.println("❌ Program DTO not found!");
+                    execResponse.setSuccess(false);
+                    execResponse.setMessage("Program execution data not available");
+                    sendResponse(response, execResponse);
+                    return;
+                }
 
-                Engine engine = new Engine();
-                engine.programLoad(program.getName());
                 System.out.println("🚀 Running program with architecture " + architecture + " and inputs: " + execRequest.getInputs());
+
+                // ✅ FIXED: שתמש ב-Engine מ-ServletUtils שיש לו את הנתונים הטעונים!
+                Engine engine = ServletUtils.getEngine(getServletContext());
+
+                // ✅ אם התוכנית לא טעונה בעוד Engine, טעון אותה עכשיו
+                // אבל זה יוכל להיות מהGetEngine כי הוא שמור ב-context
+
                 Map<Variable, Long> results = engine.run(architecture, execRequest.getInputs());
                 System.out.println("✅ Program execution completed. Results: " + results);
 
@@ -119,21 +131,17 @@ public class ExecuteServlet extends HttpServlet {
                 int cycleCount = program.getAddedCycles();
                 System.out.println("📊 Cycle count: " + cycleCount);
 
-
-                // ✅ הפחת cycles כ-credits
+                // ✅ בדוק קרדיטים עבור cycles
                 userCredits = userManager.getUserCredits(execRequest.getUsername());
                 if (userCredits < cycleCount) {
-                    // ✅ אין מספיק קרדיטים - עצור ובטל
                     execResponse.setSuccess(false);
-                    execResponse.setMessage("Ran out of credits during execution. " +
-                            "Used: " + cycleCount + " cycles");
+                    execResponse.setMessage("Ran out of credits during execution. Used: " + cycleCount + " cycles");
                     sendResponse(response, execResponse);
                     return;
                 }
 
                 userManager.deductCredits(execRequest.getUsername(), cycleCount);
                 System.out.println("✅ Deducted cycles: " + cycleCount);
-
 
                 // ✅ בנה תשובה מוצלחת
                 execResponse.setSuccess(true);
@@ -152,12 +160,10 @@ public class ExecuteServlet extends HttpServlet {
                 execResponse.setResult(yResult);
                 System.out.println("📝 Result (y): " + yResult);
 
-
                 // ✅ המר variables לstring map
                 Map<String, String> varStates = new HashMap<>();
                 for (Map.Entry<Variable, Long> entry : results.entrySet()) {
-                    varStates.put(entry.getKey().getRepresentation(),
-                            String.valueOf(entry.getValue()));
+                    varStates.put(entry.getKey().getRepresentation(), String.valueOf(entry.getValue()));
                 }
                 execResponse.setVariableStates(varStates);
 
@@ -168,14 +174,13 @@ public class ExecuteServlet extends HttpServlet {
                 execResponse.setCreditsRemaining(creditsRemaining);
                 System.out.println("💳 Credits spent: " + creditsSpent + ", Remaining: " + creditsRemaining);
 
-
                 // ✅ הוסף להיסטוריה
                 addToHistory(execRequest.getUsername(), execRequest.getProgramName(),
                         architecture, yResult, cycleCount, creditsSpent);
 
             } catch (Exception e) {
                 System.out.println("❌ Execution error: " + e.getMessage());
-                e.printStackTrace();  // ✅ IMPORTANT: Print full stack trace
+                e.printStackTrace();
                 execResponse.setSuccess(false);
                 execResponse.setMessage("Execution error: " + e.getMessage());
             }
@@ -184,14 +189,17 @@ public class ExecuteServlet extends HttpServlet {
             sendResponse(response, execResponse);
             System.out.println("=== ExecuteServlet: doPost END ===");
 
-
         } catch (Exception e) {
             System.out.println("❌ Server error: " + e.getMessage());
-            e.printStackTrace();  // ✅ IMPORTANT: Print full stack trace
+            e.printStackTrace();
             ExecutionResponse execResponse = new ExecutionResponse();
             execResponse.setSuccess(false);
             execResponse.setMessage("Server error: " + e.getMessage());
-            sendResponse(response, execResponse);
+            try {
+                sendResponse(response, execResponse);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
         }
     }
 
@@ -202,7 +210,6 @@ public class ExecuteServlet extends HttpServlet {
 
     private void addToHistory(String username, String programName, int architecture,
                               long result, int cycles, int creditsSpent) {
-        // ✅ הוסף להיסטוריה של המשתמש
         // TODO: Implement if needed
     }
 }

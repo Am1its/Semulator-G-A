@@ -486,6 +486,26 @@ public class Engine {
         return null;
     }
 
+    // ✅ NEW: Get ProgramEngineDTO
+    public ProgramEngineDTO getProgramEngineDTO() {
+        if (program == null) {
+            System.err.println("ERROR: Program is null in getProgramEngineDTO()");
+            return null;
+        }
+
+        if (programEngineDTO == null) {
+            programEngineDTO = new ProgramEngineDTO(
+                    program.getName(),
+                    program.getInputVariables(),
+                    program.getLabels(),
+                    program.getInstructions(),
+                    program.calculateMaxDegree()
+            );
+        }
+
+        return programEngineDTO;
+    }
+
 
 }
 

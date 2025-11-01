@@ -53,7 +53,6 @@ public class ProgramEngineDTO {
         maxDegree=4;
     }
 
-    // ✅ ADD: Null check here!
     public List<InstructionDTO> getInstructionsDTO() {
         if (instructions == null) {
             System.err.println("ERROR: Instructions list is null in ProgramEngineDTO!");
@@ -111,7 +110,7 @@ public class ProgramEngineDTO {
         if (instruction != null) {
             char type = getType(instruction);
 
-            // ג… GET VALUES FIRST
+            //  GET VALUES FIRST
             int architecture = instruction.getArchitecture();
             String instructionType = getInstructionTypeName(instruction);
 
@@ -123,10 +122,11 @@ public class ProgramEngineDTO {
                     instruction.toString(),
                     instruction.cycles(),
                     null,
-                    architecture,  // ג… NOW it's ready
-                    instructionType  // ג… NOW it's ready (fixed typo)
+                    architecture,
+                    instructionType
             );
         }
         return null;
     }
+
 }

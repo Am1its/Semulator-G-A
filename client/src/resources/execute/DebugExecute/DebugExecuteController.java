@@ -447,33 +447,60 @@ public class DebugExecuteController {
     }
 
     private void handleExecutionResult(JsonObject result) {
-        if (result.has("success") && result.get("success").getAsBoolean()) {
-            // ✅ Success
-            totalCycles = result.get("cycles").getAsLong();
-            executionResult = result.get("result").getAsLong();
-            creditsSpent = result.get("creditSpent").getAsInt();
-            currentCredits = result.get("creditsRemaining").getAsInt();
+        try {
+            if (result.has("success") && result.get("success").getAsBoolean()) {
+                // ✅ Success
+                // ✅ תיקון: שדות שונים מה-Server!
+                totalCycles = result.get("cycleCount").getAsLong();      // ✅ NOT "cycles"!
+                executionResult = result.get("result").getAsLong();      // ✓
+                creditsSpent = result.get("creditsSpent").getAsInt();    // ✓
+                int remainingCredits = result.get("creditsRemaining").getAsInt();
 
-            // Update UI
-            updateCycles(totalCycles);
-            updateResult(executionResult);
-            updateCreditsSpent(creditsSpent);
-            updateStatusDisplay("COMPLETED", "✅");
+                // ✅ עדכן את המשתנה הגלובלי
+                currentCredits = remainingCredits;
 
-            // Update parent credits
-            if (parentController != null) {
-                parentController.setAvailableCredits(currentCredits);
+                // Update UI
+                updateCycles(totalCycles);
+                updateResult(executionResult);
+                updateCreditsSpent(creditsSpent);
+                updateStatusDisplay("COMPLETED", "✅");
+
+                // Update parent credits
+                if (parentController != null) {
+                    parentController.setAvailableCredits(currentCredits);
+                }
+
+                // ✅ עדכן את המשתנים בטבלה!
+                if (result.has("variableStates")) {
+                    JsonObject varStates = result.get("variableStates").getAsJsonObject();
+                    System.out.println("✅ Variable states received: " + varStates);
+                    updateVariablesFromJson(varStates);  // ← זה החלק החשוב!
+                }
+
+                isExecuting = false;
+                disableButtons(false);
+
+            } else {
+                // ❌ Error
+                String error = result.has("message") ?
+                        result.get("message").getAsString() : "Unknown error";
+                showAlert("Execution Failed", error);
+                updateStatusDisplay("FAILED", "❌");
+                isExecuting = false;
+                disableButtons(false);
             }
-
+        } catch (NullPointerException e) {
+            System.err.println("❌ NullPointerException in handleExecutionResult!");
+            System.err.println("Result JSON: " + result.toString());
+            showAlert("Error", "Missing required field in response: " + e.getMessage());
+            updateStatusDisplay("ERROR", "❌");
             isExecuting = false;
             disableButtons(false);
-
-        } else {
-            // ❌ Error
-            String error = result.has("message") ?
-                    result.get("message").getAsString() : "Unknown error";
-            showAlert("Execution Failed", error);
-            updateStatusDisplay("FAILED", "❌");
+        } catch (Exception e) {
+            System.err.println("❌ Exception in handleExecutionResult: " + e.getMessage());
+            e.printStackTrace();
+            showAlert("Error", "Error processing response: " + e.getMessage());
+            updateStatusDisplay("ERROR", "❌");
             isExecuting = false;
             disableButtons(false);
         }
@@ -606,11 +633,52 @@ public class DebugExecuteController {
 
     private void updateVariablesFromJson(JsonObject varsJson) {
         variables.clear();
+
+        // צור את הרשימה
+        List<VariableState> rows = new ArrayList<>();
         for (String varName : varsJson.keySet()) {
-            Long value = varsJson.get(varName).getAsLong();
-            variables.add(new VariableState(varName, value));
+            try {
+                // varsJson מחזיר String values, אז נצטרך להמיר
+                String valueStr = varsJson.get(varName).getAsString();
+                long value = Long.parseLong(valueStr);
+                rows.add(new VariableState(varName, value));
+                System.out.println("✅ Added to table: " + varName + " = " + value);
+            } catch (Exception e) {
+                System.err.println("❌ Error parsing variable: " + varName + " - " + e.getMessage());
+            }
         }
+
+        // סדר לפי שם משתנה (y קודם, אחרי זה x, אחרי זה z)
+        rows.sort((a, b) -> {
+            String n1 = a.getName().toLowerCase();
+            String n2 = b.getName().toLowerCase();
+
+            // y comes first
+            if (n1.equals("y") && !n2.equals("y")) return -1;
+            if (n2.equals("y") && !n1.equals("y")) return 1;
+
+            // x variables
+            if (n1.startsWith("x") && n2.startsWith("x")) {
+                return compareNumericSuffix(n1, n2);
+            }
+
+            // z variables
+            if (n1.startsWith("z") && n2.startsWith("z")) {
+                return compareNumericSuffix(n1, n2);
+            }
+
+            // x before z
+            if (n1.startsWith("x") && !n2.startsWith("x")) return -1;
+            if (n2.startsWith("x") && !n1.startsWith("x")) return 1;
+
+            return n1.compareTo(n2);
+        });
+
+        // הוסף הכל ל-ObservableList
+        variables.addAll(rows);
         variablesTable.refresh();
+
+        System.out.println("✅ Variables table refreshed with " + rows.size() + " items");
     }
 
     public void updateCycles(long cycles) {

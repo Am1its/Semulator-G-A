@@ -13,8 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * ProgramManager - Task 3 Updated
- * Now stores both metadata AND actual Program/Function objects
+ * ProgramManager - Task 3 Updated with Option 1
+ * Now stores metadata, actual objects, AND ProgramEngineDTO
  */
 public class ProgramManager {
 
@@ -25,14 +25,13 @@ public class ProgramManager {
     }
 
     // STORAGE
-    // Metadata storage (existing)
     private final Map<String, ProgramInfo> programs = new ConcurrentHashMap<>();
-    private final Map<String,ProgramEngineDTO> programDTOs = new ConcurrentHashMap<>();
+    private final Map<String, ProgramEngineDTO> programDTOs = new ConcurrentHashMap<>();
     private final Map<String, FunctionInfo> functions = new ConcurrentHashMap<>();
     private final List<ExecutionInfo> executionHistory = Collections.synchronizedList(new ArrayList<>());
     private final AtomicInteger executionCounter = new AtomicInteger(0);
 
-    // NEW: Actual object storage
+    // ✅ Actual object storage
     private final Map<String, ProgramImpl> programObjects = new ConcurrentHashMap<>();
     private final Map<String, Function> functionObjects = new ConcurrentHashMap<>();
 
@@ -118,22 +117,27 @@ public class ProgramManager {
         functions.put(key, new FunctionInfo(functionName, programName, owner, basicInstructions, maxDegree));
     }
 
-    // ✅ NEW: Retrieve Program (returns Program interface, not ProgramImpl)
+    // ✅ Retrieve Program
     public Program getProgram(String programName) {
         return programObjects.get(programName);
     }
 
-    // ✅ NEW: Retrieve actual ProgramImpl object (for cases that specifically need ProgramImpl)
+    // ✅ Retrieve actual ProgramImpl object
     public ProgramImpl getProgramImpl(String programName) {
         return programObjects.get(programName);
     }
 
-    // NEW: Store actual Function object
+    // ✅ NEW: Retrieve ProgramEngineDTO (Option 1!)
+    public ProgramEngineDTO getProgramEngineDTO(String programName) {
+        return programDTOs.get(programName);
+    }
+
+    // ✅ Store actual Function object
     public void addFunctionObject(String functionKey, Function function) {
         functionObjects.put(functionKey, function);
     }
 
-    // NEW: Retrieve actual Function object
+    // ✅ Retrieve actual Function object
     public Function getFunctionByKey(String functionKey) {
         return functionObjects.get(functionKey);
     }
@@ -144,7 +148,6 @@ public class ProgramManager {
         List<ProgramDTO> userPrograms = new ArrayList<>();
         for (ProgramInfo info : programs.values()) {
             if (info.getOwner().equals(username)) {
-                // ✅ USE SETTERS instead of constructor
                 ProgramDTO dto = new ProgramDTO();
                 dto.setProgramName(info.getProgramName());
                 dto.setBasicInstructions(info.getBasicInstructions());
@@ -160,7 +163,6 @@ public class ProgramManager {
         List<FunctionDTO> programFunctions = new ArrayList<>();
         for (FunctionInfo info : functions.values()) {
             if (info.getProgramName().equals(programName)) {
-                // ✅ USE SETTERS instead of constructor
                 FunctionDTO dto = new FunctionDTO();
                 dto.setFunctionName(info.getFunctionName());
                 dto.setProgramName(info.getProgramName());
@@ -175,7 +177,6 @@ public class ProgramManager {
     public ProgramDTO getProgramDTOByName(String programName) {
         ProgramInfo info = programs.get(programName);
         if (info != null) {
-            // ✅ USE SETTERS instead of constructor
             ProgramDTO dto = new ProgramDTO();
             dto.setProgramName(info.getProgramName());
             dto.setBasicInstructions(info.getBasicInstructions());
@@ -190,7 +191,6 @@ public class ProgramManager {
         String key = programName + ":" + functionName;
         FunctionInfo info = functions.get(key);
         if (info != null) {
-            // ✅ USE SETTERS instead of constructor
             FunctionDTO dto = new FunctionDTO();
             dto.setFunctionName(info.getFunctionName());
             dto.setProgramName(info.getProgramName());
@@ -201,7 +201,6 @@ public class ProgramManager {
         return null;
     }
 
-    // ✅ NEW: Get ALL programs
     public List<ProgramDTO> getAllPrograms() {
         List<ProgramDTO> allPrograms = new ArrayList<>();
         for (ProgramInfo info : programs.values()) {
@@ -215,7 +214,6 @@ public class ProgramManager {
         return allPrograms;
     }
 
-    // ✅ NEW: Get ALL functions
     public List<FunctionDTO> getAllFunctions() {
         List<FunctionDTO> allFunctions = new ArrayList<>();
         for (FunctionInfo info : functions.values()) {
@@ -233,8 +231,6 @@ public class ProgramManager {
 
     public void recordExecution(String username, String programName, long result, int cycles) {
         executionHistory.add(new ExecutionInfo(username, programName, result, cycles));
-
-        // Increment program execution count
         ProgramInfo info = programs.get(programName);
         if (info != null) {
             info.incrementExecutionCount();
@@ -255,10 +251,8 @@ public class ProgramManager {
         }
 
         for (Map.Entry<String, Integer> entry : programExecutions.entrySet()) {
-            // ✅ USE SETTERS instead of constructor
             StatisticsDTO dto = new StatisticsDTO();
             dto.setName(entry.getKey());
-            //dto.setExecutionCount(entry.getValue());
             stats.add(dto);
         }
 
@@ -292,16 +286,16 @@ public class ProgramManager {
         return functions.size();
     }
 
-    public void addEngineProgram(String name, List<String> labels,List<Instruction> instructions, List<String> variables,int maxDegree) {
-        ProgramEngineDTO dto = new ProgramEngineDTO(name, variables ,labels,instructions, maxDegree);
+    public void addEngineProgram(String name, List<String> labels, List<Instruction> instructions, List<String> variables, int maxDegree) {
+        ProgramEngineDTO dto = new ProgramEngineDTO(name, variables, labels, instructions, maxDegree);
         programDTOs.put(name, dto);
     }
 
+    // ✅ Store actual Program object
     public void addProgramObject(String programName, ProgramImpl program) {
         programObjects.put(programName, program);
         System.out.println("✅ Program object stored in ProgramManager: " + programName);
     }
-
 
     // ===== RESET =====
 

@@ -1,19 +1,33 @@
 package main.java.servlets;
 
 import com.google.gson.Gson;
+
 import jakarta.servlet.ServletException;
+
 import jakarta.servlet.annotation.WebServlet;
+
 import jakarta.servlet.http.HttpServlet;
+
 import jakarta.servlet.http.HttpServletRequest;
+
 import jakarta.servlet.http.HttpServletResponse;
+
 import main.java.utils.ServletUtils;
+
 import all.logic.Engine;
+
 import all.logic.program.ProgramImpl;
+
+import all.logic.program.ProgramEngineDTO;
+
 import main.java.managers.ProgramManager;
 
 import java.io.File;
+
 import java.io.IOException;
+
 import java.util.HashMap;
+
 import java.util.Map;
 
 @WebServlet(name = "UploadServlet", urlPatterns = {"/api/upload"})
@@ -67,22 +81,35 @@ public class UploadServlet extends HttpServlet {
                 return;
             }
 
-            // ✅ Get program name from filename
+            // ✅ Get program name from filename (lowercase key)
             String programName = filename.replace(".xml", "");
 
-            // ✅ Get Engine and load program WITH username!
+            // ✅ Get Engine and load program
             Engine engine = ServletUtils.getEngine(getServletContext());
             engine.programLoad(username, filename, path);
 
-            // ✅ ⭐ הוסף את השורות הבאות:
+            // ✅ Extract program object
             System.out.println("📥 Extracting program object for: " + programName);
             ProgramImpl programObject = engine.getProgramImpl();
 
-            if (programObject != null) {
+            // ✅ Extract ProgramEngineDTO for Option 1!
+            ProgramEngineDTO engineDTO = engine.getProgramEngineDTO();
+
+            if (programObject != null && engineDTO != null) {
+                // ✅ Save Program object with programName key
                 ProgramManager.getInstance().addProgramObject(programName, programObject);
-                System.out.println("✅ Program object saved: " + programName);
+
+                // ✅ Save ProgramEngineDTO with SAME programName key (IMPORTANT!)
+                ProgramManager.getInstance().addEngineProgram(
+                        programName,  // ✅ USE programName (from filename) - NOT engineDTO.getProgramName()
+                        engineDTO.getLabels(),
+                        programObject.getInstructions(),
+                        engineDTO.getInputVariables(),
+                        engineDTO.getMaxDegree()
+                );
+                System.out.println("✅ Program object and DTO saved with key: " + programName);
             } else {
-                System.out.println("❌ Program object is NULL!");
+                System.out.println("❌ Program object or DTO is NULL!");
             }
 
             // ✅ Success response
@@ -103,7 +130,7 @@ public class UploadServlet extends HttpServlet {
         } catch (Exception e) {
             responseData.put("success", false);
             responseData.put("message", "Server error: " + e.getMessage());
-            e.printStackTrace();  // ✅ הדפס את ה-stacktrace לעזרה בשגיאה
+            e.printStackTrace();
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write(gson.toJson(responseData));
         }
