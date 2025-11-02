@@ -217,6 +217,7 @@ public class Dheader {
             Scene scene = new javafx.scene.Scene(loginRoot, 400, 400);
             stage.setScene(scene);
             stage.setTitle("S-Emulator Login");
+            stage.centerOnScreen();
         } catch (Exception ex) {
             showAlert("Error", "Failed to log out: " + ex.getMessage());
         }

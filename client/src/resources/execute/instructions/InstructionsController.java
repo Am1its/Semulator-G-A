@@ -136,7 +136,7 @@ public class InstructionsController {
         }
     }
  //---------------------history-----------
-    private void setupHistoryTable() {
+    public void setupHistoryTable() {
         if (instructionTable1 != null) {
             // Configure column cell value factories for history table
             numberColumn1.setCellValueFactory(new PropertyValueFactory<>("number"));

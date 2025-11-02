@@ -101,9 +101,10 @@ public class LoginController {
 
             // Switch scene
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene scene = new Scene(dashboardRoot, 1200, 900);
+            Scene scene = new Scene(dashboardRoot, 1100, 700);
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Dashboard (" + username + ")");
+            stage.centerOnScreen();
 
         } catch (IOException e) {
             showError("Error loading dashboard: " + e.getMessage());

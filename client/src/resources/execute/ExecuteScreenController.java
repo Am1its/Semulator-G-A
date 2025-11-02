@@ -181,6 +181,8 @@ public class ExecuteScreenController {
                                     program.getInputVariables()
                             );
                             debugPaneController.setProgram(program);
+                            //debugPaneController.setProgram(programEngine);// change from program
+
                             instructionsPaneController.setSummary(summary);
                             //System.out.println("Program loaded: " + programList.values().iterator().next().getMaxDegree()+"\n\n\n\n\n");
                             for(int i=0;i < programEngine.getInstructions().size();i++) {
@@ -191,6 +193,7 @@ public class ExecuteScreenController {
 
                             instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
                             debugPaneController.setupInputs(programEngine.getInputVariables());
+                            instructionsPaneController.setupHistoryTable();
 
                             System.out.println("✓ Instructions summary updated");
                         }
@@ -313,7 +316,7 @@ public class ExecuteScreenController {
             }
 
             Stage stage = (Stage) headerPaneController.getBackButton().getScene().getWindow();
-            Scene scene = new Scene(dashboardRoot, 1400, 850);
+            Scene scene = new Scene(dashboardRoot, 1100, 700);
 
             try {
                 scene.getStylesheets().add(
@@ -325,7 +328,7 @@ public class ExecuteScreenController {
 
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Dashboard");
-
+            stage.centerOnScreen();
             System.out.println("✓ Successfully returned to Dashboard");
 
         } catch (IOException e) {

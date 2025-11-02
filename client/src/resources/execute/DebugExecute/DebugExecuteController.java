@@ -147,6 +147,7 @@ public class DebugExecuteController {
         this.program = program;
         programInputVariables.clear();
         programInputVariables.addAll(program.getInputVariables());
+        setupInputVariablesUI();
     }
 
     public void setProgram(ProgramDTO program) {
@@ -197,6 +198,7 @@ public class DebugExecuteController {
         for (String varName : programInputVariables) {
             // Create a HBox for each input: [Label: x1] [TextField with value]
             HBox inputRow = createInputRow(varName);
+            System.out.println("\n\n\nf\n\n\n"+ varName);
             inputsContainer.getChildren().add(inputRow);
         }
 

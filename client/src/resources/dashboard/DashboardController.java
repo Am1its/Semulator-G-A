@@ -144,7 +144,7 @@ public class DashboardController implements Initializable {
 
             // Switch scene
             Stage stage = (Stage) headerController.getUsernameLabel().getScene().getWindow();
-            Scene scene = new Scene(executionRoot, 1400, 850);
+            Scene scene = new Scene(executionRoot, 1100, 700);
 
             // Apply CSS
             try {
@@ -157,6 +157,7 @@ public class DashboardController implements Initializable {
 
             stage.setScene(scene);
             stage.setTitle("S-Emulator - Execution (" + this.currentUsername + ")");
+            stage.centerOnScreen();
 
             System.out.println("✓ Navigation to ExecuteScreen successful!");
 
