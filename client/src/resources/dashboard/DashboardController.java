@@ -65,6 +65,7 @@ public class DashboardController implements Initializable {
         refreshAllData();
     }
 
+
     public void setCurrentCredits(Integer credits) {
         this.currentCredits = credits;
         if (headerController != null) {
@@ -132,14 +133,12 @@ public class DashboardController implements Initializable {
             }
 
             if (selectedFunction != null) {
-                System.out.println("✓ Setting function: " + selectedFunction.getFunctionName());
+
                 //executionController.setFunctionData(selectedFunction);
             }
 
             executionController.setUsername(this.currentUsername);
             executionController.setAvailableCredits(this.currentCredits);
-            System.out.println("✓ Username set: " + this.currentUsername);
-            System.out.println("✓ Credits passed to ExecuteScreen: " + this.currentCredits);
 
 
             // Switch scene
@@ -159,7 +158,7 @@ public class DashboardController implements Initializable {
             stage.setTitle("S-Emulator - Execution (" + this.currentUsername + ")");
             stage.centerOnScreen();
 
-            System.out.println("✓ Navigation to ExecuteScreen successful!");
+
 
         } catch (IOException e) {
             System.err.println("ERROR loading execution screen: " + e.getMessage());

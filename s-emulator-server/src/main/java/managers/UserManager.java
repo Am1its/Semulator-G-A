@@ -141,7 +141,6 @@ public class UserManager {
             // Store functions for this program
             if (functionNames != null && !functionNames.isEmpty()) {
                 programFunctions.put(programName, new HashSet<>(functionNames));
-                System.out.println("✓ Added program '" + programName + "' with " + functionNames.size() + " functions");
             }
         }
     }

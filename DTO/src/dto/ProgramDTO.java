@@ -16,8 +16,8 @@ public class ProgramDTO {
     private int maxDegree;
     private int executeNums;
     private int averageCredits;
-    private List<String> inputVariables;  // 🆕 Input variables list
-    private List<InstructionDTO> instructionsDTO;  // 🆕 Instructions list
+    private List<String> inputVariables;
+    private List<InstructionDTO> instructionsDTO;
 
     // Constructors
     public ProgramDTO() {}

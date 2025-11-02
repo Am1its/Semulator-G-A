@@ -31,9 +31,6 @@ public class ProgramsServlet extends HttpServlet {
 
             // ✅ קבל את כל התכניות
             List<ProgramDTO> programs = programManager.getAllPrograms();
-            for(ProgramDTO f : programs) {
-                System.out.println(f.getProgramName());
-            }
 
             String json = gson.toJson(programs);
             response.setStatus(HttpServletResponse.SC_OK);

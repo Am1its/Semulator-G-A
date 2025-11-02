@@ -74,7 +74,7 @@ public class ProgramEngineDTO {
                     instruction.getLabel(),
                     instruction.toString(),
                     instruction.cycles(),
-                    null,
+                    changeToDTO(instruction.getParent()),
                     architecture,
                     instructionType
             );
@@ -121,7 +121,7 @@ public class ProgramEngineDTO {
                     instruction.getLabel(),
                     instruction.toString(),
                     instruction.cycles(),
-                    null,
+                    changeToDTO(instruction.getParent()),
                     architecture,
                     instructionType
             );

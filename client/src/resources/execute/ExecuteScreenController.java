@@ -1,5 +1,7 @@
 package resources.execute;
 
+import all.logic.instruction.Instruction;
+import all.logic.instruction.InstructionDTO;
 import all.logic.program.ProgramEngineDTO;
 import all.logic.program.Program_DTO;
 import com.google.gson.Gson;
@@ -20,6 +22,7 @@ import resources.execute.instructions.InstructionsController;
 import http.HttpClientUtil;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,7 +51,7 @@ public class ExecuteScreenController {
     private ProgramDTO currentProgram;
     private FunctionDTO currentFunction;
     private int selectedArchitecture = 1; // I-IV (1-4)
-
+    private int cost=0;
     private static final int BASE_CREDIT_COST = 10;
     private static final int CREDIT_PER_INSTRUCTION = 5;
     private static final int ARCHITECTURE_MULTIPLIER = 3;
@@ -116,7 +119,6 @@ public class ExecuteScreenController {
         System.out.println("✓ ExecuteScreen: Program loaded: " + program.getProgramName());
         System.out.println("  - Basic Instructions: " + program.getBasicInstructions());
         System.out.println("  - Max Degree: " + program.getMaxDegree());
-        //System.out.println("  - Input Variables: " + program.getInputVariables());
 
         // Update header
         if (headerPaneController != null) {
@@ -125,7 +127,7 @@ public class ExecuteScreenController {
 
         // 🆕 Setup input variables UI in debugPaneController
         if (debugPaneController != null) {
-            debugPaneController.setProgram(program);
+            //debugPaneController.setProgram(program);
             System.out.println("✓ Input variables UI setup completed");
         }
 
@@ -135,6 +137,7 @@ public class ExecuteScreenController {
         // Reset execution state
         resetExecutionState();
     }
+
 
     /**
      * Set function data when user selects a function
@@ -180,7 +183,7 @@ public class ExecuteScreenController {
                                     program.getMaxDegree(),
                                     program.getInputVariables()
                             );
-                            debugPaneController.setProgram(program);
+                            debugPaneController.setProgram(program, programEngine);
                             //debugPaneController.setProgram(programEngine);// change from program
 
                             instructionsPaneController.setSummary(summary);
@@ -190,9 +193,9 @@ public class ExecuteScreenController {
                             }
                             instructionsPaneController.setOriginalInstructions(programEngine.getInstructions());
                             System.out.println("checking: " + programEngine.getProgramName() + " " + programEngine.getMaxDegree());
-
+                           calculateCost(programEngine.getInstructions());
                             instructionsPaneController.setInstructionTable(instructionsPaneController.getOriginalInstructions());
-                            debugPaneController.setupInputs(programEngine.getInputVariables());
+                            //debugPaneController.setupInputs(programEngine.getInputVariables());
                             instructionsPaneController.setupHistoryTable();
 
                             System.out.println("✓ Instructions summary updated");
@@ -207,6 +210,7 @@ public class ExecuteScreenController {
             }
         }, this::handleError);
     }
+
 
     /**
      * Reset execution state when new program is selected
@@ -256,7 +260,7 @@ public class ExecuteScreenController {
      * Calculate credits needed for execution
      * Formula: BASE + (instructions * CREDIT_PER_INSTRUCTION) + (architecture * MULTIPLIER)
      */
-    private int calculateRequiredCredits() {
+   /* private int calculateRequiredCredits() {
         if (currentProgram == null) {
             return BASE_CREDIT_COST;
         }
@@ -270,13 +274,36 @@ public class ExecuteScreenController {
                 architectureCost + " = " + totalRequired);
 
         return totalRequired;
-    }
+    }*/
 
     /**
      * Validate that user has enough credits for execution
      */
+
+    public void calculateCost(List<InstructionDTO> instructions) {
+        int architectureCost =0;
+        for(InstructionDTO instruction: instructions) {
+            switch(instruction.getArchitecture()){
+                case 1:
+                    architectureCost+=5;
+                    break;
+                case 2:
+                    architectureCost+=100;
+                    break;
+                case 3:
+                    architectureCost+=500;
+                    break;
+                case 4:
+                    architectureCost+=1000;
+                    break;
+                default: break;
+            }
+        }
+        cost = architectureCost;
+    }
+
     public boolean validateCreditsForExecution() {
-        int requiredCredits = calculateRequiredCredits();
+        int requiredCredits = cost;
 
         System.out.println("Validating credits: Required=" + requiredCredits + ", Available=" + currentCredits);
 
@@ -303,7 +330,7 @@ public class ExecuteScreenController {
     public void onBackToDashboard() {
         try {
             System.out.println("Navigating back to Dashboard...");
-
+            cost=0;
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/resources/dashboard/Dashboard.fxml")
             );
@@ -323,7 +350,6 @@ public class ExecuteScreenController {
                         getClass().getResource("/resources/dashboard/dashboard-style.css").toExternalForm()
                 );
             } catch (Exception e) {
-                System.err.println("Warning: Could not load CSS: " + e.getMessage());
             }
 
             stage.setScene(scene);

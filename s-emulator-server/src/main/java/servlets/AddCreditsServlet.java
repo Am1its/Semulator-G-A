@@ -81,7 +81,6 @@ public class AddCreditsServlet extends HttpServlet {
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(gson.toJson(responseData));
 
-            System.out.println("✓ Credits added for user: " + username + " | Amount: " + amount + " | Total: " + newCredits);
 
         } catch (Exception e) {
             responseData.put("success", false);

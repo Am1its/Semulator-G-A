@@ -33,7 +33,6 @@ public class UsersServlet extends HttpServlet {
                 List<UserData> users = userManager.getAllUsers();
                 response.setStatus(HttpServletResponse.SC_OK);
                 response.getWriter().write(gson.toJson(users));
-                System.out.println("✓ Returned " + users.size() + " users");
             } else {
                 // ✅ GET /api/users/{username} → משתמש ספציפי
                 String username = pathInfo.substring(1); // הסר את ה-/
@@ -49,12 +48,9 @@ public class UsersServlet extends HttpServlet {
                     Map<String, String> error = new HashMap<>();
                     error.put("error", "User not found");
                     response.getWriter().write(gson.toJson(error));
-                    System.out.println("✗ User not found: " + username);
                 } else {
                     response.setStatus(HttpServletResponse.SC_OK);
                     response.getWriter().write(gson.toJson(user));
-                    System.out.println("✓ Returned user: " + username +
-                            " | Credits: " + user.getCredits());
                 }
             }
 

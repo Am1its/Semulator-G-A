@@ -41,6 +41,7 @@ public class ProgramManager {
         private final String programName;
         private final String owner;
         private final int basicInstructions;
+
         private final int maxDegree;
         private int executionCount;
 
@@ -250,11 +251,11 @@ public class ProgramManager {
             }
         }
 
-        for (Map.Entry<String, Integer> entry : programExecutions.entrySet()) {
-            StatisticsDTO dto = new StatisticsDTO();
+       /* for (Map.Entry<String, Integer> entry : programExecutions.entrySet()) {
+            StatisticsDTO dto = new StatisticsDTO(runNum++, "Program", programName, architecture, 0, result);
             dto.setName(entry.getKey());
             stats.add(dto);
-        }
+        }*/
 
         return stats;
     }
@@ -294,7 +295,6 @@ public class ProgramManager {
     // ✅ Store actual Program object
     public void addProgramObject(String programName, ProgramImpl program) {
         programObjects.put(programName, program);
-        System.out.println("✅ Program object stored in ProgramManager: " + programName);
     }
 
     // ===== RESET =====

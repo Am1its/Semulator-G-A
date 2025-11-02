@@ -182,11 +182,10 @@ public class EheaderController {
         // Update expand level display
         if (expandLevel != null) {
             expandLevel.setValue(degree);
+
             System.out.println("  Expand level set to: " + degree);
         }
     }
 
-    public int getCurrentDegree() {
-        return currentDegree;
-    }
+
 }

@@ -143,20 +143,21 @@ public class DebugExecuteController {
         this.currentUsername = username;
         System.out.println("✓ DebugExecuteController: Username set to: " + username);
     }
-    public void setProgram(Program_DTO program) {
+   /* public void setProgram(Program_DTO program) {
         this.program = program;
         programInputVariables.clear();
         programInputVariables.addAll(program.getInputVariables());
         setupInputVariablesUI();
     }
-
-    public void setProgram(ProgramDTO program) {
+*/
+    public void setProgram(ProgramDTO program, Program_DTO programInput) {
         if (program == null) {
             System.err.println("ERROR: Program is NULL in DebugExecuteController!");
             return;
         }
 
         this.currentProgram = program;
+        this.program = programInput;
         System.out.println("✓ DebugExecuteController: Program set to: " + program.getProgramName());
 
         // 🆕 Setup input variables UI
@@ -174,7 +175,7 @@ public class DebugExecuteController {
      * Setup the UI for input variables - create TextFields dynamically
      */
     private void setupInputVariablesUI() {
-        if (currentProgram == null || currentProgram.getInputVariables() == null) {
+        if (currentProgram == null || program.getInputVariables() == null) {
             System.err.println("ERROR: Cannot setup inputs - program or inputVariables is NULL");
             return;
         }
@@ -198,7 +199,6 @@ public class DebugExecuteController {
         for (String varName : programInputVariables) {
             // Create a HBox for each input: [Label: x1] [TextField with value]
             HBox inputRow = createInputRow(varName);
-            System.out.println("\n\n\nf\n\n\n"+ varName);
             inputsContainer.getChildren().add(inputRow);
         }
 
@@ -241,8 +241,9 @@ public class DebugExecuteController {
      */
     public List<Long> collectInputs() {
         List<Long> inputs = new ArrayList<>();
-
+        System.out.println("DDDDDDDDDDDDDDDDdd");
         for (String varName : programInputVariables) {
+            System.out.println("DDDDDDDDDDDDDDDDdd");
             TextField field = inputFieldsMap.get(varName);
 
             if (field == null) {
@@ -254,7 +255,6 @@ public class DebugExecuteController {
 
             // Validate input
             if (value.isEmpty()) {
-                showAlert("Input Validation", "⚠️ Please enter a value for " + varName);
                 return null;
             }
 
@@ -597,6 +597,9 @@ public class DebugExecuteController {
         creditsSpent = 0;
         executionResult = 0;
         variables.clear();
+        inputFields.clear();
+     //   resumeExecution.setDisable(true);
+        stopExecution.setDisable(true);
         updateCycles(0);
         updateResult(0);
         updateCreditsSpent(0);

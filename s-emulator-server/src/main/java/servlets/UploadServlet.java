@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import main.java.managers.InstructionManager;
 import main.java.utils.ServletUtils;
 
 import all.logic.Engine;
@@ -87,9 +88,9 @@ public class UploadServlet extends HttpServlet {
             // ✅ Get Engine and load program
             Engine engine = ServletUtils.getEngine(getServletContext());
             engine.programLoad(username, filename, path);
+            InstructionManager.getInstance().addProgramPath(filename,path);
 
             // ✅ Extract program object
-            System.out.println("📥 Extracting program object for: " + programName);
             ProgramImpl programObject = engine.getProgramImpl();
 
             // ✅ Extract ProgramEngineDTO for Option 1!
@@ -107,9 +108,6 @@ public class UploadServlet extends HttpServlet {
                         engineDTO.getInputVariables(),
                         engineDTO.getMaxDegree()
                 );
-                System.out.println("✅ Program object and DTO saved with key: " + programName);
-            } else {
-                System.out.println("❌ Program object or DTO is NULL!");
             }
 
             // ✅ Success response

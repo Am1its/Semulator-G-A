@@ -6,13 +6,13 @@ public class StatisticsDTO {
     private String name;
     private int generation;
     private int runDegree;
-    private int yResult;
+    private long yResult;
 
     // Constructors
     public StatisticsDTO() {}
 
     public StatisticsDTO(int runNum, String type, String name, int generation,
-                         int runDegree, int yResult) {
+                         int runDegree, long yResult) {
         this.runNum = runNum;
         this.type = type;
         this.name = name;
@@ -37,7 +37,7 @@ public class StatisticsDTO {
     public int getRunDegree() { return runDegree; }
     public void setRunDegree(int runDegree) { this.runDegree = runDegree; }
 
-    public int getYResult() { return yResult; }
+    public long getYResult() { return yResult; }
     public void setYResult(int yResult) { this.yResult = yResult; }
 
 
