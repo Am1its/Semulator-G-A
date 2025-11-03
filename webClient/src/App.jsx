@@ -19,11 +19,13 @@ function App() {
   }, []);
 
   const handleLoginSuccess = (username) => {
+    console.log('Login successful:', username);
     setCurrentUser(username);
     setCurrentScreen('dashboard');
   };
 
   const handleLogout = () => {
+    console.log('Logging out');
     localStorage.removeItem('currentUser');
     setCurrentUser(null);
     setCurrentScreen('login');
@@ -31,37 +33,39 @@ function App() {
   };
 
   const handleSelectProgram = (program) => {
+    console.log('Selected program:', program);
     setSelectedProgram(program);
     setCurrentScreen('execution');
   };
 
   const handleBackToDashboard = () => {
+    console.log('Going back to dashboard');
     setSelectedProgram(null);
     setCurrentScreen('dashboard');
   };
 
   return (
-    <div className="app">
-      {currentScreen === 'login' && (
-        <LoginScreen onLoginSuccess={handleLoginSuccess} />
-      )}
-      
-      {currentScreen === 'dashboard' && currentUser && (
-        <DashboardScreen 
-          username={currentUser}
-          onLogout={handleLogout}
-          onSelectProgram={handleSelectProgram}
-        />
-      )}
+      <div className="app">
+        {currentScreen === 'login' && (
+            <LoginScreen onLoginSuccess={handleLoginSuccess} />
+        )}
 
-      {currentScreen === 'execution' && currentUser && selectedProgram && (
-        <ExecutionScreen 
-          username={currentUser}
-          program={selectedProgram}
-          onBack={handleBackToDashboard}
-        />
-      )}
-    </div>
+        {currentScreen === 'dashboard' && currentUser && (
+            <DashboardScreen
+                username={currentUser}
+                onLogout={handleLogout}
+                onSelectProgram={handleSelectProgram}
+            />
+        )}
+
+        {currentScreen === 'execution' && currentUser && selectedProgram && (
+            <ExecutionScreen
+                username={currentUser}
+                program={selectedProgram}
+                onBack={handleBackToDashboard}
+            />
+        )}
+      </div>
   );
 }
 

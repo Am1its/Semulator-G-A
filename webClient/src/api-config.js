@@ -1,16 +1,26 @@
-// API Configuration
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = 'http://localhost:8080/s_emulator_server_war_exploded/api';
 
 const API = {
-  LOGIN: `${API_BASE_URL}/api/login`,
-  PROGRAMS: `${API_BASE_URL}/api/programs`,
-  USERS: `${API_BASE_URL}/api/users`,
-  STATISTICS: `${API_BASE_URL}/api/statistics`,
-  EXECUTE: `${API_BASE_URL}/api/execute`,
-  ADD_CREDITS: `${API_BASE_URL}/api/addCredits`,
-  FUNCTIONS: `${API_BASE_URL}/api/functions`,
-  INSTRUCTIONS: `${API_BASE_URL}/api/instructions`,
-  DEBUG: `${API_BASE_URL}/api/debug`
+  // Authentication
+  LOGIN: `${API_BASE_URL}/login`,
+
+  // Programs
+  PROGRAMS: `${API_BASE_URL}/programs`,
+
+  // Users
+  USERS: `${API_BASE_URL}/users`,
+
+  // Statistics & History
+  STATISTICS: `${API_BASE_URL}/statistics`,
+
+  // Execution
+  EXECUTE: `${API_BASE_URL}/execute`,
+
+  // Functions
+  FUNCTIONS: `${API_BASE_URL}/functions`,
+
+  // Instructions
+  INSTRUCTIONS: `${API_BASE_URL}/instructions`,
 };
 
 export default API;
