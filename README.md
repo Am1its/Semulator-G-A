@@ -26,13 +26,6 @@ Implements the execution engine including variables, labels, program model, and 
 * **Console UI:** Wraps the engine to expose operations: load, display, expand, execute, and statistics.
 
 
-<details>
-<summary>📸 Screenshots (Click to expand)</summary>
-
-* *Placeholder: Console main menu and commands*
-* *Placeholder: Program display (with labels and expansion)*
-* *Placeholder: Execution log with variable/state view*
-</details>
 
 ---
 
@@ -47,14 +40,16 @@ Builds a visual layer on top of the core engine to make S programs interactive.
     * Instruction highlighting.
     * Theming via `ThemeManager` & animations via `AnimationManager`.
 
-> 📄 **Documentation:** [Read full GUI flows](exercise2-javafx/README.md)
 
 <details>
 <summary>📸 Screenshots (Click to expand)</summary>
 
-* *Placeholder: Main JavaFX window (instructions + variables + architecture)*
-* *Placeholder: Debugger in action*
-* *Placeholder: History/statistics panel*
+* <img width="1600" height="1431" alt="image" src="https://github.com/user-attachments/assets/0eaaeeac-96fa-4100-8f4c-277da91f5ad8" />
+
+* <img width="1600" height="1438" alt="image" src="https://github.com/user-attachments/assets/ceeef034-bc40-4ced-a9e9-c256d632201a" />
+
+* <img width="919" height="558" alt="image" src="https://github.com/user-attachments/assets/e6b14912-e4dc-4591-9215-a87316c64fbb" />
+
 </details>
 
 ---
