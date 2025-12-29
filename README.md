@@ -68,14 +68,16 @@ Transforms the emulator into a multi-user system where users can log in, upload 
 * **UI Components:** `DashboardController`, `ExecuteScreenController`, `LoginController`.
 * **Networking:** Uses a **DTO layer** (`UserData`, `LoginResponse`, `ProgramDTO`) to communicate with the server.
 
-> 📄 **Documentation:** [Read API & Protocols](exercise3-server-client/README.md)
 
 <details>
 <summary>📸 Screenshots (Click to expand)</summary>
 
-* *Placeholder: Login + Dashboard*
-* *Placeholder: Remote execution screen*
-* *Placeholder: Remote debugging session*
+* <img width="1334" height="1360" alt="image" src="https://github.com/user-attachments/assets/56baa77b-bce9-4a1a-b133-5f4e038f6fe0" />
+
+* <img width="1600" height="582" alt="image" src="https://github.com/user-attachments/assets/b5d73ec1-20b0-4b9f-997d-1bea4d75881c" />
+
+* <img width="1600" height="923" alt="image" src="https://github.com/user-attachments/assets/05724fe1-9706-4e45-afc0-f447a84cc1de" />
+
 </details>
 
 ---
@@ -92,14 +94,16 @@ A modern Single Page Application (SPA) consuming the existing HTTP API.
     * `ExecutionScreen.jsx` – Live execution visualization.
 * **Integration:** `HttpClientUtil` and `CookieManager` handle API calls and session persistence.
 
-> 📄 **Documentation:** [Read Web Client details](exercise4-webclient/README.md)
 
 <details>
 <summary>📸 Screenshots (Click to expand)</summary>
 
-* *Placeholder: Web Login Page*
-* *Placeholder: Web Dashboard*
-* *Placeholder: Browser-based Execution*
+* <img width="785" height="646" alt="image" src="https://github.com/user-attachments/assets/96210bbc-388e-4fe2-94f1-bb86a5c64df6" />
+
+* <img width="1600" height="498" alt="image" src="https://github.com/user-attachments/assets/4c5d1cb0-fd7b-45b5-80fa-846443afe4e7" />
+
+* <img width="689" height="383" alt="image" src="https://github.com/user-attachments/assets/e9580242-ba24-442c-8e1f-0194a90aff30" />
+
 </details>
 
 ---
