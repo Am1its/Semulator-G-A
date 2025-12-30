@@ -119,11 +119,5 @@ Across all exercises, the following architectural principles are maintained:
 
 ---
 
-## 🧑‍💻 How to Run & Explore
 
-We recommend exploring the repository in the order of development:
 
-1.  Start with **`exercise1-engine-console`** to understand the S language model.
-2.  Move to **`exercise2-javafx`** to see the local GUI implementation.
-3.  Inspect **`exercise3-server-client`** to learn about the Client-Server architecture.
-4.  Finish with **`exercise4-webclient`** to see the React integration.
