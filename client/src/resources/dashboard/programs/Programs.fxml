@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.geometry.Insets?>
+
+<!--
+    ✅ FIXED: Programs - NO columnResizePolicy error
+-->
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="resources.dashboard.programs.Programs"
+      spacing="8"
+      minHeight="270"
+      maxHeight="320"
+      styleClass="component-container">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ✅ TableView with VBox.vgrow -->
+    <TableView fx:id="table"
+               VBox.vgrow="ALWAYS"
+               minHeight="220">
+        <columns>
+            <TableColumn fx:id="programName"
+                         text="📦 Program"
+                         prefWidth="120"
+                         minWidth="85"/>
+            <TableColumn fx:id="userName"
+                         text="👤 User"
+                         prefWidth="95"
+                         minWidth="65"/>
+            <TableColumn fx:id="Binstructions"
+                         text="📋 Basic Inst."
+                         prefWidth="105"
+                         minWidth="75"/>
+            <TableColumn fx:id="maxDegree"
+                         text="🔢 Max Degree"
+                         prefWidth="105"
+                         minWidth="75"/>
+            <TableColumn fx:id="executeNums"
+                         text="▶️ Runs"
+                         prefWidth="70"
+                         minWidth="55"/>
+            <TableColumn fx:id="avgCredits"
+                         text="💰 Avg $"
+                         prefWidth="85"
+                         minWidth="65"/>
+        </columns>
+    </TableView>
+
+    <!-- ✅ Action Button -->
+    <HBox alignment="CENTER_RIGHT"
+          VBox.vgrow="NEVER"
+          minHeight="35">
+        <Button fx:id="execute"
+                text="▶️ Execute Program"
+                minWidth="140"/>
+    </HBox>
+
+</VBox>

@@ -1,0 +1,34 @@
+/* Red Theme */
+.root {
+    -fx-background-color: #f8f0f0;
+    -fx-font-family: "System";
+}
+
+.button {
+    -fx-background-color: #e6c8c8;
+    -fx-border-color: #af4c4c;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.button:hover {
+    -fx-background-color: #d6a5c1;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #af4c4c;
+}
+
+.table-view .column-header {
+    -fx-background-color: #f5e8e8;
+    -fx-border-color: #af4c4c;
+}
+
+.label {
+    -fx-text-fill: #7d2e64;
+}
+
+.text-field {
+    -fx-border-color: #af4c4c;
+}

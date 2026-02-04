@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Main-Class: main.code.MainController
+Class-Path: engine.jar lib/javafx.media.jar lib/javafx.graphics.jar lib/
+ javafx.fxml.jar lib/javafx.controls.jar lib/javafx.base.jar lib/javafx-
+ swt.jar lib/javafx.swing.jar lib/javafx.web.jar
+

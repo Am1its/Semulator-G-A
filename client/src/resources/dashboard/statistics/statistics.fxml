@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+
+<!--
+    ✅ FIXED: Statistics - NO columnResizePolicy error
+-->
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="resources.dashboard.statistics.Statistics"
+      minHeight="270"
+      maxHeight="320"
+      styleClass="component-container">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ✅ TableView with VBox.vgrow -->
+    <TableView fx:id="table"
+               VBox.vgrow="ALWAYS"
+               minHeight="254">
+        <columns>
+            <TableColumn fx:id="runNum"
+                         text="🔢 Run #"
+                         prefWidth="70"
+                         minWidth="55"/>
+            <TableColumn fx:id="type"
+                         text="📂 Type"
+                         prefWidth="110"
+                         minWidth="85"/>
+            <TableColumn fx:id="name"
+                         text="📝 Name"
+                         prefWidth="95"
+                         minWidth="70"/>
+            <TableColumn fx:id="generation"
+                         text="🧬 Gen"
+                         prefWidth="70"
+                         minWidth="55"/>
+            <TableColumn fx:id="runDegree"
+                         text="🎯 Degree"
+                         prefWidth="75"
+                         minWidth="60"/>
+            <TableColumn fx:id="Yresult"
+                         text="✅ Y Result"
+                         prefWidth="90"
+                         minWidth="70"/>
+            <TableColumn fx:id="cycles"
+                         text="🔄 Cycles"
+                         prefWidth="85"
+                         minWidth="65"/>
+        </columns>
+    </TableView>
+
+</VBox>

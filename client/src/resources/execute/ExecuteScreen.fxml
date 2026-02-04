@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.BorderPane?>
+
+<!--
+    S-Emulator - Task 3 Execution Screen
+    Removed: History component (moved to Dashboard Statistics)
+    Added: Architecture support, Credits tracking
+-->
+<ScrollPane fitToWidth="true" fitToHeight="true"
+            hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="resources.execute.ExecuteScreenController">
+
+   <content>
+      <!-- Main Container -->
+      <BorderPane minWidth="900.0" minHeight="650.0">
+
+         <top>
+            <!-- ✅ Header: Username, Program, Credits, Architecture Selector -->
+            <fx:include fx:id="headerPane"
+                        source="header/header.fxml" />
+         </top>
+
+         <center>
+            <!-- Main Content: Instructions (Left) + Debug Controls (Right) -->
+            <SplitPane dividerPositions="0.6" styleClass="main-split">
+               <items>
+                  <!-- Left Side: Instructions Tables (Original + Expanded) -->
+                  <fx:include fx:id="instructionsPane"
+                              source="instructions/Instructions.fxml" />
+
+                  <!-- Right Side: Debug/Execution Controls + Variables -->
+                  <fx:include fx:id="debugPane"
+                              source="DebugExecute/Debug_Execution.fxml" />
+               </items>
+            </SplitPane>
+         </center>
+
+      </BorderPane>
+   </content>
+</ScrollPane>

@@ -1,0 +1,346 @@
+package all.logic.filemanagement;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+
+import all.logic.instruction.*;
+import all.logic.label.*;
+import all.logic.program.Function;
+import all.logic.program.Program;
+import all.logic.program.ProgramImpl;
+import all.logic.variable.*;
+import org.w3c.dom.*;
+
+import java.io.File;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+
+public class InstructionParser {
+
+    private static final Instruction INITIALIZE = null;
+
+    public static void parse(String inputFile, ProgramImpl program) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(new File(inputFile));
+            Element root = doc.getDocumentElement(); // <S-Program>
+
+            Element topInstr = findDirectChild(root, "S-Instructions");
+            if (topInstr != null) {
+                int instructionNumber = 1;
+                NodeList kids = topInstr.getChildNodes();
+                for (int i = 0; i < kids.getLength(); i++) {
+                    Node n = kids.item(i);
+                    if (n.getNodeType() == Node.ELEMENT_NODE &&
+                            "S-Instruction".equals(((Element) n).getTagName())) {
+
+                        Element instrEl = (Element) n;
+                        Instruction ins = parseInstructionElement(instrEl, program, instructionNumber++);
+                        if (ins != null) {
+                            program.addInstruction(ins);
+                        }
+                    }
+                }
+            }
+
+            Element funcsEl = findDirectChild(root, "S-Functions");
+            if (funcsEl != null) {
+                NodeList fnChildren = funcsEl.getChildNodes();
+                for (int i = 0; i < fnChildren.getLength(); i++) {
+                    Node fnNode = fnChildren.item(i);
+                    if (fnNode.getNodeType() == Node.ELEMENT_NODE &&
+                            "S-Function".equals(((Element) fnNode).getTagName())) {
+
+                        Element fEl = (Element) fnNode;
+                        String fName = fEl.getAttribute("name");
+                        String userStr = fEl.getAttribute("user-string");
+
+                        Function f = new Function(fName, userStr, program);
+
+                        Element fInstrc = findDirectChild(fEl, "S-Instructions");
+                        if (fInstrc != null) {
+                            int fnInstrNum = 1;
+                            NodeList finKids = fInstrc.getChildNodes();
+                            for (int j = 0; j < finKids.getLength(); j++) {
+                                Node in = finKids.item(j);
+                                if (in.getNodeType() == Node.ELEMENT_NODE &&
+                                        "S-Instruction".equals(((Element) in).getTagName())) {
+
+                                    Element instrEl = (Element) in;
+                                    Instruction ins = parseInstructionElement(instrEl, f, fnInstrNum++);
+                                    if (ins != null) {
+                                        f.addInstruction(ins);
+                                    }
+                                }
+                            }
+                        }
+
+
+                        program.addFunction(f);
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static Instruction parseInstructionElement(Element instr, Program programContext, int instructionNumber) {
+        String instrName = instr.getAttribute("name");
+
+        Variable variable = null;
+        Element varEl = findDirectChild(instr, "S-Variable");
+        if (varEl != null) {
+            String text = varEl.getTextContent().trim();
+            variable = parseVariable(text);
+        }
+
+        Label label = null;
+        Element labelEl = findDirectChild(instr, "S-Label");
+        if (labelEl != null) {
+            String text = labelEl.getTextContent().trim();
+            label = parseLabel(text);
+        }
+
+        Map<String, String> argsByName = readArgs(instr);
+
+
+        for (String val : argsByName.values()) {
+            for (String xName : extractInputVarNamesDeep(val)) {
+                Variable inputVar = parseVariable(xName);
+                if (inputVar != null) {
+                    programContext.addInputVariable(inputVar);
+                }
+            }
+        }
+
+        Label labelTarget = null;
+        Variable vari = null;
+        int constValue = 0;
+
+        String valJNZ  = argsByName.getOrDefault("JNZLabel", null);
+        String valJZ   = argsByName.getOrDefault("JZLabel", null);
+        String valGoto = argsByName.getOrDefault("gotoLabel", null);
+        String valAssigned = argsByName.getOrDefault("assignedVariable", null);
+        String valConst = argsByName.getOrDefault("constantValue", null);
+
+        if (valJNZ != null)  labelTarget = parseLabelOrExit(valJNZ);
+        if (valJZ  != null)  labelTarget = parseLabelOrExit(valJZ);
+        if (valGoto!= null)  labelTarget = parseLabelOrExit(valGoto);
+        if (valAssigned != null) vari = parseVariable(valAssigned);
+        if (valConst != null && valConst.matches("\\d+")) constValue = Integer.parseInt(valConst);
+
+        Instruction instruction = null;
+
+        switch (instrName) {
+            case "INCREASE":
+                instruction = (label != null)
+                        ? new Increase(variable, label ,INITIALIZE,instructionNumber)
+                        : new Increase(variable , INITIALIZE,instructionNumber);
+                break;
+
+            case "DECREASE":
+                instruction = (label != null)
+                        ? new Decrease(variable, label, INITIALIZE,instructionNumber)
+                        : new Decrease(variable, INITIALIZE,instructionNumber);
+                break;
+
+            case "NEUTRAL":
+                instruction = (label != null)
+                        ? new Neutral(variable, label, INITIALIZE,instructionNumber)
+                        : new Neutral(variable, INITIALIZE,instructionNumber);
+                break;
+
+            case "ZERO_VARIABLE":
+                instruction = (label != null)
+                        ? new ZeroVariable(variable, label, INITIALIZE,instructionNumber)
+                        : new ZeroVariable(variable, INITIALIZE,instructionNumber);
+                break;
+
+            case "JUMP_NOT_ZERO":
+                instruction = (label != null)
+                        ? new JumpNotZero(variable, label , labelTarget, INITIALIZE,instructionNumber)
+                        : new JumpNotZero(variable, labelTarget, INITIALIZE,instructionNumber);
+                break;
+
+            case "JUMP_ZERO":
+                instruction = (label != null)
+                        ? new JumpZero(variable, label, labelTarget, INITIALIZE,instructionNumber)
+                        : new JumpZero(variable, labelTarget,INITIALIZE,instructionNumber);
+                break;
+
+            case "GOTO_LABEL":
+                instruction = (label != null)
+                        ? new GotoLabel(variable, label, labelTarget, INITIALIZE,instructionNumber)
+                        : new GotoLabel(variable, labelTarget, INITIALIZE,instructionNumber);
+                break;
+
+            case "ASSIGNMENT":
+                instruction = (label != null)
+                        ? new Assignment(variable, label, vari, INITIALIZE,instructionNumber)
+                        : new Assignment(variable, vari, INITIALIZE,instructionNumber);
+                break;
+
+            case "CONSTANT_ASSIGNMENT":
+                instruction = (label != null)
+                        ? new ConstantAssignment(variable, label, constValue, INITIALIZE,instructionNumber)
+                        : new ConstantAssignment(variable, constValue, INITIALIZE,instructionNumber);
+                break;
+
+            case "JUMP_EQUAL_CONSTANT": {
+                String lbl = firstNonNull(
+                        argsByName.get("JEConstantLabel"),
+                        argsByName.get("JECLabel"),
+                        argsByName.get("JZLabel"),
+                        argsByName.get("JNZLabel")
+                );
+                if (lbl != null) labelTarget = parseLabelOrExit(lbl);
+                String c  = argsByName.get("constantValue");
+                if (c != null && c.matches("\\d+")) constValue = Integer.parseInt(c);
+
+                instruction = (label != null)
+                        ? new JumpEqualConstant(variable, label, labelTarget, constValue, INITIALIZE,instructionNumber)
+                        : new JumpEqualConstant(variable,        labelTarget, constValue, INITIALIZE,instructionNumber);
+                break;
+            }
+
+            case "JUMP_EQUAL_VARIABLE": {
+                String lbl = firstNonNull(
+                        argsByName.get("JEVariableLabel"),
+                        argsByName.get("JEVLabel"),
+                        argsByName.get("JEVarLabel"),
+                        argsByName.get("JZLabel"),
+                        argsByName.get("JNZLabel")
+                );
+                if (lbl != null) labelTarget = parseLabelOrExit(lbl);
+
+                String v = firstNonNull(
+                        argsByName.get("variableName"), // v1
+                        argsByName.get("JEVariable")
+                );
+                if (v != null) vari = parseVariable(v);
+
+                instruction = (label != null)
+                        ? new JumpEqualVariable(variable, label, labelTarget, vari, INITIALIZE,instructionNumber)
+                        : new JumpEqualVariable(variable,        labelTarget, vari, INITIALIZE,instructionNumber);
+                break;
+            }
+
+            case "JUMP_EQUAL_FUNCTION": {
+                Label jefLabel = parseLabelOrExit(firstNonNull(
+                        argsByName.get("JEFunctionLabel"), // v2
+                        argsByName.get("JEFLabel"),
+                        argsByName.get("JZLabel"),
+                        argsByName.get("JNZLabel")
+                ));
+                String jefFunctionName = argsByName.getOrDefault("functionName", "");
+                String spec = argsByName.get("functionArguments");
+
+
+
+                instruction = (label != null)
+                        ? new JumpEqualFunction(variable, label, jefLabel, jefFunctionName, spec, INITIALIZE, instructionNumber,  programContext)
+                        : new JumpEqualFunction(variable,        jefLabel, jefFunctionName, spec, INITIALIZE, instructionNumber, programContext);
+                break;
+            }
+            case "QUOTE": {
+                String quoteFunctionName = argsByName.getOrDefault("functionName", "");
+                String spec = argsByName.get("functionArguments");
+
+
+
+                instruction = (label != null)
+                        ? new Quote(variable, label, quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext)
+                        : new Quote(variable,        quoteFunctionName, spec, INITIALIZE, instructionNumber,programContext);
+                break;
+            }
+
+            default:
+                break;
+        }
+
+        return instruction;
+    }
+
+
+    private static Element findDirectChild(Element parent, String tag) {
+        NodeList nl = parent.getChildNodes();
+        for (int i = 0; i < nl.getLength(); i++) {
+            Node n = nl.item(i);
+            if (n.getNodeType() == Node.ELEMENT_NODE && tag.equals(((Element) n).getTagName())) {
+                return (Element) n;
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, String> readArgs(Element instrEl) {
+        Map<String, String> m = new HashMap<>();
+        NodeList nl = instrEl.getElementsByTagName("S-Instruction-Argument");
+        for (int i = 0; i < nl.getLength(); i++) {
+            Node n = nl.item(i);
+            if (n.getNodeType() != Node.ELEMENT_NODE) continue;
+            Element e = (Element) n;
+            String name = e.getAttribute("name");
+            String val  = e.getAttribute("value");
+            if (name != null && !name.isEmpty()) {
+                m.put(name, val == null ? "" : val);
+            }
+        }
+        return m;
+    }
+
+
+    private static String firstNonNull(String... opts) {
+        if (opts == null) return null;
+        for (String s : opts) if (s != null && !s.isBlank()) return s;
+        return null;
+    }
+
+    public static Variable parseVariable(String text) {
+        if (text == null) return null;
+        text = text.trim();
+        if (text.isEmpty()) return null;
+        if (text.startsWith("x")) {
+            int idx = Integer.parseInt(text.substring(1));
+            return new VariableImpl(VariableType.INPUT, idx);
+        } else if (text.startsWith("z")) {
+            int idx = Integer.parseInt(text.substring(1));
+            return new VariableImpl(VariableType.WORK, idx);
+        } else if (text.equals("y")) {
+            return new VariableImpl(VariableType.RESULT, 0);
+        }
+        return null;
+    }
+
+    private static Label parseLabel(String text) {
+        if (text == null) return null;
+        text = text.trim();
+        if (text.isEmpty()) return null;
+        int num = Integer.parseInt(text.substring(1));
+        return new LabelImpl(num);
+    }
+
+    private static Label parseLabelOrExit(String val) {
+        if (val == null || val.isBlank()) return null;
+        String t = val.trim();
+        if ("EXIT".equalsIgnoreCase(t)) return FixedLabel.EXIT;
+        return parseLabel(t);
+    }
+
+    private static List<String> extractInputVarNamesDeep(String spec) {
+        LinkedHashSet<String> ordered = new LinkedHashSet<>();
+        if (spec == null || spec.isBlank()) return new ArrayList<>();
+        Pattern p = Pattern.compile("\\b(x\\d+)\\b");
+        Matcher m = p.matcher(spec);
+        while (m.find()) {
+            ordered.add(m.group(1));
+        }
+        return new ArrayList<>(ordered);
+    }
+}

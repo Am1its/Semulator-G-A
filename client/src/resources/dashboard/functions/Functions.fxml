@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.geometry.Insets?>
+
+<!--
+    ✅ FIXED: Functions - NO columnResizePolicy error
+-->
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="resources.dashboard.functions.Functions"
+      spacing="8"
+      minHeight="270"
+      maxHeight="320"
+      styleClass="component-container">
+
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+
+    <!-- ✅ TableView with VBox.vgrow -->
+    <TableView fx:id="table"
+               VBox.vgrow="ALWAYS"
+               minHeight="220">
+        <columns>
+            <TableColumn fx:id="functions"
+                         text="⚙️ Function"
+                         prefWidth="125"
+                         minWidth="90"/>
+            <TableColumn fx:id="programs"
+                         text="📦 Program"
+                         prefWidth="120"
+                         minWidth="85"/>
+            <TableColumn fx:id="users"
+                         text="👤 User"
+                         prefWidth="95"
+                         minWidth="65"/>
+            <TableColumn fx:id="Binstructions"
+                         text="📋 Basic Inst."
+                         prefWidth="110"
+                         minWidth="80"/>
+            <TableColumn fx:id="maxDegree"
+                         text="🔢 Max Degree"
+                         prefWidth="110"
+                         minWidth="85"/>
+        </columns>
+    </TableView>
+
+    <!-- ✅ Action Button -->
+    <HBox alignment="CENTER_RIGHT"
+          VBox.vgrow="NEVER"
+          minHeight="35">
+        <Button fx:id="execute"
+                text="▶️ Execute Function"
+                minWidth="140"/>
+    </HBox>
+
+</VBox>

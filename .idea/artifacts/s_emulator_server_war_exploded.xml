@@ -1,0 +1,32 @@
+<component name="ArtifactManager">
+  <artifact type="exploded-war" name="s-emulator-server:war exploded">
+    <output-path>$PROJECT_DIR$/out/artifacts/s_emulator_server_war_exploded</output-path>
+    <root id="root">
+      <element id="directory" name="WEB-INF">
+        <element id="directory" name="classes">
+          <element id="module-output" name="s-emulator-server" />
+          <element id="module-output" name="client" />
+          <element id="module-output" name="engine" />
+          <element id="module-output" name="UI" />
+          <element id="module-output" name="DTO" />
+          <element id="module-source" name="s-emulator-server" />
+        </element>
+        <element id="directory" name="lib">
+          <element id="library" level="project" name="javafx-swt" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/annotations-13.0.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/gson-2.11.0.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/kotlin-stdlib-1.4.10.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/okhttp-4.9.1.jar" />
+          <element id="file-copy" path="$PROJECT_DIR$/../jar-ex3/okio-2.8.0.jar" />
+          <element id="library" level="project" name="commons.fileupload" />
+          <element id="library" level="project" name="commons.io" />
+          <element id="library" level="project" name="google.code.gson" />
+          <element id="library" level="project" name="jakarta.servlet.api" />
+        </element>
+        <element id="file-copy" path="$PROJECT_DIR$/s-emulator-server/web/WEB-INF/web.xml" />
+      </element>
+      <element id="javaee-facet-resources" facet="s-emulator-server/web/Web" />
+      <element id="javaee-facet-resources" facet="Server/web/Web" />
+    </root>
+  </artifact>
+</component>

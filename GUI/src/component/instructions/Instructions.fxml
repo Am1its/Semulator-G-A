@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="500.0" prefWidth="500.0" minHeight="400.0" minWidth="350.0"
+      styleClass="instructions-container" spacing="12"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="component.instructions.InstructionsController">
+
+    <children>
+        <!-- Original Program Section -->
+        <VBox spacing="8" styleClass="table-section">
+            <children>
+                <Label text="📋 Original Program" styleClass="section-title, original-title" />
+                <TableView fx:id="instructionTable" prefHeight="200.0" minHeight="150.0"
+                           styleClass="modern-table, original-table">
+                    <VBox.vgrow>
+                        <Priority fx:constant="ALWAYS" />
+                    </VBox.vgrow>
+                    <columns>
+                        <TableColumn fx:id="numberColumn" prefWidth="60.0" text="#"
+                                     styleClass="number-column" />
+                        <TableColumn fx:id="typeColumn" prefWidth="80.0" text="Type"
+                                     styleClass="type-column" />
+                        <TableColumn fx:id="labelColumn" prefWidth="80.0" text="Label"
+                                     styleClass="label-column" />
+                        <TableColumn fx:id="commandColumn" prefWidth="250.0" text="Command"
+                                     styleClass="command-column" />
+                        <TableColumn fx:id="cyclesColumn" prefWidth="80.0" text="Cycles"
+                                     styleClass="cycles-column" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </children>
+        </VBox>
+
+        <!-- Program Summary Section -->
+        <VBox spacing="6" styleClass="summary-section" prefHeight="70.0" minHeight="60.0">
+            <children>
+                <Label text="📊 Program Summary" styleClass="section-title, summary-title" />
+                <TextField fx:id="summary" promptText="Program statistics and summary will appear here..."
+                           editable="false" styleClass="summary-field" prefHeight="35.0" />
+            </children>
+        </VBox>
+
+        <!-- Expanded Program Section -->
+        <VBox spacing="8" styleClass="table-section">
+            <VBox.vgrow>
+                <Priority fx:constant="ALWAYS" />
+            </VBox.vgrow>
+            <children>
+                <Label text="🔧 Expanded Program" styleClass="section-title, expanded-title" />
+                <TableView fx:id="instructionTable1" prefHeight="200.0" minHeight="150.0"
+                           styleClass="modern-table, expanded-table">
+                    <VBox.vgrow>
+                        <Priority fx:constant="ALWAYS" />
+                    </VBox.vgrow>
+                    <columns>
+                        <TableColumn fx:id="numberColumn1" prefWidth="60.0" text="#"
+                                     styleClass="number-column" />
+                        <TableColumn fx:id="typeColumn1" prefWidth="80.0" text="Type"
+                                     styleClass="type-column" />
+                        <TableColumn fx:id="labelColumn1" prefWidth="80.0" text="Label"
+                                     styleClass="label-column" />
+                        <TableColumn fx:id="commandColumn1" prefWidth="250.0" text="Command"
+                                     styleClass="command-column" />
+                        <TableColumn fx:id="cyclesColumn1" prefWidth="80.0" text="Cycles"
+                                     styleClass="cycles-column" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                </TableView>
+            </children>
+        </VBox>
+    </children>
+</VBox>
